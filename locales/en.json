@@ -1801,6 +1801,8 @@
         "scoping"
       ],
       "submitError": "Something went wrong sending your message. Please wait a few minutes and try again.",
+      "turnstileRequired": "Please complete the verification check, then submit again.",
+      "turnstileUnavailable": "The verification check could not load. Please reload the page and try again.",
       "unavailable": "Form submissions are unavailable in this Preview. You can review the form, but nothing will be sent.",
       "submitting": "Sending…"
     },

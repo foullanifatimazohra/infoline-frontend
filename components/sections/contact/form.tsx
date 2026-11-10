@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useCallback, useId, useRef, useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, ChevronDown } from "lucide-react";
@@ -119,10 +119,20 @@ export default function Form({
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [serverFieldErrors, setServerFieldErrors] = useState<Record<string, string>>({});
   const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileFailed, setTurnstileFailed] = useState(false);
+  const [turnstileReset, setTurnstileReset] = useState(0);
+  // Protection is "required" only when a public site key is configured.
+  const turnstileRequired = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
   // Synchronous guard: `submitting` state lags a render behind a fast double click.
   const inFlight = useRef(false);
   const cmsReady = isCmsEndpointConfigured();
   const submitBlocked = !cmsReady;
+
+  const handleTurnstileToken = useCallback((tok: string) => {
+    setTurnstileToken(tok);
+    if (tok) setTurnstileFailed(false);
+  }, []);
+  const handleTurnstileFailure = useCallback(() => setTurnstileFailed(true), []);
 
   const formRef = useRef<HTMLDivElement>(null);
   const successRef = useRef<HTMLDivElement>(null);
@@ -235,6 +245,12 @@ export default function Form({
     setTouched(Object.fromEntries(requiredKeys[route].map((k) => [k, "1"])));
     // Validate against current values now — `touched` state is not applied yet.
     if (requiredKeys[route].some((k) => clientErrorFor(k, true))) return;
+    if (turnstileRequired && !turnstileToken) {
+      setGeneralError(
+        turnstileFailed ? t("form.turnstileUnavailable") : t("form.turnstileRequired"),
+      );
+      return;
+    }
     const honeypot = String(
       new FormData(e.currentTarget as HTMLFormElement).get("website") ?? "",
     );
@@ -293,6 +309,8 @@ export default function Form({
       );
 
       const state = classifyInquiryResult(result);
+      // Tokens are single-use: always request a fresh one after an attempt.
+      if (turnstileRequired) setTurnstileReset((n) => n + 1);
       if (state === "success") {
         setSent(true);
         requestAnimationFrame(() =>
@@ -305,7 +323,12 @@ export default function Form({
         // Map server errors onto our fields (field names match inputs).
         const mapped: Record<string, string> = {};
         let unmapped = false;
+        let tokenRejected = false;
         for (const errItem of result.validationErrors) {
+          if (/^turnstile/i.test(errItem.field)) {
+            tokenRejected = true;
+            continue;
+          }
           const uiKey =
             errItem.field === "workEmail"
               ? "email"
@@ -323,12 +346,14 @@ export default function Form({
         }
         setServerFieldErrors(mapped);
         setTouched(Object.fromEntries(Object.keys(mapped).map((k) => [k, "1"])));
-        if (unmapped) setGeneralError(t("form.submitError"));
+        if (tokenRejected) setGeneralError(t("form.turnstileRequired"));
+        else if (unmapped) setGeneralError(t("form.submitError"));
       } else {
         // Rate limit / server error — show the general message.
         setGeneralError(t("form.submitError"));
       }
     } catch {
+      if (turnstileRequired) setTurnstileReset((n) => n + 1);
       setGeneralError(t("form.submitError"));
     } finally {
       inFlight.current = false;
@@ -792,7 +817,9 @@ export default function Form({
 
                       {/* Turnstile — inert until the backend sets the key. */}
                       <Turnstile
-                        onToken={setTurnstileToken}
+                        onToken={handleTurnstileToken}
+                        onFailure={handleTurnstileFailure}
+                        resetKey={turnstileReset}
                         language={locale}
                         className="mt-6"
                       />

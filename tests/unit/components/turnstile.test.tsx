@@ -133,3 +133,34 @@ describe("Turnstile", () => {
     expect(container.innerHTML).toBe("");
   });
 });
+
+describe("Turnstile reset and failure", () => {
+  it("resets the widget and clears the token when resetKey changes", async () => {
+    vi.stubEnv("NEXT_PUBLIC_TURNSTILE_SITE_KEY", "test-key");
+    const api = stubTurnstileApi();
+    const Turnstile = await loadTurnstile();
+    const onToken = vi.fn();
+    const { rerender } = render(<Turnstile onToken={onToken} resetKey={0} />);
+    await flush();
+    expect(api.render).toHaveBeenCalledTimes(1);
+
+    rerender(<Turnstile onToken={onToken} resetKey={1} />);
+    await flush();
+    expect(api.reset).toHaveBeenCalledWith("widget-1");
+    expect(onToken).toHaveBeenCalledWith("");
+    expect(api.render).toHaveBeenCalledTimes(1);
+  });
+
+  it("reports widget errors through onFailure and clears the token", async () => {
+    vi.stubEnv("NEXT_PUBLIC_TURNSTILE_SITE_KEY", "test-key");
+    const api = stubTurnstileApi();
+    const Turnstile = await loadTurnstile();
+    const onToken = vi.fn();
+    const onFailure = vi.fn();
+    render(<Turnstile onToken={onToken} onFailure={onFailure} />);
+    await flush();
+    act(() => api.render.mock.calls[0][1]["error-callback"]?.());
+    expect(onFailure).toHaveBeenCalledTimes(1);
+    expect(onToken).toHaveBeenLastCalledWith("");
+  });
+});

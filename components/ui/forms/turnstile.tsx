@@ -65,10 +65,16 @@ function loadTurnstile(): Promise<void> {
 
 export default function Turnstile({
   onToken,
+  onFailure,
+  resetKey = 0,
   language,
   className,
 }: {
   onToken: (token: string) => void;
+  /** Called when the widget cannot load or errors, so the form can block and explain. */
+  onFailure?: () => void;
+  /** Bump after every submit attempt: tokens are single-use, so the widget is reset for a fresh one. */
+  resetKey?: number;
   /** BCP-47 tag (e.g. "ar") so the widget matches the page language. */
   language?: string;
   className?: string;
@@ -77,6 +83,21 @@ export default function Turnstile({
   const containerId = useId();
   const widgetRef = useRef<string | null>(null);
   const [failed, setFailed] = useState(false);
+  const onFailureRef = useRef(onFailure);
+  useEffect(() => {
+    onFailureRef.current = onFailure;
+  });
+
+  // A consumed/rejected token must never be re-sent: reset the widget.
+  useEffect(() => {
+    if (!resetKey || !widgetRef.current || !window.turnstile) return;
+    onToken("");
+    try {
+      window.turnstile.reset(widgetRef.current);
+    } catch {
+      // Widget already gone.
+    }
+  }, [resetKey, onToken]);
 
   useEffect(() => {
     if (!siteKey) return;
@@ -95,12 +116,17 @@ export default function Turnstile({
           "error-callback": () => {
             onToken("");
             setFailed(true);
+            onFailureRef.current?.();
           },
           theme: "light",
           ...(language ? { language } : {}),
         });
       })
-      .catch(() => setFailed(true));
+      .catch(() => {
+        if (cancelled) return;
+        setFailed(true);
+        onFailureRef.current?.();
+      });
 
     return () => {
       cancelled = true;
