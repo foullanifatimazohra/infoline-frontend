@@ -18,5 +18,11 @@ export const SITEMAP_PATHS = [
   "/contact",
 ];
 
+/**
+ * CMS-backed legal pages: indexable, so in the sitemap, but deliberately not in
+ * KNOWN_ROUTES (they keep the light header the 404/unknown-route rule gives them).
+ */
+export const LEGAL_SITEMAP_PATHS = ["/privacy-policy", "/terms-and-conditions"];
+
 /** Every real top-level route, including ones kept out of the sitemap. */
 export const KNOWN_ROUTES = [...SITEMAP_PATHS.filter(Boolean), "/home-1"];

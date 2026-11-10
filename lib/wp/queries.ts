@@ -565,3 +565,21 @@ export const SITE_SETTINGS = /* GraphQL */ `
     }
   }
 `;
+
+/**
+ * Default social (Open Graph / Twitter) image: the site-wide fallback set in the
+ * CMS SEO settings. Verified against the production schema: `seo.openGraph`
+ * (SEOOpenGraph) exposes `defaultImage` (MediaItem), whose `sourceUrl` is the
+ * public file URL.
+ */
+export const DEFAULT_SOCIAL_IMAGE = /* GraphQL */ `
+  query DefaultSocialImage {
+    seo {
+      openGraph {
+        defaultImage {
+          sourceUrl
+        }
+      }
+    }
+  }
+`;

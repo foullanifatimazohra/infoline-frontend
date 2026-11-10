@@ -638,3 +638,20 @@ export function normalizeSiteSettings(raw: RawSiteSettings | null): SiteSettings
     socialLinks,
   };
 }
+
+/* ------------------------------------------------------------------ */
+/* Default social image (SEO settings)                                 */
+/* ------------------------------------------------------------------ */
+
+type RawDefaultSocialImage = {
+  seo: { openGraph: { defaultImage: { sourceUrl?: string | null } | null } | null } | null;
+};
+
+/**
+ * The CMS default social image as an absolute http(s) URL, or null. Never throws;
+ * relative, non-http(s) or malformed values are rejected rather than repaired, so
+ * metadata only ever carries a URL a crawler can fetch as given.
+ */
+export function normalizeDefaultSocialImage(raw: RawDefaultSocialImage | null): string | null {
+  return httpUrl(raw?.seo?.openGraph?.defaultImage?.sourceUrl);
+}

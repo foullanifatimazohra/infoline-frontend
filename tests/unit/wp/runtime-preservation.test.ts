@@ -38,6 +38,8 @@ const WIRED_ROUTE_FILES = [
   // the layout footer and the contact page. Client code only imports the pure
   // lib/contact-details helpers, which never touch the WP layer.
   "lib/site-settings.ts",
+  // CMS default social image: one cached read shared by the root metadata.
+  "lib/social-image.ts",
   "app/[locale]/layout.tsx",
   "app/[locale]/(site)/contact/page.tsx",
   // CMS legal pages (Privacy Policy, Terms & Conditions): one loader, two routes.
@@ -142,7 +144,7 @@ describe("WordPress infrastructure is reachable only from the wired route", () =
     });
 
     it("is confined to the Insights and Blog routes, the sitemap, Site Settings and their dedicated modules", () => {
-      for (const file of WIRED_ROUTE_FILES) expect(file, file).toMatch(/insights|blog|sitemap|site-settings|layout|contact|legal|privacy-policy|terms-and-conditions/);
+      for (const file of WIRED_ROUTE_FILES) expect(file, file).toMatch(/insights|blog|sitemap|site-settings|social-image|layout|contact|legal|privacy-policy|terms-and-conditions/);
     });
 
     it("really reaches the WP layer (the allowance is not stale)", () => {

@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { routing } from "@/i18n/routing";
 import { SITE_URL } from "@/lib/site";
-import { SITEMAP_PATHS } from "@/lib/routes";
+import { LEGAL_SITEMAP_PATHS, SITEMAP_PATHS } from "@/lib/routes";
 import { buildInsightSitemapEntries } from "@/lib/insights-seo";
 import { loadPublishedInsights } from "@/lib/insights-sitemap";
 import enMessages from "@/locales/en.json";
@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const blogPaths = enMessages.Blog.posts.map((post) => `/blog/${post.slug}`);
-  const paths = [...SITEMAP_PATHS, ...blogPaths];
+  const paths = [...SITEMAP_PATHS, ...LEGAL_SITEMAP_PATHS, ...blogPaths];
 
   const staticEntries: MetadataRoute.Sitemap = paths.map((path) => ({
     url: `${SITE_URL}/${routing.defaultLocale}${path}`,

@@ -19,6 +19,7 @@ import {
   INSIGHT_TOPICS,
   INSIGHT_TYPE_INSIGHTS,
   INSIGHT_TOPIC_INSIGHTS,
+  DEFAULT_SOCIAL_IMAGE,
 } from "./queries";
 import {
   normalizeService,
@@ -31,6 +32,7 @@ import {
   normalizePost,
   normalizeCompanyProfile,
   normalizeSiteSettings,
+  normalizeDefaultSocialImage,
   normalizeInsight,
   normalizeInsightPage,
   normalizeInsightTermSummary,
@@ -581,6 +583,17 @@ export async function getSiteSettings(): Promise<SiteSettings> {
     { roots: ["siteSettings"] },
   );
   return normalizeSiteSettings(data);
+}
+
+/** Default social image URL from the CMS SEO settings, or null when unusable. */
+export async function getDefaultSocialImage(): Promise<string | null> {
+  const data = await wpFetch<Parameters<typeof normalizeDefaultSocialImage>[0]>(
+    DEFAULT_SOCIAL_IMAGE,
+    {},
+    SITE_SETTINGS_REVALIDATE,
+    { roots: ["seo"] },
+  );
+  return normalizeDefaultSocialImage(data);
 }
 
 /* --------------------------- Insights (`insight` CPT) -------------------------- */

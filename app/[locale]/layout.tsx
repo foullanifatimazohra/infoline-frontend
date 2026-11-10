@@ -10,6 +10,7 @@ import { Footer } from "@/components/layout/footer";
 import { HeaderThemeProvider } from "@/components/layout/header/theme";
 import { LocaleTargetsProvider } from "@/components/layout/header/locale-targets";
 import { getSiteSettingsSafe } from "@/lib/site-settings";
+import { getDefaultSocialImageSafe } from "@/lib/social-image";
 import { SITE_NAME, getSiteUrl, localeAlternates } from "@/lib/site";
 // Approved English face (Figma handoff): Avenir, from the supplied TTFs.
 // Avenir Black sits above Heavy, so Black carries the higher number. Designer
@@ -42,10 +43,11 @@ const tajawal = Tajawal({
 });
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [t, locale, siteUrl] = await Promise.all([
+  const [t, locale, siteUrl, socialImage] = await Promise.all([
     getTranslations("Metadata"),
     getLocale(),
     getSiteUrl(),
+    getDefaultSocialImageSafe(),
   ]);
   const title = t("title");
   const description = t("description");
@@ -70,11 +72,15 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: SITE_NAME,
       type: "website",
       locale: locale === "ar" ? "ar_OM" : "en_US",
+      // CMS default image: the fallback for every page that sets no image of its
+      // own. Omitted (not replaced) when the CMS has none or is unavailable.
+      ...(socialImage ? { images: [{ url: socialImage, alt: title }] } : {}),
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
+      ...(socialImage ? { images: [socialImage] } : {}),
     },
   };
 }

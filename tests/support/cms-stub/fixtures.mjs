@@ -454,6 +454,16 @@ function siteSettings(variant) {
   };
 }
 
+function defaultSocialImage(variant) {
+  if (variant === "empty" || variant === "null-acf") return { seo: null };
+  if (variant === "partial") return { seo: { openGraph: { defaultImage: null } } };
+  return {
+    seo: {
+      openGraph: { defaultImage: { sourceUrl: "https://cms.example.test/wp-content/uploads/share.jpg" } },
+    },
+  };
+}
+
 function companyProfile(variant) {
   const file = (name, size) => ({
     node: {
@@ -850,6 +860,7 @@ const OPERATIONS = {
   },
   CompanyProfile: (_v, variant) => companyProfile(variant),
   SiteSettings: (_v, variant) => siteSettings(variant),
+  DefaultSocialImage: (_v, variant) => defaultSocialImage(variant),
   Insights: insightsList,
   InsightByUri: insightByUri,
   InsightTypes: (_v, variant) => ({

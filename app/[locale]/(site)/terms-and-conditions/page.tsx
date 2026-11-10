@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
   if (result.kind !== "ok") return { title: "Infoline", robots: { index: false, follow: true } };
   return {
     title: `${result.page.title} — Infoline`,
-    alternates: await localeAlternates(locale, "/${SLUG}"),
+    alternates: await localeAlternates(locale, `/${SLUG}`),
   };
 }
 

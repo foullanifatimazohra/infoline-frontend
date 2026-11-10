@@ -83,6 +83,15 @@ test.describe("contact form — careers route", () => {
     await expect(contact.field(en.roleInterest)).toBeVisible();
   });
 
+  test("a direct visit sends no project_inquiry", async ({ page }) => {
+    const contact = new ContactPage(page);
+    const api = await mockSubmitInquiry(page, reply.payload(inquiry.stored()));
+    await contact.goto("?route=careers");
+    await expect(contact.field(en.roleInterest)).toBeVisible();
+    await page.waitForTimeout(1000);
+    expect(api.requests).toHaveLength(0);
+  });
+
   test("still submits a GraphQL project_inquiry (pinned: it has no phone or CV for REST /apply)", async ({
     page,
   }) => {
