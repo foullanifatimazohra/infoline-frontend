@@ -245,6 +245,12 @@ export default function Form({
     setTouched(Object.fromEntries(requiredKeys[route].map((k) => [k, "1"])));
     // Validate against current values now — `touched` state is not applied yet.
     if (requiredKeys[route].some((k) => clientErrorFor(k, true))) return;
+    // Careers applications are not approved: never send them (and never as a
+    // project_inquiry). Re-enable only with the approved Careers journey.
+    if (route === "careers") {
+      setGeneralError(t("form.unavailable"));
+      return;
+    }
     if (turnstileRequired && !turnstileToken) {
       setGeneralError(
         turnstileFailed ? t("form.turnstileUnavailable") : t("form.turnstileRequired"),

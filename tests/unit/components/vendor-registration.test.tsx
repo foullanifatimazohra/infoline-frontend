@@ -191,3 +191,24 @@ describe("vendor registration without a CMS endpoint", () => {
     expect(submitInquiry).not.toHaveBeenCalled();
   });
 });
+
+describe("careers route on the contact form", () => {
+  it("never calls the inquiry API (no project_inquiry fallthrough)", () => {
+    render(
+      <NextIntlClientProvider locale="en" messages={en}>
+        <RouteProvider initialRoute="careers">
+          <Form services={[]} contact={CONTACT} />
+        </RouteProvider>
+      </NextIntlClientProvider>,
+    );
+    const f = en.ContactPage.form;
+    const set = (l: string, v: string) =>
+      fireEvent.change(screen.getByLabelText(l), { target: { value: v } });
+    set(f.name, "Test User");
+    set(f.workEmail, "test@example.com");
+    set(f.roleInterest, "Agent");
+    fireEvent.submit(submit().closest("form")!);
+    expect(submitInquiry).not.toHaveBeenCalled();
+    expect(screen.getByText(f.unavailable)).toBeTruthy();
+  });
+});
