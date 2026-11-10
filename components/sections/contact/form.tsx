@@ -16,6 +16,7 @@ import {
 import { isCmsEndpointConfigured } from "@/lib/cms-endpoint";
 import { useRouteSelection, type RouteId } from "./route-context";
 import Rail from "./rail";
+import type { ContactDetails, SocialItem } from "@/lib/contact-details";
 
 type Strings = Record<string, string>;
 
@@ -78,7 +79,13 @@ function inputClass(invalid?: boolean) {
 
 export default function Form({
   services = [],
+  contact,
+  socials = [],
 }: {
+  /** Contact details resolved on the server (CMS first, locale fallback). */
+  contact: ContactDetails;
+  /** CMS social profiles with localized labels; empty when the CMS has none. */
+  socials?: SocialItem[];
   /**
    * Catalogue names for the service route's select, resolved on the server
    * (root-scope `Solutions.items`) and passed down — client-side cross-
@@ -115,6 +122,10 @@ export default function Form({
   // Synchronous guard: `submitting` state lags a render behind a fast double click.
   const inFlight = useRef(false);
   const cmsReady = isCmsEndpointConfigured();
+  // The vendor route has no backend mutation yet. It must never report success:
+  // the form stays visible but cannot be submitted, and says so honestly.
+  const vendorUnavailable = route === "vendor";
+  const submitBlocked = !cmsReady || vendorUnavailable;
 
   const formRef = useRef<HTMLDivElement>(null);
   const successRef = useRef<HTMLDivElement>(null);
@@ -217,26 +228,13 @@ export default function Form({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (inFlight.current || !cmsReady) return;
+    if (inFlight.current || submitBlocked) return;
     setTouched(Object.fromEntries(requiredKeys[route].map((k) => [k, "1"])));
     // Validate against current values now — `touched` state is not applied yet.
     if (requiredKeys[route].some((k) => clientErrorFor(k, true))) return;
     const honeypot = String(
       new FormData(e.currentTarget as HTMLFormElement).get("website") ?? "",
     );
-
-    // Vendor route has no API form yet (handover §2 lists only the three
-    // GraphQL inquiries + job application) — keep the local success state.
-    if (route === "vendor") {
-      setSent(true);
-      requestAnimationFrame(() =>
-        successRef.current?.scrollIntoView({
-          behavior: reduce ? "auto" : "smooth",
-          block: "nearest",
-        }),
-      );
-      return;
-    }
 
     inFlight.current = true;
     setSubmitting(true);
@@ -766,12 +764,14 @@ export default function Form({
                         </p>
                       )}
 
-                      {!cmsReady && (
+                      {submitBlocked && (
                         <p
                           role="status"
                           className="mt-6 rounded-lg border border-slate-300 bg-slate-50 px-4 py-3 text-[13px] font-medium text-slate-700"
                         >
-                          {t("form.unavailable")}
+                          {vendorUnavailable
+                            ? t("form.vendorUnavailable", { email: contact.email })
+                            : t("form.unavailable")}
                         </p>
                       )}
 
@@ -786,14 +786,14 @@ export default function Form({
                       <div className="mt-6 flex flex-wrap items-center gap-3.5">
                         <button
                           type="submit"
-                          disabled={submitting || !cmsReady}
+                          disabled={submitting || submitBlocked}
                           className="group inline-flex h-11 items-center gap-2 rounded-lg bg-brandblue-500 px-4 text-[14px] font-medium text-white shadow-[0_8px_24px_-12px_rgba(28,151,212,.9)] transition-[background,box-shadow,transform] duration-300 [transition-timing-function:cubic-bezier(.16,1,.3,1)] hover:bg-brandblue-600 hover:shadow-[0_16px_34px_-14px_rgba(28,151,212,1)] disabled:cursor-not-allowed disabled:opacity-60"
                         >
                           {submitting ? t("form.submitting") : submitLabel}
                           <ArrowRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" />
                         </button>
                         <a
-                          href="mailto:connect@infoline.om"
+                          href={`mailto:${contact.email}`}
                           className="inline-flex h-11 items-center rounded-lg border border-[#cfd8dc] px-4 text-[14px] font-medium text-slate-600 transition-[border-color,background] duration-300 hover:border-slate-400 hover:bg-slate-50"
                         >
                           {t("form.bookCall")}
@@ -813,7 +813,7 @@ export default function Form({
             </div>
           </div>
 
-          <Rail />
+          <Rail contact={contact} socials={socials} />
         </div>
       </div>
     </section>

@@ -9,6 +9,7 @@ export const ALLOWED_CMS_OPERATIONS: readonly string[] = [
   "InsightByUri", // /[locale]/insights/[slug] (CMS detail by authoritative URI)
   "Posts", // /[locale]/blog/[slug] locale check
   "PostBySlug", // /[locale]/blog/[slug] (CMS posts)
+  "SiteSettings", // layout footer + /[locale]/contact (contact details, social links)
 ];
 
 /**

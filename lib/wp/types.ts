@@ -326,3 +326,19 @@ export type CompanyProfile = {
   en: { label: string | null; file: CompanyProfileFile | null };
   ar: { label: string | null; file: CompanyProfileFile | null };
 };
+
+/* ------------------------------------------------------------------ */
+/* Site settings (contact details + social profiles)                   */
+/* ------------------------------------------------------------------ */
+
+export const SOCIAL_PLATFORMS = ["linkedin", "x", "instagram", "facebook", "youtube"] as const;
+export type SocialPlatform = (typeof SOCIAL_PLATFORMS)[number];
+
+export type SiteSettings = {
+  /** Validated address, or null when the CMS has none usable. */
+  contactEmail: string | null;
+  /** Display text as entered in the CMS, or null. */
+  contactPhone: string | null;
+  /** Only supported platforms with a valid http(s) URL, one per platform. */
+  socialLinks: { platform: SocialPlatform; url: string }[];
+};

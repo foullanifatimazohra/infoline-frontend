@@ -9,6 +9,7 @@ import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { HeaderThemeProvider } from "@/components/layout/header/theme";
 import { LocaleTargetsProvider } from "@/components/layout/header/locale-targets";
+import { getSiteSettingsSafe } from "@/lib/site-settings";
 import { SITE_NAME, getSiteUrl, localeAlternates } from "@/lib/site";
 // Approved English face (Figma handoff): Avenir, from the supplied TTFs.
 // Avenir Black sits above Heavy, so Black carries the higher number. Designer
@@ -81,7 +82,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({
   children,
 }: LayoutProps<"/[locale]">) {
-  const locale = await getLocale();
+  const [locale, siteSettings] = await Promise.all([getLocale(), getSiteSettingsSafe()]);
   return (
     <html
       lang={locale}
@@ -94,7 +95,7 @@ export default async function RootLayout({
             <LocaleTargetsProvider>
               <Header />
               {children}
-              <Footer />
+              <Footer settings={siteSettings} />
             </LocaleTargetsProvider>
           </HeaderThemeProvider>
           <CustomCursor />

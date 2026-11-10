@@ -545,3 +545,23 @@ export const COMPANY_PROFILE = /* GraphQL */ `
     }
   }
 `;
+
+/**
+ * Site-wide settings (options page). Only the contact and social fields the
+ * frontend renders are selected; labels and tagline stay in the locale files.
+ * `platform` is a multi-select in ACF, so it comes back as a list.
+ */
+export const SITE_SETTINGS = /* GraphQL */ `
+  query SiteSettings {
+    siteSettings {
+      siteGlobal {
+        contactEmail
+        contactPhone
+        socialLinks {
+          platform
+          url
+        }
+      }
+    }
+  }
+`;

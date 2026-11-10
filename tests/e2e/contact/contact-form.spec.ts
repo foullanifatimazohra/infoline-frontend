@@ -353,53 +353,36 @@ test.describe("contact form — project inquiry", () => {
 });
 
 test.describe("contact form — vendor route", () => {
-  test("validates touched fields, then completes locally without calling the API", async ({
+  // No vendor mutation exists yet: the route must never report success.
+  test("is disabled with an honest, localized unavailable message", async ({ page }) => {
+    const contact = new ContactPage(page);
+    const api = await mockSubmitInquiry(page, reply.payload(inquiry.stored()));
+    await contact.goto("?route=vendor");
+
+    await expect(contact.submitButton("vendor")).toBeDisabled();
+    await expect(contact.form.getByRole("status")).toContainText(
+      en.vendorUnavailable.split("{email}")[0],
+    );
+    expect(await api.fetchCalls()).toBe(0);
+  });
+
+  test("a filled-in vendor form stays visible, keeps its data and shows no confirmation", async ({
     page,
   }) => {
     const contact = new ContactPage(page);
     const api = await mockSubmitInquiry(page, reply.payload(inquiry.stored()));
     await contact.goto("?route=vendor");
-    await touch(contact, [en.name, en.organisation, en.workEmail, en.country, en.vendorCategory]);
-
-    await contact.submitButton("vendor").click();
-    await expect(contact.error(en.errors.vendor)).toBeVisible();
-    await expect(contact.form).toBeVisible();
-
     await contact.fillDetails({ ...applicant, country });
     await contact.field(en.vendorCategory).selectOption(en.vendorCategoryOptions[0]);
-    await contact.submitButton("vendor").click();
 
-    await expect(contact.form).toHaveCount(0);
+    await contact.submitButton("vendor").click({ force: true });
+
+    await expect(contact.form).toBeVisible();
+    await expect(contact.field(en.name)).toHaveValue(applicant.name);
+    await expect(
+      page.getByText(messages.en.ContactPage.success.title.vendor),
+    ).toHaveCount(0);
     expect(await api.fetchCalls()).toBe(0);
-  });
-
-  test("[D-8] an untouched, empty vendor form does not reach the confirmation", async ({
-    page,
-  }) => {
-    const contact = new ContactPage(page);
-    await contact.goto("?route=vendor");
-
-    await contact.submitButton("vendor").click();
-    await expect(contact.error(en.errors.vendor)).toBeVisible();
-    await expect(contact.form).toBeVisible();
-  });
-
-  test("[D-3] the vendor confirmation shows translated copy", async ({ page, consoleErrors }) => {
-    const contact = new ContactPage(page);
-    await contact.goto("?route=vendor");
-    await contact.fillDetails({ ...applicant, country });
-    await contact.field(en.vendorCategory).selectOption(en.vendorCategoryOptions[0]);
-    await contact.submitButton("vendor").click();
-
-    // The confirmation panel is the parent of the "send another" button.
-    const panel = page
-      .getByRole("button", { name: messages.en.ContactPage.success.again })
-      .locator("xpath=..");
-    const confirmation = panel.locator("h3");
-    await expect(confirmation).toBeVisible();
-    await expect(confirmation).toHaveText(messages.en.ContactPage.success.title.vendor);
-    await expect(confirmation).not.toContainText("ContactPage.");
-    expect(consoleErrors.filter((e) => e.includes("MISSING_MESSAGE"))).toEqual([]);
   });
 });
 

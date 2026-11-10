@@ -10,8 +10,9 @@ const WP_ENTRY = /^(lib\/wp\/|providers\/|lib\/content-adapters\.)/;
 
 /**
  * The routes wired to WordPress so far (/[locale]/insights, /[locale]/blog, the
- * blog detail destination /[locale]/blog/[slug] and the Insight detail
- * /[locale]/insights/[slug]) and the modules
+ * blog detail destination /[locale]/blog/[slug], the Insight detail
+ * /[locale]/insights/[slug], and the site-wide Site Settings read used by the
+ * layout footer and the contact page) and the modules
  * built only for them. These may reach the WP layer; nothing else may reach them
  * (a second page importing one is a second wired route). Adding an entry here
  * is the deliberate act of wiring another route.
@@ -33,6 +34,12 @@ const WIRED_ROUTE_FILES = [
   "lib/insights-seo.ts",
   "lib/insights-sitemap.ts",
   "app/sitemap.ts",
+  // Site Settings (contact details + social links): one cached read shared by
+  // the layout footer and the contact page. Client code only imports the pure
+  // lib/contact-details helpers, which never touch the WP layer.
+  "lib/site-settings.ts",
+  "app/[locale]/layout.tsx",
+  "app/[locale]/(site)/contact/page.tsx",
 ];
 
 /** Everything the running app can start from. */
@@ -130,8 +137,8 @@ describe("WordPress infrastructure is reachable only from the wired route", () =
       for (const file of WIRED_ROUTE_FILES) expect(existsSync(join(root, file)), file).toBe(true);
     });
 
-    it("is confined to the Insights and Blog routes, the sitemap and their dedicated modules", () => {
-      for (const file of WIRED_ROUTE_FILES) expect(file, file).toMatch(/insights|blog|sitemap/);
+    it("is confined to the Insights and Blog routes, the sitemap, Site Settings and their dedicated modules", () => {
+      for (const file of WIRED_ROUTE_FILES) expect(file, file).toMatch(/insights|blog|sitemap|site-settings|layout|contact/);
     });
 
     it("really reaches the WP layer (the allowance is not stale)", () => {
@@ -159,6 +166,8 @@ describe("WordPress infrastructure is reachable only from the wired route", () =
         "components/sections/blog/updates.tsx",
         "app/[locale]/insights/[slug]/page.tsx",
         "app/sitemap.ts",
+        "app/[locale]/layout.tsx",
+        "app/[locale]/(site)/contact/page.tsx",
       ];
       expect(direct.sort()).toEqual(WIRED_ROUTE_FILES.filter((f) => !viaWired.includes(f)).sort());
     });

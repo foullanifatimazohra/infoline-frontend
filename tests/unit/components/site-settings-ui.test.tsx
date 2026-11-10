@@ -1,0 +1,95 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import en from "@/locales/en.json";
+import ar from "@/locales/ar.json";
+import { Footer } from "@/components/layout/footer";
+import Rail from "@/components/sections/contact/rail";
+import { socialItems } from "@/lib/contact-details";
+import type { SiteSettingsData } from "@/lib/contact-details";
+
+vi.mock("@/i18n/navigation", () => ({
+  Link: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => (
+    <a href={href} {...rest}>
+      {children}
+    </a>
+  ),
+}));
+vi.mock("next/image", () => ({
+  default: ({ alt }: { alt: string }) => <span role="img" aria-label={alt} />,
+}));
+vi.mock("@/components/ui/motion", () => {
+  const Box = ({ children, className }: { children?: React.ReactNode; className?: string }) => (
+    <div className={className}>{children}</div>
+  );
+  return { Reveal: Box, Stagger: Box, StaggerItem: Box };
+});
+
+const locales = { en, ar } as const;
+const SETTINGS: SiteSettingsData = {
+  contactEmail: "connect@infoline.om",
+  contactPhone: "+968 2416 2626",
+  socialLinks: [
+    { platform: "linkedin", url: "https://www.linkedin.com/company/infolineoman/" },
+    { platform: "x", url: "https://twitter.com/infoline_om" },
+    { platform: "instagram", url: "https://www.instagram.com/infoline.om/" },
+    { platform: "facebook", url: "https://www.facebook.com/InfolineOm/" },
+    { platform: "youtube", url: "https://www.youtube.com/@Infoline_OM" },
+  ],
+};
+
+function renderIn(locale: "en" | "ar", ui: React.ReactElement) {
+  return render(
+    <NextIntlClientProvider locale={locale} messages={locales[locale]}>
+      {ui}
+    </NextIntlClientProvider>,
+  );
+}
+const socialLinks = () => screen.queryAllByRole("link").filter((a) => a.getAttribute("aria-label"));
+afterEach(cleanup);
+
+describe.each(["en", "ar"] as const)("site settings UI (%s)", (locale) => {
+  const labels: Record<string, string> = locales[locale].Footer.socialLabels;
+
+  it("Footer renders all five CMS social links with localized labels and no '#'", () => {
+    renderIn(locale, <Footer settings={SETTINGS} />);
+    for (const { platform, url } of SETTINGS.socialLinks) {
+      const link = screen.getByRole("link", { name: labels[platform] });
+      expect(link.getAttribute("href")).toBe(url);
+    }
+    expect(socialLinks()).toHaveLength(5);
+  });
+
+  it("Footer hides the social block entirely when the CMS is unavailable", () => {
+    renderIn(locale, <Footer settings={null} />);
+    expect(screen.queryByText(locales[locale].Footer.connect)).toBeNull();
+    expect(socialLinks()).toHaveLength(0);
+  });
+
+  it("Rail shows CMS contact details and socials, and no fax", () => {
+    renderIn(
+      locale,
+      <Rail
+        contact={{ email: "connect@infoline.om", phone: "+968 2416 2626" }}
+        socials={socialItems(SETTINGS, labels)}
+      />,
+    );
+    expect(screen.getByRole("link", { name: "connect@infoline.om" }).getAttribute("href")).toBe(
+      "mailto:connect@infoline.om",
+    );
+    expect(screen.getByRole("link", { name: "+968 2416 2626" }).getAttribute("href")).toBe(
+      "tel:+96824162626",
+    );
+    expect(document.body.textContent).not.toMatch(/fax|فاكس/i);
+    expect(socialLinks()).toHaveLength(5);
+  });
+
+  it("Rail omits the Follow us card when there are no social links", () => {
+    renderIn(
+      locale,
+      <Rail contact={{ email: "connect@infoline.om", phone: "+968 2416 2626" }} socials={[]} />,
+    );
+    expect(screen.queryByText(locales[locale].ContactPage.sidebar.social.title)).toBeNull();
+  });
+});

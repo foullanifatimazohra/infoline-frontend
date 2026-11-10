@@ -12,6 +12,7 @@ import {
   POSTS,
   POST_BY_SLUG,
   COMPANY_PROFILE,
+  SITE_SETTINGS,
   INSIGHTS_LIST,
   INSIGHT_BY_URI,
   INSIGHT_TYPES,
@@ -29,6 +30,7 @@ import {
   normalizePostListItem,
   normalizePost,
   normalizeCompanyProfile,
+  normalizeSiteSettings,
   normalizeInsight,
   normalizeInsightPage,
   normalizeInsightTermSummary,
@@ -48,6 +50,7 @@ import type {
   PostListItem,
   PostCard,
   CompanyProfile,
+  SiteSettings,
   CursorPage,
   Insight,
   InsightListItem,
@@ -563,6 +566,21 @@ export async function getCompanyProfile(): Promise<CompanyProfile> {
     { roots: ["aboutSettings"] },
   );
   return normalizeCompanyProfile(data);
+}
+
+/* ----------------------- Site settings (contact + social) ----------------------- */
+
+/** Seconds the site settings stay fresh; they change rarely, so cache longer than content. */
+export const SITE_SETTINGS_REVALIDATE = 3600;
+
+export async function getSiteSettings(): Promise<SiteSettings> {
+  const data = await wpFetch<Parameters<typeof normalizeSiteSettings>[0]>(
+    SITE_SETTINGS,
+    {},
+    SITE_SETTINGS_REVALIDATE,
+    { roots: ["siteSettings"] },
+  );
+  return normalizeSiteSettings(data);
 }
 
 /* --------------------------- Insights (`insight` CPT) -------------------------- */

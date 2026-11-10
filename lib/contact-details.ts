@@ -1,0 +1,49 @@
+/**
+ * Pure helpers for CMS contact details; safe to import from client components.
+ * Deliberately has no import from the WP layer (the runtime-preservation test
+ * keeps that layer reachable only from wired modules). `SiteSettings` in
+ * lib/wp/types is structurally assignable to `SiteSettingsData`.
+ */
+export type SiteSettingsData = {
+  contactEmail: string | null;
+  contactPhone: string | null;
+  socialLinks: { platform: string; url: string }[];
+};
+
+/** Isolates so a phone number keeps its LTR order inside an Arabic sentence. */
+export const ltr = (text: string) => `\u2066${text}\u2069`;
+
+/** Phone as a `tel:` href (digits and a leading plus only). */
+export function telHref(phone: string): string {
+  return `tel:${phone.replace(/(?!^\+)[^\d]/g, "")}`;
+}
+
+export type ContactDetails = { email: string; phone: string };
+
+/**
+ * CMS values win; the locale values (existing static copy) apply only when the
+ * CMS value is missing.
+ */
+export function resolveContact(
+  settings: SiteSettingsData | null,
+  fallback: ContactDetails,
+): ContactDetails {
+  return {
+    email: settings?.contactEmail ?? fallback.email,
+    phone: settings?.contactPhone ?? fallback.phone,
+  };
+}
+
+export type SocialItem = { platform: string; url: string; label: string };
+
+/** CMS social links with their localized label; empty when the CMS gave none. */
+export function socialItems(
+  settings: SiteSettingsData | null,
+  labels: Record<string, string>,
+): SocialItem[] {
+  return (settings?.socialLinks ?? []).map(({ platform, url }) => ({
+    platform,
+    url,
+    label: labels[platform] ?? platform,
+  }));
+}

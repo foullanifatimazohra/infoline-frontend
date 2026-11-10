@@ -162,6 +162,19 @@ const handleJobSubmit = async (formData, cvFile) => {
 
 ---
 
+## 🔌 CMS Sprint 1 — Site Settings & Vendor safety
+
+### Site Settings (done, frontend)
+- Source: WPGraphQL `siteSettings.siteGlobal` (`contactEmail`, `contactPhone`, `socialLinks[] { platform: [select], url }`). Read-only query `SiteSettings` in `lib/wp/queries.ts`; `getSiteSettings()` in `lib/wp/api.ts`; normalizer `normalizeSiteSettings` keeps only the five supported platforms (linkedin, x, instagram, facebook, youtube) with a valid http(s) URL, one per platform.
+- Server-side only: `lib/site-settings.ts → getSiteSettingsSafe()` (cached 1 h via the Next data cache; any failure resolves `null`, never throws, never invents data). Used by `app/[locale]/layout.tsx` (Footer) and `app/[locale]/(site)/contact/page.tsx` (hero banner, form, rail). No client requests.
+- Failure behaviour: social links are hidden entirely (no "#" placeholders); email/phone fall back to the existing locale copy (`ContactPage.sidebar.office`).
+- Labels stay in `locales/*.json` (`Footer.socialLabels`); Fax removed from the Contact rail.
+- Not yet consumed (available in the CMS): `footerTagline`, `socialHeading`, `headerCtaLabel/Url`, `legalName` and the `*Ar` variants in `siteGlobalAr`.
+
+### Vendor form (safe, backend pending)
+- `?route=vendor` can no longer report success: the submit button is disabled and a localized message (`ContactPage.form.vendorUnavailable`) points visitors to the CMS contact email. Entered data is kept in the form, nothing is sent.
+- **Backend dependency:** a Vendor registration mutation (and its validation/anti-spam contract, like `service_inquiry`/`project_inquiry`). Once it exists, re-enable submit for `route === "vendor"` in `components/sections/contact/form.tsx` and restore the success path.
+
 ## 🎨 SEO Integration
 
 Add to all pages with content:

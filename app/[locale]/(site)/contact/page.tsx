@@ -5,6 +5,8 @@ import RouteCards from "@/components/sections/contact/route-cards";
 import Form from "@/components/sections/contact/form";
 import { RouteProvider, type RouteId } from "@/components/sections/contact/route-context";
 import { localeAlternates } from "@/lib/site";
+import { getSiteSettingsSafe } from "@/lib/site-settings";
+import { resolveContact, socialItems } from "@/lib/contact-details";
 
 const VALID_ROUTES: RouteId[] = ["service", "project", "vendor", "careers"];
 
@@ -28,8 +30,17 @@ export default async function ContactPage({
 }) {
   // Root-scope reads must happen on the server — client `t.raw` across
   // namespaces throws MISSING_MESSAGE in the browser.
-  const rootT = await getTranslations();
+  const [rootT, siteSettings] = await Promise.all([getTranslations(), getSiteSettingsSafe()]);
   const services = rootT.raw("Solutions.items") as { title: string }[];
+  // CMS contact details win; the locale copy applies only when the CMS has none.
+  const contact = resolveContact(siteSettings, {
+    email: rootT("ContactPage.sidebar.office.emailValue"),
+    phone: rootT("ContactPage.sidebar.office.telValue"),
+  });
+  const socials = socialItems(
+    siteSettings,
+    rootT.raw("Footer.socialLabels") as Record<string, string>,
+  );
 
   const { route } = await searchParams;
   const initialRoute = VALID_ROUTES.includes(route as RouteId)
@@ -39,9 +50,9 @@ export default async function ContactPage({
   return (
     <main className="overflow-x-clip">
       <RouteProvider initialRoute={initialRoute}>
-        <Hero />
+        <Hero contact={contact} />
         <RouteCards />
-        <Form services={services} />
+        <Form services={services} contact={contact} socials={socials} />
       </RouteProvider>
     </main>
   );

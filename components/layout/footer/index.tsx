@@ -2,15 +2,16 @@ import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { Stagger, StaggerItem } from "@/components/ui/motion";
 import { socialIcons } from "./social-icons";
+import { socialItems, type SiteSettingsData } from "@/lib/contact-details";
 
 type FooterLink = { label: string; href: string };
 type FooterColumn = { title: string; links: FooterLink[] };
-type SocialLink = { label: string; href: string; network: string };
 
-export const Footer = () => {
+export const Footer = ({ settings }: { settings: SiteSettingsData | null }) => {
   const t = useTranslations("Footer");
   const columns = t.raw("columns") as FooterColumn[];
-  const socials = t.raw("socials") as SocialLink[];
+  // Profile URLs come from the CMS only; the locale file just names each network.
+  const socials = socialItems(settings, t.raw("socialLabels") as Record<string, string>);
   const legal = t.raw("legal") as FooterLink[];
   const tagline = t.raw("tagline") as string[];
 
@@ -27,42 +28,33 @@ export const Footer = () => {
               </span>
             ))}
           </p>
-          <div className="flex flex-col gap-3 sm:items-end">
-            <p className="text-[18px] leading-7 text-slate-100/60">
-              {t("connect")}
-            </p>
-            <ul className="flex items-center gap-6">
-              {socials.map((social) => {
-                const Icon = socialIcons[social.network];
-                if (!Icon) return null;
-                // Unconfirmed profile URLs are "#": render the icon inert, not a dead link.
-                if (social.href === "#") {
+          {socials.length > 0 && (
+            <div className="flex flex-col gap-3 sm:items-end">
+              <p className="text-[18px] leading-7 text-slate-100/60">
+                {t("connect")}
+              </p>
+              <ul className="flex items-center gap-6">
+                {socials.map((social) => {
+                  const Icon = socialIcons[social.platform];
+                  if (!Icon) return null;
+                  // External profiles: plain anchors (the i18n Link is for internal routes).
                   return (
-                    <li key={social.network}>
-                      <span
-                        role="img"
+                    <li key={social.platform}>
+                      <a
+                        href={social.url}
                         aria-label={social.label}
-                        className="inline-flex size-6 items-center justify-center text-slate-100/50"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex size-6 items-center justify-center text-slate-100/50 transition-colors duration-300 hover:text-white focus-visible:text-white"
                       >
                         <Icon className="size-6" />
-                      </span>
+                      </a>
                     </li>
                   );
-                }
-                return (
-                  <li key={social.network}>
-                    <Link
-                      href={social.href}
-                      aria-label={social.label}
-                      className="inline-flex size-6 items-center justify-center text-slate-100/50 transition-colors duration-300 hover:text-white focus-visible:text-white"
-                    >
-                      <Icon className="size-6" />
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
+                })}
+              </ul>
+            </div>
+          )}
         </div>
 
         {/* Link columns */}

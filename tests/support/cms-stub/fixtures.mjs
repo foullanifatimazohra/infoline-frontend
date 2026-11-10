@@ -432,6 +432,28 @@ function hubs(locale, variant) {
   };
 }
 
+function siteSettings(variant) {
+  if (variant === "empty" || variant === "null-acf") return { siteSettings: null };
+  if (variant === "partial") {
+    return { siteSettings: { siteGlobal: { contactEmail: null, contactPhone: null, socialLinks: null } } };
+  }
+  return {
+    siteSettings: {
+      siteGlobal: {
+        contactEmail: "connect@infoline.om",
+        contactPhone: "+968 2416 2626",
+        socialLinks: [
+          { platform: ["linkedin"], url: "https://www.linkedin.com/company/infolineoman/" },
+          { platform: ["x"], url: "https://twitter.com/infoline_om" },
+          { platform: ["instagram"], url: "https://www.instagram.com/infoline.om/" },
+          { platform: ["facebook"], url: "https://www.facebook.com/InfolineOm/" },
+          { platform: ["youtube"], url: "https://www.youtube.com/@Infoline_OM" },
+        ],
+      },
+    },
+  };
+}
+
 function companyProfile(variant) {
   const file = (name, size) => ({
     node: {
@@ -827,6 +849,7 @@ const OPERATIONS = {
     return { post: locale ? post(locale, variant, true) : null };
   },
   CompanyProfile: (_v, variant) => companyProfile(variant),
+  SiteSettings: (_v, variant) => siteSettings(variant),
   Insights: insightsList,
   InsightByUri: insightByUri,
   InsightTypes: (_v, variant) => ({

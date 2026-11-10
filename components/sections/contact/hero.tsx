@@ -2,13 +2,14 @@ import Image from "next/image";
 import { Eyebrow } from "@/components/sections/home-1/shared";
 import { useTranslations } from "next-intl";
 import { MaskText, Stagger, StaggerItem } from "@/components/ui/motion";
+import { ltr, type ContactDetails } from "@/lib/contact-details";
 
 /**
  * Contact hero — the light variant from the Figma: headline on the left, route
  * framing copy on the right, then the pale-blue banner that answers "how do I
  * contact Infoline" beside the CX-agent visual.
  */
-export default function Hero() {
+export default function Hero({ contact }: { contact: ContactDetails }) {
   const t = useTranslations("ContactPage");
 
   return (
@@ -68,7 +69,7 @@ export default function Hero() {
                   {t("hero.bannerTitle")}
                 </h2>
                 <p className="mt-4 max-w-[840px] text-[16px] leading-6 text-slate-600">
-                  {t("hero.bannerBody")}
+                  {t("hero.bannerBody", { email: contact.email, phone: ltr(contact.phone) })}
                 </p>
               </div>
             </div>

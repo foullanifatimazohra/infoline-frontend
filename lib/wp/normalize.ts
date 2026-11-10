@@ -582,3 +582,59 @@ export function normalizeCompanyProfile(
     },
   };
 }
+
+/* ------------------------------------------------------------------ */
+/* Site settings                                                       */
+/* ------------------------------------------------------------------ */
+
+import { SOCIAL_PLATFORMS, type SiteSettings, type SocialPlatform } from "./types";
+
+type RawSiteSettings = {
+  siteSettings: {
+    siteGlobal: {
+      contactEmail?: string | null;
+      contactPhone?: string | null;
+      socialLinks?: { platform?: string[] | string | null; url?: string | null }[] | null;
+    } | null;
+  } | null;
+};
+
+const EMAIL_RE = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]{2,}$/;
+
+function httpUrl(value: string | null | undefined): string | null {
+  const text = value?.trim();
+  if (!text) return null;
+  try {
+    const url = new URL(text);
+    return url.protocol === "https:" || url.protocol === "http:" ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Never throws; anything unusable becomes null / is dropped, never invented. */
+export function normalizeSiteSettings(raw: RawSiteSettings | null): SiteSettings {
+  const g = raw?.siteSettings?.siteGlobal;
+  const email = g?.contactEmail?.trim() ?? "";
+  const phone = g?.contactPhone?.trim() ?? "";
+
+  const seen = new Set<SocialPlatform>();
+  const socialLinks: SiteSettings["socialLinks"] = [];
+  for (const row of Array.isArray(g?.socialLinks) ? g.socialLinks : []) {
+    const key = (Array.isArray(row?.platform) ? row.platform[0] : row?.platform)
+      ?.toString()
+      .trim()
+      .toLowerCase();
+    const platform = SOCIAL_PLATFORMS.find((p) => p === key);
+    const url = httpUrl(row?.url);
+    if (!platform || !url || seen.has(platform)) continue;
+    seen.add(platform);
+    socialLinks.push({ platform, url });
+  }
+
+  return {
+    contactEmail: EMAIL_RE.test(email) ? email : null,
+    contactPhone: /\d/.test(phone) ? phone : null,
+    socialLinks,
+  };
+}

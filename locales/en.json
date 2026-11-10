@@ -1512,7 +1512,14 @@
       "Technology that drives results.",
       "A partner, not just a provider."
     ],
-    "connect": "Connect with us"
+    "connect": "Connect with us",
+    "socialLabels": {
+      "linkedin": "LinkedIn",
+      "x": "X",
+      "instagram": "Instagram",
+      "facebook": "Facebook",
+      "youtube": "YouTube"
+    }
   },
   "InsightsPage": {
     "hero": {
@@ -1660,7 +1667,7 @@
       "titleAccent": "partner in Oman",
       "description": "Whether you want to improve an operation, introduce a supplier capability or explore a partnership, start with the Infoline team that can take it forward.",
       "bannerTitle": "How do I contact Infoline for business, vendor or partnership enquiries?",
-      "bannerBody": "Choose the route that fits. Clients discussing an operation, a CX workshop or a capability session use the enquiry form. Vendors introduce a company profile and capability to Procurement. Technology and strategic partners route to Business Development. Candidates apply through Careers. Email connect@infoline.om or call +968 2446 2626."
+      "bannerBody": "Choose the route that fits. Clients discussing an operation, a CX workshop or a capability session use the enquiry form. Vendors introduce a company profile and capability to Procurement. Technology and strategic partners route to Business Development. Candidates apply through Careers. Email {email} or call {phone}."
     },
     "routes": {
       "label": "Choose your route",
@@ -1794,6 +1801,7 @@
       ],
       "submitError": "Something went wrong sending your message. Please wait a few minutes and try again.",
       "unavailable": "Form submissions are unavailable in this Preview. You can review the form, but nothing will be sent.",
+      "vendorUnavailable": "Vendor registration is not available online yet, so nothing is sent from this form. Please email {email} with your company profile and capability.",
       "submitting": "Sending…"
     },
     "success": {
@@ -1822,10 +1830,8 @@
         "address": "5th Floor, KOM 4, Knowledge Oasis, Al Rusayl, Muscat, Oman",
         "tel": "Tel",
         "telValue": "+968 2416 2626",
-        "fax": "Fax",
-        "faxValue": "+968 2416 2626",
         "emailLabel": "Email",
-        "emailValue": "contact@infoline.om",
+        "emailValue": "connect@infoline.om",
         "mapAlt": "Map showing the Infoline head office in Knowledge Oasis, Al Rusayl, Muscat"
       },
       "social": {
