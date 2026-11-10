@@ -122,10 +122,7 @@ export default function Form({
   // Synchronous guard: `submitting` state lags a render behind a fast double click.
   const inFlight = useRef(false);
   const cmsReady = isCmsEndpointConfigured();
-  // The vendor route has no backend mutation yet. It must never report success:
-  // the form stays visible but cannot be submitted, and says so honestly.
-  const vendorUnavailable = route === "vendor";
-  const submitBlocked = !cmsReady || vendorUnavailable;
+  const submitBlocked = !cmsReady;
 
   const formRef = useRef<HTMLDivElement>(null);
   const successRef = useRef<HTMLDivElement>(null);
@@ -183,7 +180,6 @@ export default function Form({
         return v ? undefined : t("form.errors.vendor");
       case "message": {
         if (route === "careers") return undefined;
-        if (route === "vendor") return undefined;
         return v.trim().length < 10 ? t("form.errors.message") : undefined;
       }
       case "role":
@@ -208,7 +204,14 @@ export default function Form({
       "timeline",
       "message",
     ],
-    vendor: ["name", "email", "organisation", "country", "vendorCategory"],
+    vendor: [
+      "name",
+      "email",
+      "organisation",
+      "country",
+      "vendorCategory",
+      "message",
+    ],
     careers: ["name", "email", "role"],
   };
 
@@ -255,6 +258,18 @@ export default function Form({
               website: honeypot,
               turnstileToken,
             }
+          : route === "vendor"
+            ? {
+                action: "vendor_registration",
+                name: values.name,
+                organisation: values.organisation,
+                workEmail: values.email,
+                country: values.country,
+                service: values.vendorCategory,
+                message: values.message,
+                website: honeypot,
+                turnstileToken,
+              }
           : {
               action: "project_inquiry",
               name: values.name,
@@ -691,13 +706,14 @@ export default function Form({
                                   </div>
                                 </Field>
                                 <Field
-                                  label={t("form.messageOptional")}
+                                  label={t("form.message")}
+                                  error={errorFor("message")}
                                   htmlFor={`${uid}-msg`}
                                 >
                                   <textarea
                                     id={`${uid}-msg`}
                                     rows={4}
-                                    className={`${inputBase} border-[#e0e0e0] hover:border-slate-300 resize-none`}
+                                    className={`${inputClass(err("message"))} resize-none`}
                                     placeholder={t(
                                       "form.messageOptionalPlaceholder",
                                     )}
@@ -705,6 +721,7 @@ export default function Form({
                                     onChange={(e) =>
                                       set("message", e.target.value)
                                     }
+                                    onBlur={() => blur("message")}
                                   />
                                 </Field>
                               </div>
@@ -769,9 +786,7 @@ export default function Form({
                           role="status"
                           className="mt-6 rounded-lg border border-slate-300 bg-slate-50 px-4 py-3 text-[13px] font-medium text-slate-700"
                         >
-                          {vendorUnavailable
-                            ? t("form.vendorUnavailable", { email: contact.email })
-                            : t("form.unavailable")}
+                          {t("form.unavailable")}
                         </p>
                       )}
 

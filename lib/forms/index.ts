@@ -19,7 +19,11 @@ import { requireCmsEndpoint } from "@/lib/cms-endpoint";
 // NEXT_PUBLIC_WPGRAPHQL_ENDPOINT is unset, so a missing config can never post to
 // the production CMS. It is resolved per call, not at import time.
 
-type InquiryAction = "service_inquiry" | "project_inquiry" | "media_inquiry";
+type InquiryAction =
+  | "service_inquiry"
+  | "project_inquiry"
+  | "media_inquiry"
+  | "vendor_registration";
 
 /** Fixed keys per handover §3 — send the key, never the UI label. */
 export type ProjectType =

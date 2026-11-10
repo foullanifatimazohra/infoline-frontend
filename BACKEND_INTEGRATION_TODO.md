@@ -171,9 +171,9 @@ const handleJobSubmit = async (formData, cvFile) => {
 - Labels stay in `locales/*.json` (`Footer.socialLabels`); Fax removed from the Contact rail.
 - Not yet consumed (available in the CMS): `footerTagline`, `socialHeading`, `headerCtaLabel/Url`, `legalName` and the `*Ar` variants in `siteGlobalAr`.
 
-### Vendor form (safe, backend pending)
-- `?route=vendor` can no longer report success: the submit button is disabled and a localized message (`ContactPage.form.vendorUnavailable`) points visitors to the CMS contact email. Entered data is kept in the form, nothing is sent.
-- **Backend dependency:** a Vendor registration mutation (and its validation/anti-spam contract, like `service_inquiry`/`project_inquiry`). Once it exists, re-enable submit for `route === "vendor"` in `components/sections/contact/form.tsx` and restore the success path.
+### Vendor form (Sprint 3 — connected)
+- `?route=vendor` submits `submitInquiry` with `action: vendor_registration` (name, organisation, workEmail, country, message required; `service` = selected registration type). Success UI only follows `success: true` with no validation errors; every failure keeps the typed data.
+- Real end-to-end submission and Turnstile behaviour are NOT verified (Sprint 4 dependency).
 
 ## 🎨 SEO Integration
 

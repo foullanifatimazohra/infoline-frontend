@@ -91,38 +91,6 @@ describe.each(["en", "ar"] as const)("forms without a CMS endpoint (%s)", (local
   });
 });
 
-describe.each(["en", "ar"] as const)("vendor route never reports success (%s)", (locale) => {
-  const message = () =>
-    locales[locale].ContactPage.form.vendorUnavailable.replace("{email}", CONTACT.email);
-
-  // Even with a configured CMS: there is no vendor mutation yet.
-  beforeEach(() => vi.stubEnv("NEXT_PUBLIC_WPGRAPHQL_ENDPOINT", ENDPOINT));
-
-  it("is disabled and states honestly that nothing is sent", () => {
-    renderIn(locale, contact("vendor"));
-    expect(screen.getByRole("status").textContent).toBe(message());
-    expect(submitButton().disabled).toBe(true);
-  });
-
-  it("a forced, fully valid submit shows no confirmation, calls no API and keeps the data", () => {
-    renderIn(locale, contact("vendor"));
-    const form = locales[locale].ContactPage.form;
-    fireEvent.change(screen.getByLabelText(form.name), { target: { value: "Test User" } });
-    fireEvent.change(screen.getByLabelText(form.organisation), { target: { value: "Test Org" } });
-    fireEvent.change(screen.getByLabelText(form.workEmail), { target: { value: "test@example.com" } });
-    fireEvent.change(screen.getByLabelText(form.vendorCategory), {
-      target: { value: form.vendorCategoryOptions[0] },
-    });
-    fireEvent.submit(submitButton().closest("form")!);
-
-    expect(submitInquiry).not.toHaveBeenCalled();
-    expect(submitApplication).not.toHaveBeenCalled();
-    expect(screen.queryByText(locales[locale].ContactPage.success.title.vendor)).toBeNull();
-    // Nothing is discarded: the form and what was typed are still there.
-    expect(screen.getByLabelText(form.name)).toHaveProperty("value", "Test User");
-  });
-});
-
 describe("forms with a CMS endpoint", () => {
   beforeEach(() => vi.stubEnv("NEXT_PUBLIC_WPGRAPHQL_ENDPOINT", ENDPOINT));
 

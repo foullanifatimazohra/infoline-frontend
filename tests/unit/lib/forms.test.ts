@@ -154,4 +154,23 @@ describe("submitInquiry", () => {
       "Inquiry API returned no payload",
     );
   });
+
+  it("sends vendor_registration with the optional service on the wire", async () => {
+    const forms = await loadForms();
+    const fetchMock = stubFetch({ body: { data: { submitInquiry: result() } } });
+    const vendor = {
+      action: "vendor_registration" as const,
+      name: "Jane Smith",
+      organisation: "Example Org",
+      workEmail: "jane@example.com",
+      country: "Oman",
+      service: "Company profile",
+      message: "Capability statement.",
+    };
+
+    await forms.submitInquiry(vendor);
+
+    const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(JSON.parse(init.body as string).variables.input).toEqual(vendor);
+  });
 });

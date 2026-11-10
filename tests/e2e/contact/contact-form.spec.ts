@@ -353,36 +353,42 @@ test.describe("contact form — project inquiry", () => {
 });
 
 test.describe("contact form — vendor route", () => {
-  // No vendor mutation exists yet: the route must never report success.
-  test("is disabled with an honest, localized unavailable message", async ({ page }) => {
-    const contact = new ContactPage(page);
-    const api = await mockSubmitInquiry(page, reply.payload(inquiry.stored()));
-    await contact.goto("?route=vendor");
-
-    await expect(contact.submitButton("vendor")).toBeDisabled();
-    await expect(contact.form.getByRole("status")).toContainText(
-      en.vendorUnavailable.split("{email}")[0],
-    );
-    expect(await api.fetchCalls()).toBe(0);
-  });
-
-  test("a filled-in vendor form stays visible, keeps its data and shows no confirmation", async ({
+  test("submits vendor_registration and shows success only after the backend confirms", async ({
     page,
   }) => {
     const contact = new ContactPage(page);
     const api = await mockSubmitInquiry(page, reply.payload(inquiry.stored()));
     await contact.goto("?route=vendor");
+    await expect(contact.submitButton("vendor")).toBeEnabled();
     await contact.fillDetails({ ...applicant, country });
     await contact.field(en.vendorCategory).selectOption(en.vendorCategoryOptions[0]);
+    await contact.field(en.message).fill("Company profile and capability statement attached on request.");
 
-    await contact.submitButton("vendor").click({ force: true });
+    await contact.submitButton("vendor").click();
 
-    await expect(contact.form).toBeVisible();
+    await expect(contact.successHeading("vendor")).toBeVisible();
+    expect(api.lastInput()).toMatchObject({
+      action: "vendor_registration",
+      service: en.vendorCategoryOptions[0],
+    });
+  });
+
+  test("a rejected submission keeps the form and its data and shows no confirmation", async ({
+    page,
+  }) => {
+    const contact = new ContactPage(page);
+    await mockSubmitInquiry(page, reply.payload(inquiry.rateLimited()));
+    await contact.goto("?route=vendor");
+    await contact.fillDetails({ ...applicant, country });
+    await contact.field(en.vendorCategory).selectOption(en.vendorCategoryOptions[0]);
+    await contact.field(en.message).fill("Company profile and capability statement attached on request.");
+
+    await contact.submitButton("vendor").click();
+
     await expect(contact.field(en.name)).toHaveValue(applicant.name);
     await expect(
       page.getByText(messages.en.ContactPage.success.title.vendor),
     ).toHaveCount(0);
-    expect(await api.fetchCalls()).toBe(0);
   });
 });
 

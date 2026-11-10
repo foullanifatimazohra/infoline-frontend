@@ -1768,6 +1768,7 @@
       "rolePlaceholder": "e.g. Contact centre agent, Quality analyst, Workforce planner…",
       "messagePlaceholder": "Two or three sentences on what you're building and what success looks like.",
       "fixPlaceholder": "Two or three sentences on the operation you want to change.",
+      "message": "Message",
       "messageOptional": "Message (optional)",
       "messageOptionalPlaceholder": "Anything else we should know?",
       "sendService": "Send inquiry",
@@ -1801,7 +1802,6 @@
       ],
       "submitError": "Something went wrong sending your message. Please wait a few minutes and try again.",
       "unavailable": "Form submissions are unavailable in this Preview. You can review the form, but nothing will be sent.",
-      "vendorUnavailable": "Vendor registration is not available online yet, so nothing is sent from this form. Please email {email} with your company profile and capability.",
       "submitting": "Sending…"
     },
     "success": {
