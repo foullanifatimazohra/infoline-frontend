@@ -40,6 +40,10 @@ const WIRED_ROUTE_FILES = [
   "lib/site-settings.ts",
   "app/[locale]/layout.tsx",
   "app/[locale]/(site)/contact/page.tsx",
+  // CMS legal pages (Privacy Policy, Terms & Conditions): one loader, two routes.
+  "lib/legal-pages.ts",
+  "app/[locale]/(site)/privacy-policy/page.tsx",
+  "app/[locale]/(site)/terms-and-conditions/page.tsx",
 ];
 
 /** Everything the running app can start from. */
@@ -138,7 +142,7 @@ describe("WordPress infrastructure is reachable only from the wired route", () =
     });
 
     it("is confined to the Insights and Blog routes, the sitemap, Site Settings and their dedicated modules", () => {
-      for (const file of WIRED_ROUTE_FILES) expect(file, file).toMatch(/insights|blog|sitemap|site-settings|layout|contact/);
+      for (const file of WIRED_ROUTE_FILES) expect(file, file).toMatch(/insights|blog|sitemap|site-settings|layout|contact|legal|privacy-policy|terms-and-conditions/);
     });
 
     it("really reaches the WP layer (the allowance is not stale)", () => {
@@ -168,6 +172,8 @@ describe("WordPress infrastructure is reachable only from the wired route", () =
         "app/sitemap.ts",
         "app/[locale]/layout.tsx",
         "app/[locale]/(site)/contact/page.tsx",
+        "app/[locale]/(site)/privacy-policy/page.tsx",
+        "app/[locale]/(site)/terms-and-conditions/page.tsx",
       ];
       expect(direct.sort()).toEqual(WIRED_ROUTE_FILES.filter((f) => !viaWired.includes(f)).sort());
     });
