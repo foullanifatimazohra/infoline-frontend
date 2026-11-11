@@ -26,7 +26,7 @@ Every EN logo has empty media alt text (frontend falls back to the record title)
 - **Alt text** for all 18 media items.
 - **Low-resolution logos** (<= 151px wide, rendered up to ~135-176px): all 18. Smallest: 86x44
   (Ducont, Dubai Technologies, Dion, CX, Avaya, Aspect, Konnect Insights, id 9729).
-- **Duplicate / suspect records**: "Asyad" x4 (ids 9713, 9727, 9729, 9743-adjacent) with different
+- **Duplicate / suspect records**: "Asyad" x3 (ids 9713, 9727, 9729) with different
   images; id 9729 "Asyad" uses `Elevatus.png` (name/logo mismatch); id 9725 "Wealth Fund" uses
   `Asyad-4.png`; id 9714 "Public Authority For Electricty Water" uses a file named
   `Telecommunications-Regulatory-Authority-1.png`. Distinct records are kept, only identical
