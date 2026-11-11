@@ -1,0 +1,157 @@
+# Company Demo Handoff
+
+Audience: PM, Backend, IT/Deployment. Scope: hand-off only. No deploy, push or merge was done.
+
+## 1. Release candidate
+
+| Item | Value |
+| --- | --- |
+| Branch | `feature/home-2-redesign` |
+| Release candidate SHA | `4515da7` (`fix(forms): add preview submission safety guard`) |
+| Tracked tree | Clean at time of writing |
+| Untracked (not part of release) | `Infoline_Figma_vs_Website_MFethi.docx`, `docs/backend/content/`, `docs/backend/design-references/`, `docs/qa/designer-reviews/`, `hero-qa/` |
+| Stash | `stash@{0}` (`ac101a5 chore(tests): clean fixture formatting`) preserved, not part of release |
+| Included work | Redesign + designer conformity, Sprint 1 Site Settings (`2454886`), Sprint 2 Legal (`312a85c`), Sprint 3 Vendor (`060e48f`), Sprint 4 Turnstile (`1b2fde6`, `02c7e66`), Sprint 5 SEO (`64ab0bb`), E2E gate (`afdcaf0`), Preview guard (`4515da7`) |
+| Last audited Demo source | `a7bff33` (older than the candidate; the Demo does not contain Sprints 1-5) |
+
+This document is committed on top of `4515da7`; the code release candidate remains `4515da7`.
+
+**Personal Preview (QA reference only, not the Demo):**
+https://infoline-preview-demo-bu9d8y8d1-alimonapours-projects.vercel.app
+Deployment `dpl_BDPD6JYyt6epjur9xLuWoCA3Bu8h`, source `4515da7`. The SHA was verified from the clean source archive, not Vercel metadata. The URL is behind Vercel auth.
+
+## 2. Verified capabilities
+
+Evidence: **L** = local/automated, **M** = mocked CMS stub, **D** = deployed Personal Preview (authenticated QA, read-only).
+
+| Capability | Evidence | Note |
+| --- | --- | --- |
+| EN/AR rendering, RTL, responsive | L, D | Designer conformity review closed; Preview QA done |
+| CMS Site Settings | M, D | Read integration; Preview read the real CMS |
+| Legal pages EN/AR | M, D | Arabic copy still needs client approval |
+| Vendor Registration | L, M | Local implementation; no false-success path. **Not submitted to a real backend** |
+| Service / Project forms | L, M | Validation and error handling only |
+| Turnstile frontend | L, M | Widget/token/reset/error handling mock-tested; **real widget not exercised on any target domain** |
+| SEO metadata + CMS default social image | M, D | |
+| Sitemap, robots | L, D | robots allows all and points to `${SITE_URL}/sitemap.xml` |
+| CMS image optimizer (`next/image`) | D | CMS share image rendered on Preview |
+| Careers applications disabled | L, D | Intentional until client supplies destinations |
+| Unit (Vitest) + E2E (Playwright, CMS stub) | L, M | Gate restored in `afdcaf0`. Re-run `npm run validate` and `npm run test:e2e` on the release SHA before sign-off; counts are not restated here |
+
+**Not verified:** any real form submission, backend Turnstile enforcement, email delivery, the Company Demo image optimizer.
+
+## 3. Deployment configuration
+
+All variables below exist in code (`.env.example`, `lib/`, `components/`). No others are required. `NEXT_PUBLIC_*` values are inlined at **build** time, so changing them needs a rebuild.
+
+### A. Required for Company Demo
+
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_WPGRAPHQL_ENDPOINT` | CMS GraphQL URL. No default: unset means the CMS client fails closed and forms are disabled. Also drives the `next/image` host allowlist |
+| `NEXT_PUBLIC_SITE_URL` | Public origin, no trailing slash. Used for canonical, hreflang, sitemap, robots. Must match the real domain |
+
+**Must NOT be set on Demo/Production: `CMS_ISOLATED=1`.** `.env.example` sets it for tests; copying that file verbatim makes the CMS client refuse any non-loopback endpoint.
+
+### B. Preview-only, do not copy to a submission-enabled environment
+
+| Variable | Rule |
+| --- | --- |
+| `NEXT_PUBLIC_DISABLE_FORM_SUBMISSIONS=true` | Only the exact string `true` disables Contact, Vendor and Careers submit. Reads still work. **Keep it on Company Demo until PM and Backend explicitly approve submissions.** It is a client-side guard and does not protect the CMS API from direct requests |
+| `ENABLE_HOME_VARIANT_PREVIEW=1` | Internal design review only. Leave unset on public hosts |
+| `CMS_ISOLATED=1` | Tests/CI only (see above) |
+
+### C. Turnstile (coordinated activation)
+
+| Variable | Rule |
+| --- | --- |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Public key, build-time. Unset = widget inert. Set = submit is blocked client-side without a token. The secret key lives only in the backend |
+
+Fail-closed activation sequence (from `docs/backend/turnstile-activation.md`):
+
+1. Client/PM provides Turnstile site key and secret; approve the Demo domain in Cloudflare.
+2. Frontend sets the site key and rebuilds. Backend enforcement still OFF (safe; tokens ignored). Submission guard still ON.
+3. Verify the real widget in a browser on the target domain (EN/AR, 390px).
+4. Backend sets the secret and enables enforcement. **Never before step 2 is deployed**, or every submission is rejected.
+5. PM/Backend lift the submission guard (remove `NEXT_PUBLIC_DISABLE_FORM_SUBMISSIONS`, rebuild), then run authorized E2E per form.
+
+Unconfirmed: Backend's exact token-rejection payload (frontend falls back to a generic error).
+
+### D. Final public URL / canonical domain
+
+- Set `NEXT_PUBLIC_SITE_URL` to the final origin and rebuild. Canonical/hreflang tags follow the request host; sitemap and robots use `SITE_URL`, so they must agree.
+- Without it the code falls back to `https://${VERCEL_URL}`, then `https://infoline.om`. On a self-hosted Demo that silently yields `infoline.om`.
+- The canonical domain is not yet decided (see matrix).
+
+## 4. Known issue: Company Demo image optimizer returns HTTP 400
+
+Confirmed by the existing Demo. The Personal Preview renders the same CMS share image correctly through `next/image`. **Root cause is not established.** Differences that could explain it (hypotheses only):
+
+- The Demo build is older than `4515da7` (last audited `a7bff33`; SHA unknown) and may lack the CMS image handling.
+- The Demo was built with a different or missing `NEXT_PUBLIC_WPGRAPHQL_ENDPOINT`, so `remotePatterns` (derived from that value at build time) does not contain the CMS host.
+- The image URL's host/port/protocol differs from the allowlisted entry.
+- CMS media is not publicly reachable from the Demo server, or resolves to a private address (Next 16 blocks those).
+- Self-hosted Node.js vs Vercel image optimizer behaviour.
+
+**IT must check (read-only first):**
+
+1. Actual build SHA behind `demo.infoline.om` (CI record, `.next/BUILD_ID`, build log).
+2. `NEXT_PUBLIC_WPGRAPHQL_ENDPOINT` value present at **build** time.
+3. Resulting `images.remotePatterns` in the build (host, port, protocol match the media URLs).
+4. A sample CMS media URL fetched directly from the Demo server returns 200 and a public IP.
+5. The 400 response body from `/_next/image?url=...`.
+
+No deployment configuration was changed.
+
+## 5. Owner / action matrix
+
+| Item | Owner | Action | Depends on |
+| --- | --- | --- | --- |
+| Turnstile keys + domain approval | PM / Client | Provide site key and secret; approve domain | Final domain |
+| Backend Turnstile verification | Backend | Enable enforcement only after frontend has the key deployed | Keys, frontend deploy |
+| Email authorization + delivery checks | Backend / Client | Authorize recipients; confirm delivery | Submission approval |
+| Arabic legal content | Client | Approve AR text | - |
+| Careers destinations (4 Apply + Talent Network) | Client | Supply URLs/flow | - |
+| About Scale & Credentials, Board content | Client | Supply content | - |
+| Company Profile PDF | Client | Supply file | - |
+| CMS Blog / WPML launch decision | PM | Decide if in launch scope | Backend WPML state |
+| Canonical domain | PM / IT | Decide and configure DNS | - |
+| Demo image handling | IT | Run section 4 checks, report findings | Demo build access |
+| Demo deploy of `4515da7` | IT | Build with section 3A env, guard ON, record SHA | PM scope approval |
+| Final form E2E authorization | PM + Backend | Written go-ahead for real submissions | Turnstile steps 1-4 |
+| Env var correctness, final E2E run, fixes | Frontend | Support IT; re-run validation on release SHA | - |
+
+## 6. Minimum Demo rollout sequence (review readiness)
+
+1. PM approves scope = `4515da7`.
+2. IT builds that SHA with `NEXT_PUBLIC_WPGRAPHQL_ENDPOINT`, `NEXT_PUBLIC_SITE_URL`, **`NEXT_PUBLIC_DISABLE_FORM_SUBMISSIONS=true`**; no `CMS_ISOLATED`; no Turnstile key yet.
+3. IT records the deployed SHA (header, `/version` or CI record).
+4. Smoke check: EN/AR pages, legal pages, site settings, share image through `/_next/image` returns 200, sitemap and robots on the Demo origin.
+5. PM reviews. Forms are visibly present but non-submitting.
+
+## 7. Go-Live gates
+
+Demo is **review-ready** after gates 1-5 with submissions disabled. **Production launch** needs all ten.
+
+| # | Gate | Pass condition |
+| --- | --- | --- |
+| 1 | Release scope | PM approves SHA and scope list |
+| 2 | Deployment SHA | Deployed SHA equals approved SHA, evidenced |
+| 3 | Environment | Section 3A set, `CMS_ISOLATED` unset, no Preview-only vars outside the guard |
+| 4 | CMS reads | Site Settings, legal, SEO data load from the real CMS on the target host |
+| 5 | Submission safety | Guard ON until gate 7 is authorized; Careers stays disabled |
+| 6 | Turnstile | Section 3C steps 1-4 done in order |
+| 7 | Form E2E | Authorized real submission per form (Contact, Service/Project, Vendor); entry stored; email delivery result recorded |
+| 8 | Content | Arabic legal, About Scale/Board, Company Profile PDF, Careers destinations approved or consciously deferred |
+| 9 | SEO + images | Canonical domain set; canonical/sitemap/robots correct; CMS images return 200 via optimizer |
+| 10 | Final approval | PM and Client sign-off |
+
+## 8. Unresolved items
+
+- Demo deployed SHA unknown; image optimizer 400 root cause unknown.
+- Canonical domain undecided.
+- Turnstile keys, domain approval, backend enforcement and rejection payload unconfirmed.
+- No real form submission or email delivery has been verified.
+- Arabic legal approval, Careers destinations, About Scale/Board, Company Profile PDF pending.
+- CMS Blog/WPML launch decision pending.
+- Unit/E2E counts to be re-run on the release SHA.
