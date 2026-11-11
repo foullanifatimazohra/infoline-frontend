@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import { test, expect, waitForHydration } from "../support/fixtures";
 import { messages } from "../support/messages";
+import { expectedIndustries } from "../support/industries";
 import {
   measureLayoutShift,
   scrollElementTo,
@@ -16,17 +17,19 @@ import {
  */
 
 const industries = messages.en.HomeV1.industries;
+// The rail is CMS-driven: its records come from the CMS stub, never from the locale files.
+const sectors = expectedIndustries("en");
 /** Longer than the retired 5s autoplay period (design removed autoplay). */
 const WAIT_MS = 5_000;
 
 const rail = (page: Page) =>
   page
     .locator("ul")
-    .filter({ has: page.getByRole("link", { name: `${industries.items[0].title} — ${industries.exploreLabel}` }) });
+    .filter({ has: page.getByRole("link", { name: `${sectors.titles[0]} — ${industries.exploreLabel}` }) });
 const card = (page: Page, index: number) => rail(page).locator(":scope > li").nth(index);
 /** The open card is the only one rendering its description. */
 const isOpen = (page: Page, index: number) =>
-  card(page, index).getByText(industries.items[index].description, { exact: true });
+  card(page, index).getByText(sectors.summaries[index], { exact: true });
 
 test.describe("homepage hydration", () => {
   test("hydrates without errors under prefers-reduced-motion", async ({ page, pageErrors }) => {
@@ -91,7 +94,7 @@ test.describe("static industry rail (homepage)", () => {
     await expect(isOpen(page, 0)).toHaveCount(0);
 
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(new RegExp(`/en${industries.items[1].href}$`));
+    await expect(page).toHaveURL(new RegExp(`/en/industries#sec-${sectors.slugs[1]}$`));
   });
 
   test("first tap on a closed card opens it instead of navigating", async ({ page }) => {

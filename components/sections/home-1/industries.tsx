@@ -1,15 +1,18 @@
-import { useTranslations } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Stagger, StaggerItem } from "@/components/ui/motion";
 import { Eyebrow } from "./shared";
-import IndustryCards, { type IndustryCard } from "./industry-cards";
+import IndustryCards from "./industry-cards";
+import { getHomeIndustries } from "@/lib/home";
 
 /**
  * Section 4 — "If you think in sectors, start here instead."
  * Header is server-rendered; the expanding card rail is a client island.
  */
-export default function Industries({ items }: { items?: IndustryCard[] }) {
-  const t = useTranslations("HomeV1.industries");
-  const list = items?.length ? items : (t.raw("items") as IndustryCard[]);
+export default async function Industries() {
+  const [t, locale] = await Promise.all([getTranslations("HomeV1.industries"), getLocale()]);
+  const { items: list } = await getHomeIndustries(locale === "ar" ? "ar" : "en");
+  // No CMS industries (empty or failed): omit the section rather than show static ones.
+  if (!list.length) return null;
 
   return (
     <section className="bg-white py-20 text-[#1a1a1c] sm:py-24 lg:py-25">

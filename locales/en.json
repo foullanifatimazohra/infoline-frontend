@@ -1535,107 +1535,13 @@
     "whatWeDo": {
       "eyebrow": "What we do",
       "title": "Everything your operation needs.",
-      "description": "Eight capabilities. One accountable partner. From frontline operations to the technology behind them.",
-      "items": [
-        {
-          "icon": "/assets/solutions/s1.svg",
-          "title": "CX Operations",
-          "description": "You own the customer. We run the operation",
-          "href": "/solutions#cat-cx-operations"
-        },
-        {
-          "icon": "/assets/solutions/s2.svg",
-          "title": "CX Transformation",
-          "description": "Find the gaps. Fix what matters. Stay accountable for improvement",
-          "href": "/solutions#cat-cx-transformation"
-        },
-        {
-          "icon": "/assets/solutions/s3.svg",
-          "title": "Quality as a Service",
-          "description": "Quality you can defend, not just report",
-          "href": "/solutions#cat-quality-as-a-service"
-        },
-        {
-          "icon": "/assets/solutions/s4.svg",
-          "title": "Training as a Service",
-          "description": "Build capability, certify it, then prove it on the floor",
-          "href": "/solutions#cat-training-as-a-service"
-        },
-        {
-          "icon": "/assets/solutions/s5.svg",
-          "title": "Business Intelligence",
-          "description": "One version of the numbers. Clearer decisions",
-          "href": "/solutions#cat-business-intelligence"
-        },
-        {
-          "icon": "/assets/solutions/s7.svg",
-          "title": "Technology Services",
-          "description": "Connected channels, in-country options and AI where it helps",
-          "href": "/solutions#cat-technology-services"
-        },
-        {
-          "icon": "/assets/solutions/s8.svg",
-          "title": "HR Outsourcing",
-          "description": "You direct the work. We manage the employment",
-          "href": "/solutions#cat-hr-outsourcing"
-        },
-        {
-          "icon": "/assets/solutions/s6.svg",
-          "title": "Workforce Management",
-          "description": "Right people. Right interval. Right service level",
-          "href": "/solutions#cat-workforce-management"
-        }
-      ]
+      "description": "Eight capabilities. One accountable partner. From frontline operations to the technology behind them."
     },
     "industries": {
       "eyebrow": "Industries",
       "title": "If you think in sectors, start here instead.",
       "description": "Each sector page names the operations we already run there, the regulatory constraints we work inside, and the client results we can put in front of an evaluation committee.",
-      "exploreLabel": "Explore sector",
-      "items": [
-        {
-          "id": "government",
-          "title": "Government & Public Services",
-          "description": "Citizen helplines, digital service desks and e-government support inside public procurement rules.",
-          "image": "/assets/industries/i2.png",
-          "href": "/industries"
-        },
-        {
-          "id": "telecom",
-          "title": "Telecom & Technology",
-          "description": "High-volume service needs an operating model that holds under pressure.",
-          "image": "/assets/industries/i1.png",
-          "href": "/industries"
-        },
-        {
-          "id": "logistics",
-          "title": "Logistics, Transport & Tourism",
-          "description": "Time-sensitive journeys need service that can respond in the moment.",
-          "image": "/assets/industries/i5.png",
-          "href": "/industries"
-        },
-        {
-          "id": "utilities",
-          "title": "Utilities, Energy & Environment",
-          "description": "When demand spikes, service cannot become unpredictable.",
-          "image": "/assets/industries/i4.png",
-          "href": "/industries"
-        },
-        {
-          "id": "bfsi",
-          "title": "Banking, Insurance & Fintech",
-          "description": "Control, consistency and customer confidence in every interaction.",
-          "image": "/assets/industries/i3.png",
-          "href": "/industries"
-        },
-        {
-          "id": "realestate",
-          "title": "Real Estate, Commercial & Consumer",
-          "description": "Customer expectations move quickly. Operations have to move with them.",
-          "image": "/assets/industries/i6.png",
-          "href": "/industries"
-        }
-      ]
+      "exploreLabel": "Explore sector"
     },
     "whatChanges": {
       "eyebrow": "What changes with Infoline",

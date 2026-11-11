@@ -1,0 +1,105 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const getHomeCapabilities = vi.fn();
+const getHomeIndustries = vi.fn();
+vi.mock("@/lib/home", () => ({
+  getHomeCapabilities: (l: string) => getHomeCapabilities(l),
+  getHomeIndustries: (l: string) => getHomeIndustries(l),
+}));
+vi.mock("next-intl/server", () => ({
+  getLocale: async () => "ar",
+  getTranslations: async () => (key: string) => key,
+}));
+vi.mock("next/image", () => ({
+  default: ({ src, alt }: { src: string; alt: string }) => <img data-icon={src} src={src} alt={alt} />,
+}));
+vi.mock("@/i18n/navigation", () => ({
+  Link: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => (
+    <a href={href} {...rest}>
+      {children}
+    </a>
+  ),
+}));
+vi.mock("@/components/ui/motion", () => {
+  const Box = ({ children, className, as: As = "div" }: { children?: React.ReactNode; className?: string; as?: React.ElementType }) => (
+    <As className={className}>{children}</As>
+  );
+  return { Stagger: Box, StaggerItem: Box };
+});
+vi.mock("@/components/sections/home-1/shared", () => ({
+  Eyebrow: ({ children }: { children: React.ReactNode }) => <span>{children}</span>,
+  sectionTitle: "",
+}));
+vi.mock("@/components/sections/home-1/glow-card", () => ({ default: ({ children }: { children: React.ReactNode }) => <div>{children}</div> }));
+vi.mock("@/components/sections/home-1/industry-cards", () => ({
+  default: ({ items }: { items: { id: string; href: string }[] }) => (
+    <ul data-testid="rail">
+      {items.map((i) => (
+        <li key={i.id} data-href={i.href} />
+      ))}
+    </ul>
+  ),
+}));
+
+import WhatWeDo from "@/components/sections/home-1/what-we-do";
+import Industries from "@/components/sections/home-1/industries";
+
+beforeEach(() => {
+  getHomeCapabilities.mockReset();
+  getHomeIndustries.mockReset();
+});
+afterEach(cleanup);
+
+const cap = (n: number, over = {}) =>
+  Array.from({ length: n }, (_, i) => ({ id: `s${i}`, title: `Solution ${i}`, description: `Desc ${i}`, icon: `/i${i}.svg`, href: `/solutions#cat-s${i}`, ...over }));
+
+describe("Home › What we do (CMS)", () => {
+  it("renders one linked card per CMS solution with the requested locale", async () => {
+    getHomeCapabilities.mockResolvedValue({ status: "ok", items: cap(3) });
+    const { container } = render(await WhatWeDo());
+    expect(getHomeCapabilities).toHaveBeenCalledWith("ar");
+    expect(container.querySelectorAll("ul > li")).toHaveLength(3);
+    expect(screen.getByRole("link", { name: /Solution 1/ }).getAttribute("href")).toBe("/solutions#cat-s1");
+  });
+
+  it("follows the CMS count (10 records, 10 cards)", async () => {
+    getHomeCapabilities.mockResolvedValue({ status: "ok", items: cap(10) });
+    const { container } = render(await WhatWeDo());
+    expect(container.querySelectorAll("ul > li")).toHaveLength(10);
+  });
+
+  it("omits an empty description and a missing icon rather than inventing them", async () => {
+    getHomeCapabilities.mockResolvedValue({ status: "ok", items: cap(1, { description: null, icon: null }) });
+    const { container } = render(await WhatWeDo());
+    expect(container.querySelector("p")?.textContent).not.toBe("null");
+    expect(container.querySelectorAll("li p")).toHaveLength(0);
+    expect(container.querySelector("[data-icon]")).toBeNull();
+  });
+
+  it.each(["empty", "error"])("renders no section (and no static cards) when the CMS is %s", async (status) => {
+    getHomeCapabilities.mockResolvedValue({ status, items: [] });
+    const { container } = render(await WhatWeDo());
+    expect(container.innerHTML).toBe("");
+  });
+});
+
+describe("Home › Industries (CMS)", () => {
+  const items = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `i${i}`, title: `T${i}`, description: null, image: null, href: `/industries#sec-i${i}` }));
+
+  it("passes every CMS record (and its anchor) to the rail", async () => {
+    getHomeIndustries.mockResolvedValue({ status: "ok", items: items(7) });
+    render(await Industries());
+    expect(getHomeIndustries).toHaveBeenCalledWith("ar");
+    const lis = screen.getByTestId("rail").querySelectorAll("li");
+    expect(lis).toHaveLength(7);
+    expect(lis[3].getAttribute("data-href")).toBe("/industries#sec-i3");
+  });
+
+  it.each(["empty", "error"])("renders no section when the CMS is %s", async (status) => {
+    getHomeIndustries.mockResolvedValue({ status, items: [] });
+    const { container } = render(await Industries());
+    expect(container.innerHTML).toBe("");
+  });
+});

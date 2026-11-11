@@ -80,6 +80,10 @@ const WIRED_ROUTE_FILES = [
   "lib/about-documents.ts",
   "app/[locale]/(site)/about/page.tsx",
   "components/sections/about/documents.tsx",
+  // Home: one loader reusing the Solutions/Industries loaders; two async sections.
+  "lib/home.ts",
+  "components/sections/home-1/what-we-do.tsx",
+  "components/sections/home-1/industries.tsx",
 ];
 
 /** Everything the running app can start from. */
@@ -178,7 +182,7 @@ describe("WordPress infrastructure is reachable only from the wired route", () =
     });
 
     it("is confined to the Insights, Blog and Careers routes, the sitemap, Site Settings and their dedicated modules", () => {
-      for (const file of WIRED_ROUTE_FILES) expect(file, file).toMatch(/insights|blog|sitemap|site-settings|clients|\(site\)\/(page|home-1\/page|industries\/page|solutions\/page)|social-image|navigation|layout|contact|legal|privacy-policy|terms-and-conditions|careers|case-studies|industries|solutions|about/);
+      for (const file of WIRED_ROUTE_FILES) expect(file, file).toMatch(/insights|blog|sitemap|site-settings|clients|\(site\)\/(page|home-1\/page|industries\/page|solutions\/page)|social-image|navigation|layout|contact|legal|privacy-policy|terms-and-conditions|careers|case-studies|industries|solutions|about|lib[/]home|what-we-do/);
     });
 
     it("really reaches the WP layer (the allowance is not stale)", () => {
@@ -231,6 +235,8 @@ describe("WordPress infrastructure is reachable only from the wired route", () =
         "components/sections/solutions/managed-branch.tsx",
         "app/[locale]/(site)/about/page.tsx",
         "components/sections/about/documents.tsx", // type-only import of the loader
+        "components/sections/home-1/what-we-do.tsx", // through lib/home
+        "components/sections/home-1/industries.tsx",
       ];
       expect(direct.sort()).toEqual(WIRED_ROUTE_FILES.filter((f) => !viaWired.includes(f)).sort());
     });

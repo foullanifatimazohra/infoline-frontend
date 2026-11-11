@@ -1,25 +1,21 @@
-import { useTranslations } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import Icon from "@/components/ui/icon";
+import Image from "next/image";
 import { Stagger, StaggerItem } from "@/components/ui/motion";
 import { Eyebrow, sectionTitle } from "./shared";
 import GlowCard from "./glow-card";
-
-export type CapabilityItem = {
-  icon: string | null;
-  title: string;
-  description: string;
-  href: string;
-};
+import { getHomeCapabilities } from "@/lib/home";
 
 /**
  * Section 3 — "Everything your operation needs." Dark capability grid.
  * Figma layout: two wide cards, then rows of three. The grid is 6 columns so
  * that holds for any count: the first two items span 3, the rest span 2.
  */
-export default function WhatWeDo({ items }: { items?: CapabilityItem[] }) {
-  const t = useTranslations("HomeV1.whatWeDo");
-  const list = items?.length ? items : (t.raw("items") as CapabilityItem[]);
+export default async function WhatWeDo() {
+  const [t, locale] = await Promise.all([getTranslations("HomeV1.whatWeDo"), getLocale()]);
+  const { items: list } = await getHomeCapabilities(locale === "ar" ? "ar" : "en");
+  // No CMS solutions (empty or failed): omit the section rather than show static ones.
+  if (!list.length) return null;
 
   return (
     <section className="relative isolate overflow-hidden bg-ink py-20 text-white sm:py-24 lg:pt-20 lg:pb-32">
@@ -45,7 +41,7 @@ export default function WhatWeDo({ items }: { items?: CapabilityItem[] }) {
           {list.map((item, i) => (
             <StaggerItem
               as="li"
-              key={item.title}
+              key={item.id}
               className={i < 2 ? "lg:col-span-3" : "lg:col-span-2"}
             >
               <GlowCard className="h-full rounded-[20px]">
@@ -54,18 +50,25 @@ export default function WhatWeDo({ items }: { items?: CapabilityItem[] }) {
                   className="group relative flex h-full min-h-[196px] flex-col rounded-[20px] border border-white/8 bg-[#1d262b]/60 p-6 backdrop-blur-md transition-[border-color,box-shadow,transform] duration-500 [transition-timing-function:cubic-bezier(.16,1,.3,1)] hover:-translate-y-1 hover:border-brandblue-500/45 hover:shadow-[0_44px_90px_-30px_rgba(21,122,172,0.35)] focus-visible:outline-2 focus-visible:outline-brandblue-400 sm:p-8"
                 >
                   {item.icon && (
-                    <Icon
+                    // CMS icons are cross-origin PNGs: a CSS mask needs CORS headers the
+                    // media host does not send, so they render as an image instead.
+                    <Image
                       src={item.icon}
+                      alt=""
+                      width={36}
+                      height={36}
                       aria-hidden
-                      className="size-9 text-brandblue-500 transition-transform duration-500 [transition-timing-function:cubic-bezier(.34,1.56,.64,1)] group-hover:scale-110 group-hover:-rotate-6"
+                      className="size-9 object-contain transition-transform duration-500 [transition-timing-function:cubic-bezier(.34,1.56,.64,1)] group-hover:scale-110 group-hover:-rotate-6"
                     />
                   )}
                   <h3 className="mt-5 text-[22px] leading-9 font-extrabold transition-colors duration-300 group-hover:text-brandblue-500 sm:text-[28px]">
                     {item.title}
                   </h3>
-                  <p className="mt-2 max-w-[42ch] text-[15px] leading-6 text-slate-100 sm:text-[16px]">
-                    {item.description}
-                  </p>
+                  {item.description && (
+                    <p className="mt-2 max-w-[42ch] text-[15px] leading-6 text-slate-100 sm:text-[16px]">
+                      {item.description}
+                    </p>
+                  )}
                 </Link>
               </GlowCard>
             </StaggerItem>

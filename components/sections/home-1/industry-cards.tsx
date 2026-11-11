@@ -11,8 +11,9 @@ import { EASE } from "@/components/ui/motion/shared";
 export type IndustryCard = {
   id: string;
   title: string;
-  description: string;
-  image: string;
+  description: string | null;
+  /** CMS photo; null renders the card on its ink background. */
+  image: string | null;
   href: string;
 };
 
@@ -101,15 +102,17 @@ export default function IndustryCards({
               }}
               className="group absolute inset-0 block focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-brandblue-300"
             >
-              <Image
-                src={item.image}
-                alt=""
-                fill
-                sizes="(min-width: 1024px) 620px, 100vw"
-                className={`object-cover transition-transform duration-[1.2s] [transition-timing-function:cubic-bezier(.16,1,.3,1)] ${
-                  open ? "scale-100" : "scale-110"
-                } group-hover:scale-105`}
-              />
+              {item.image && (
+                <Image
+                  src={item.image}
+                  alt=""
+                  fill
+                  sizes="(min-width: 1024px) 620px, 100vw"
+                  className={`object-cover transition-transform duration-[1.2s] [transition-timing-function:cubic-bezier(.16,1,.3,1)] ${
+                    open ? "scale-100" : "scale-110"
+                  } group-hover:scale-105`}
+                />
+              )}
               {/* Ink + brand washes (Figma: ink .1→.7 / .9, blue 0→.5 / .8) */}
               <span
                 aria-hidden
@@ -165,9 +168,11 @@ export default function IndustryCards({
                       <span className="text-[18px] leading-6 font-extrabold text-white sm:text-[20px]">
                         {item.title}
                       </span>
-                      <span className="mt-2 line-clamp-3 max-w-[460px] text-[14px] leading-5 text-white/85">
-                        {item.description}
-                      </span>
+                      {item.description && (
+                        <span className="mt-2 line-clamp-3 max-w-[460px] text-[14px] leading-5 text-white/85">
+                          {item.description}
+                        </span>
+                      )}
                       <span className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-medium text-brandblue-200">
                         {exploreLabel}
                         <ArrowUpRight

@@ -1,0 +1,122 @@
+import { describe, expect, it, vi } from "vitest";
+import { getHomeCapabilities, getHomeIndustries } from "@/lib/home";
+import { toSectors } from "@/lib/industries";
+import type { getIndustries, getSolutions } from "@/lib/wp/api";
+import type { IndustryListItem, Solution } from "@/lib/wp/types";
+
+const CMS = "https://cms.infoline.om";
+const NO_CTA = { label: null, url: null };
+
+const solution = (over: Partial<Solution> = {}): Solution => ({
+  title: "CX Operations",
+  uri: "/solutions/cx-operations/",
+  icon: { src: `${CMS}/wp-content/uploads/icon.png`, alt: "" },
+  image: null,
+  pillarLabel: null,
+  supportingDescription: "One-line summary",
+  problemStatement: null,
+  services: [],
+  cta: NO_CTA,
+  ...over,
+});
+
+const industry = (over: Partial<IndustryListItem> = {}): IndustryListItem => ({
+  databaseId: 1,
+  title: "Telecom & Technology",
+  uri: "/industry/telecom-technology/",
+  intro: "Telecom intro",
+  image: null,
+  featuredImage: { src: `${CMS}/wp-content/uploads/telecom.png`, alt: "" },
+  cta: NO_CTA,
+  procurementTitles: [],
+  ...over,
+});
+
+const solutions = (items: Solution[] | Error) =>
+  vi.fn(async () => {
+    if (items instanceof Error) throw items;
+    return { items } as never;
+  }) as unknown as typeof getSolutions;
+const industries = (items: IndustryListItem[] | Error) =>
+  vi.fn(async () => {
+    if (items instanceof Error) throw items;
+    return { items } as never;
+  }) as unknown as typeof getIndustries;
+
+describe("getHomeCapabilities", () => {
+  it("requests the page locale and maps CMS fields, keeping CMS order and count", async () => {
+    const fn = solutions([solution(), solution({ title: "Second", uri: "/solutions/second/", icon: null, supportingDescription: null })]);
+    const r = await getHomeCapabilities("ar", { solutions: fn });
+    expect(fn).toHaveBeenCalledWith("ar");
+    expect(r.status).toBe("ok");
+    expect(r.items.map((i) => i.title)).toEqual(["CX Operations", "Second"]);
+    expect(r.items[0]).toMatchObject({
+      id: "cx-operations",
+      description: "One-line summary",
+      href: "/solutions#cat-cx-operations",
+    });
+    expect(r.items[1]).toMatchObject({ icon: null, description: null });
+  });
+
+  it("is dynamic: three records give three items, ten give ten", async () => {
+    const make = (n: number) => Array.from({ length: n }, (_, i) => solution({ title: `S${i}`, uri: `/solutions/s${i}/` }));
+    expect((await getHomeCapabilities("en", { solutions: solutions(make(3)) })).items).toHaveLength(3);
+    expect((await getHomeCapabilities("en", { solutions: solutions(make(10)) })).items).toHaveLength(10);
+  });
+
+  it("percent-encodes Arabic slugs in the anchor, matching the Solutions page id", async () => {
+    const r = await getHomeCapabilities("ar", { solutions: solutions([solution({ uri: "/ar/solutions/%D8%AE%D8%AF%D9%85%D8%A9/" })]) });
+    expect(r.items[0].id).toBe("خدمة");
+    expect(r.items[0].href).toBe(`/solutions#cat-${encodeURIComponent("خدمة")}`);
+  });
+
+  it("drops untitled records and returns empty (never static content) for none", async () => {
+    expect((await getHomeCapabilities("en", { solutions: solutions([solution({ title: "  " })]) })).status).toBe("empty");
+    expect(await getHomeCapabilities("en", { solutions: solutions([]) })).toEqual({ status: "empty", items: [] });
+  });
+
+  it("resolves error with no items when the CMS fails", async () => {
+    expect(await getHomeCapabilities("en", { solutions: solutions(new Error("boom")) })).toEqual({ status: "error", items: [] });
+  });
+});
+
+describe("getHomeIndustries", () => {
+  it("requests the page locale and maps title, summary, photo and the sector anchor", async () => {
+    const fn = industries([industry()]);
+    const r = await getHomeIndustries("en", { industries: fn });
+    expect(fn).toHaveBeenCalledWith("en");
+    expect(r.items[0]).toEqual({
+      id: "telecom-technology",
+      title: "Telecom & Technology",
+      description: "Telecom intro",
+      image: `${CMS}/wp-content/uploads/telecom.png`,
+      href: "/industries#sec-telecom-technology",
+    });
+  });
+
+  it("anchors are exactly the ids the Industries page renders (same records, same disambiguation)", async () => {
+    const items = [
+      industry({ databaseId: 1, uri: "/industry/a/" }),
+      industry({ databaseId: 2, uri: "/industry/a/", title: "A again" }),
+      industry({ databaseId: 3, uri: "/industry/b/", title: "B" }),
+    ];
+    const home = await getHomeIndustries("en", { industries: industries(items) });
+    expect(home.items.map((i) => i.href.split("#sec-")[1])).toEqual(toSectors(items).map((s) => encodeURIComponent(s.id)));
+  });
+
+  it("keeps a record with no media or summary (image/description null, no placeholder)", async () => {
+    const r = await getHomeIndustries("ar", { industries: industries([industry({ featuredImage: null, image: null, intro: "  " })]) });
+    expect(r.items[0]).toMatchObject({ image: null, description: null });
+  });
+
+  it("does not use a missing image as a reason to drop the record, nor an English photo for Arabic", async () => {
+    const r = await getHomeIndustries("ar", { industries: industries([industry({ featuredImage: null })]) });
+    expect(r.status).toBe("ok");
+    expect(r.items[0].image).toBeNull();
+  });
+
+  it("empty and error never fall back to static sectors", async () => {
+    expect(await getHomeIndustries("en", { industries: industries([]) })).toEqual({ status: "empty", items: [] });
+    expect(await getHomeIndustries("en", { industries: industries(new Error("x")) })).toEqual({ status: "error", items: [] });
+  });
+});
