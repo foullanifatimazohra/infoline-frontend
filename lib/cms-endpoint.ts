@@ -15,6 +15,21 @@ export function isCmsEndpointConfigured(): boolean {
   return Boolean(process.env.NEXT_PUBLIC_WPGRAPHQL_ENDPOINT);
 }
 
+/**
+ * Preview safety guard: only the exact string "true" disables form submissions.
+ * Set it on a Preview that reads the real CMS so nothing can be written there.
+ * Any other value (or unset) keeps the existing behaviour. It does not affect
+ * CMS reads, and it cannot protect the public CMS API from direct requests.
+ */
+export function areFormSubmissionsDisabled(): boolean {
+  return process.env.NEXT_PUBLIC_DISABLE_FORM_SUBMISSIONS === "true";
+}
+
+/** Forms are submittable only with a CMS endpoint and the guard off. */
+export function isFormSubmissionEnabled(): boolean {
+  return isCmsEndpointConfigured() && !areFormSubmissionsDisabled();
+}
+
 export function requireCmsEndpoint(): string {
   const endpoint = process.env.NEXT_PUBLIC_WPGRAPHQL_ENDPOINT;
   if (!endpoint) {

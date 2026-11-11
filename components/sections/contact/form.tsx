@@ -13,7 +13,7 @@ import {
   type ProjectType,
   type StartTimeline,
 } from "@/lib/forms";
-import { isCmsEndpointConfigured } from "@/lib/cms-endpoint";
+import { isFormSubmissionEnabled } from "@/lib/cms-endpoint";
 import { useRouteSelection, type RouteId } from "./route-context";
 import Rail from "./rail";
 import type { ContactDetails, SocialItem } from "@/lib/contact-details";
@@ -125,7 +125,7 @@ export default function Form({
   const turnstileRequired = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
   // Synchronous guard: `submitting` state lags a render behind a fast double click.
   const inFlight = useRef(false);
-  const cmsReady = isCmsEndpointConfigured();
+  const cmsReady = isFormSubmissionEnabled();
   const submitBlocked = !cmsReady;
 
   const handleTurnstileToken = useCallback((tok: string) => {

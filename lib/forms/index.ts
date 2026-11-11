@@ -13,7 +13,17 @@
  * - Choice fields take fixed keys, not UI labels (see CHOICE maps below).
  */
 
-import { requireCmsEndpoint } from "@/lib/cms-endpoint";
+import { areFormSubmissionsDisabled, requireCmsEndpoint } from "@/lib/cms-endpoint";
+
+/**
+ * Last line of defence behind the UI: with NEXT_PUBLIC_DISABLE_FORM_SUBMISSIONS
+ * set to "true" (Preview) no request is ever sent, whatever the caller does.
+ */
+function assertSubmissionsEnabled(): void {
+  if (areFormSubmissionsDisabled()) {
+    throw new Error("Form submissions are disabled in this deployment.");
+  }
+}
 
 // No default endpoint: requireCmsEndpoint() throws when
 // NEXT_PUBLIC_WPGRAPHQL_ENDPOINT is unset, so a missing config can never post to
@@ -84,6 +94,7 @@ export async function submitInquiry(
   },
   { signal }: { signal?: AbortSignal } = {},
 ): Promise<SubmitInquiryResult> {
+  assertSubmissionsEnabled();
   const res = await fetch(requireCmsEndpoint(), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -145,6 +156,7 @@ export async function submitApplication(
   body: FormData,
   { signal }: { signal?: AbortSignal } = {},
 ): Promise<SubmitInquiryResult> {
+  assertSubmissionsEnabled();
   const url = new URL(APPLY_PATH, new URL(requireCmsEndpoint()).origin);
   const res = await fetch(url, { method: "POST", body, signal });
 

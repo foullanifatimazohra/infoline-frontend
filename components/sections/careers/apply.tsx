@@ -7,7 +7,7 @@ import { ArrowRight, ChevronDown } from "lucide-react";
 import { Reveal } from "@/components/ui/motion";
 import Honeypot from "@/components/ui/forms/honeypot";
 import Turnstile from "@/components/ui/forms/turnstile";
-import { isCmsEndpointConfigured } from "@/lib/cms-endpoint";
+import { isFormSubmissionEnabled } from "@/lib/cms-endpoint";
 import { classifyInquiryResult, submitApplication } from "@/lib/forms";
 
 type Role = { title: string };
@@ -81,7 +81,7 @@ export default function Apply() {
   const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
   const [turnstileToken, setTurnstileToken] = useState("");
   const inFlight = useRef(false);
-  const cmsReady = isCmsEndpointConfigured();
+  const cmsReady = isFormSubmissionEnabled();
   const cvInput = useRef<HTMLInputElement>(null);
 
   // A vacancy deep link wins until the visitor picks a role themselves.
