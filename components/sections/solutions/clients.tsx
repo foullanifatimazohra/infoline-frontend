@@ -1,15 +1,18 @@
-import { useTranslations } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
 import { MaskText, Stagger, StaggerItem } from "@/components/ui/motion";
 import { Eyebrow } from "@/components/sections/home-1/shared";
-import LogoMarquee, { LogoItem } from "@/components/ui/logo-marquee";
+import LogoMarquee from "@/components/ui/logo-marquee";
+import { getClientLogosSafe } from "@/lib/clients";
 
 /**
  * Clients strip. Centered masked heading over a hairline divider, then an
- * animated marquee of client logos (reusing the shared /assets/clients set).
+ * animated marquee of CMS client logos.
  */
-export default function Clients() {
-  const t = useTranslations("SolutionsPage");
-  const logos = t.raw("clients.logos") as LogoItem[];
+export default async function Clients() {
+  const [t, locale] = await Promise.all([getTranslations("SolutionsPage"), getLocale()]);
+  const { logos } = await getClientLogosSafe(locale === "ar" ? "ar" : "en");
+  // No CMS logos (empty, failed or untranslated): omit the section rather than show static ones.
+  if (!logos.length) return null;
 
   return (
     <section className="bg-white py-25">

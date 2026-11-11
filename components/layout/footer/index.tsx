@@ -21,11 +21,15 @@ export const Footer = ({
   const socials = socialItems(settings, t.raw("socialLabels") as Record<string, string>);
   // Tagline, social heading and legal name come from the CMS in the active language only.
   const tagline = taglineLines(settings?.footerTagline);
+  // Only networks with an icon can render; the band exists only if something in it does.
+  const visibleSocials = socials.filter((s) => socialIcons[s.platform]);
+  const hasTopBand = tagline.length > 0 || visibleSocials.length > 0;
 
   return (
     <footer id="careers" data-nav-status={columns.status} data-legal-status={legal.status} className="bg-black text-slate-100">
       <div className="mx-auto max-w-340 px-6 md:px-12 xl:px-20">
-        {/* Tagline + social links */}
+        {/* Tagline + social links (omitted when neither has content, so no empty padded band) */}
+        {hasTopBand && (
         <div className="flex flex-col gap-8 border-t border-white/10 py-12 sm:flex-row sm:items-start sm:justify-between lg:px-[50px]">
           {tagline.length > 0 && (
             <p className="text-lg-plus text-[18px] leading-7 text-slate-100/60">
@@ -37,7 +41,7 @@ export const Footer = ({
               ))}
             </p>
           )}
-          {socials.length > 0 && (
+          {visibleSocials.length > 0 && (
             <div className="flex flex-col gap-3 sm:items-end">
               {settings?.socialHeading && (
                 <p className="text-[18px] leading-7 text-slate-100/60">
@@ -45,7 +49,7 @@ export const Footer = ({
                 </p>
               )}
               <ul className="flex items-center gap-6">
-                {socials.map((social) => {
+                {visibleSocials.map((social) => {
                   const Icon = socialIcons[social.platform];
                   if (!Icon) return null;
                   // External profiles: plain anchors (the i18n Link is for internal routes).
@@ -67,6 +71,7 @@ export const Footer = ({
             </div>
           )}
         </div>
+        )}
 
         {/* Link columns (CMS footer menu; omitted when it has no items) */}
         {columns.items.length > 0 && (

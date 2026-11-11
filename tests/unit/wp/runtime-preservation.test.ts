@@ -38,6 +38,14 @@ const WIRED_ROUTE_FILES = [
   // the layout footer and the contact page. Client code only imports the pure
   // lib/contact-details helpers, which never touch the WP layer.
   "lib/site-settings.ts",
+  "lib/clients.ts",
+  "app/[locale]/(site)/page.tsx",
+  "app/[locale]/(site)/home-1/page.tsx",
+  "app/[locale]/(site)/industries/page.tsx",
+  "app/[locale]/(site)/solutions/page.tsx",
+  "components/sections/home-1/clients.tsx",
+  "components/sections/industries/clients.tsx",
+  "components/sections/solutions/clients.tsx",
   // CMS default social image: one cached read shared by the root metadata.
   "lib/social-image.ts",
   "app/[locale]/layout.tsx",
@@ -149,7 +157,7 @@ describe("WordPress infrastructure is reachable only from the wired route", () =
     });
 
     it("is confined to the Insights, Blog and Careers routes, the sitemap, Site Settings and their dedicated modules", () => {
-      for (const file of WIRED_ROUTE_FILES) expect(file, file).toMatch(/insights|blog|sitemap|site-settings|social-image|navigation|layout|contact|legal|privacy-policy|terms-and-conditions|careers/);
+      for (const file of WIRED_ROUTE_FILES) expect(file, file).toMatch(/insights|blog|sitemap|site-settings|clients|\(site\)\/(page|home-1\/page|industries\/page|solutions\/page)|social-image|navigation|layout|contact|legal|privacy-policy|terms-and-conditions|careers/);
     });
 
     it("really reaches the WP layer (the allowance is not stale)", () => {
@@ -181,6 +189,13 @@ describe("WordPress infrastructure is reachable only from the wired route", () =
         "app/[locale]/(site)/contact/page.tsx",
         "app/[locale]/(site)/privacy-policy/page.tsx",
         "app/[locale]/(site)/terms-and-conditions/page.tsx",
+        "app/[locale]/(site)/page.tsx",
+        "app/[locale]/(site)/home-1/page.tsx",
+        "app/[locale]/(site)/industries/page.tsx",
+        "app/[locale]/(site)/solutions/page.tsx",
+        "components/sections/home-1/clients.tsx",
+        "components/sections/industries/clients.tsx",
+        "components/sections/solutions/clients.tsx",
         "components/sections/careers/vacancies.tsx", // type-only import of the loader
       ];
       expect(direct.sort()).toEqual(WIRED_ROUTE_FILES.filter((f) => !viaWired.includes(f)).sort());

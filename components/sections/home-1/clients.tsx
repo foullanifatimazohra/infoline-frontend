@@ -1,16 +1,23 @@
 import Image from "next/image";
-import { useTranslations } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Stagger, StaggerItem } from "@/components/ui/motion";
 import { Eyebrow } from "./shared";
+import { getClientLogosSafe } from "@/lib/clients";
+
+/** One nowrap row from lg only while the logos fit; more wrap instead of shrinking. */
+const MAX_SINGLE_ROW = 10;
 
 /**
  * Section 2 — "Trusted by Oman's ministries, authorities and national
  * institutions". Centred heading over a static, centred row of client logos
  * (Figma `clients`); one row from lg, wraps below.
  */
-export default function Clients() {
-  const t = useTranslations("HomeV1.clients");
-  const logos = t.raw("logos") as { src: string; alt: string }[];
+export default async function Clients() {
+  const [t, locale] = await Promise.all([getTranslations("HomeV1.clients"), getLocale()]);
+  const { logos } = await getClientLogosSafe(locale === "ar" ? "ar" : "en");
+  // No CMS logos (empty, failed or untranslated): omit the section rather than show static ones.
+  if (!logos.length) return null;
+  const singleRow = logos.length <= MAX_SINGLE_ROW;
 
   return (
     <section className="bg-white py-12 text-[#1a1a1c] lg:py-[60px]">
@@ -40,19 +47,19 @@ export default function Clients() {
 
       <Stagger
         as="ul"
-        className="mx-auto mt-7 flex w-full max-w-360 flex-wrap items-center justify-center gap-x-5 gap-y-2 px-6 lg:flex-nowrap lg:gap-x-0"
+        className={`mx-auto mt-7 flex w-full max-w-360 flex-wrap items-center justify-center gap-x-5 gap-y-2 px-6 ${singleRow ? "lg:flex-nowrap lg:gap-x-0" : "lg:gap-x-8 lg:gap-y-4"}`}
         stagger={0.06}
         amount={0.2}
       >
         {logos.map((logo) => (
-          <StaggerItem as="li" key={logo.src} distance={16} className="flex-none lg:min-w-0 lg:flex-1">
+          <StaggerItem as="li" key={logo.id} distance={16} className={singleRow ? "flex-none lg:min-w-0 lg:flex-1" : "flex-none"}>
             <Image
               src={logo.src}
               alt={logo.alt}
               width={135}
               height={88}
               loading="lazy"
-              className="h-16 w-auto object-contain sm:h-22 lg:w-full"
+              className={`h-16 w-auto object-contain sm:h-22 ${singleRow ? "lg:w-full" : ""}`}
             />
           </StaggerItem>
         ))}
