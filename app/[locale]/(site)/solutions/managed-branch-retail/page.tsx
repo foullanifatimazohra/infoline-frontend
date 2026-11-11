@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import ManagedBranch from "@/components/sections/solutions/managed-branch";
+import { getSolutionsPageData } from "@/lib/solutions";
 import { localeAlternates } from "@/lib/site";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -19,10 +20,13 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function ManagedBranchRetailPage() {
+export default async function ManagedBranchRetailPage() {
+  const locale = await getLocale();
+  const { services, managedNumber } = await getSolutionsPageData(locale === "ar" ? "ar" : "en");
+
   return (
     <main className="overflow-x-clip">
-      <ManagedBranch />
+      <ManagedBranch services={services} managedNumber={managedNumber} />
     </main>
   );
 }

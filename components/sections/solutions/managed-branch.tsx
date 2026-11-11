@@ -6,13 +6,7 @@ import Button from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { Reveal } from "@/components/ui/motion";
 import RailScroll from "./rail-scroll";
-
-type RailService = {
-  id: string;
-  number: string;
-  family: string;
-  title: string;
-};
+import type { SolutionService } from "@/lib/solutions";
 
 /**
  * Managed Branch & Retail Services — standalone detail page (Figma › Solutions
@@ -21,9 +15,14 @@ type RailService = {
  * existing deep links; the ninth service lives in its own `managedBranch`
  * strings and is deliberately not part of `catalogue.services`.
  */
-export default function ManagedBranch() {
+export default function ManagedBranch({
+  services,
+  managedNumber,
+}: {
+  services: Pick<SolutionService, "id" | "number" | "title">[];
+  managedNumber: string;
+}) {
   const t = useTranslations("SolutionsPage");
-  const services = t.raw("catalogue.services") as RailService[];
   const m = useTranslations("SolutionsPage.managedBranch");
   const tags = m.raw("tags") as string[];
 
@@ -44,7 +43,7 @@ export default function ManagedBranch() {
                     className="shrink-0 lg:w-full lg:border-b lg:border-[#cfd8dc]"
                   >
                     <Link
-                      href={`/solutions#cat-${s.id}`}
+                      href={`/solutions#cat-${encodeURIComponent(s.id)}`}
                       className="flex flex-col items-start border-s-2 border-transparent p-4 text-start transition-colors hover:bg-slate-50"
                     >
                       <span className="flex items-center gap-2 text-[13px] leading-5 font-medium">
@@ -52,9 +51,6 @@ export default function ManagedBranch() {
                           {s.number}
                         </span>
                         <span className="text-slate-900">{s.title}</span>
-                      </span>
-                      <span className="ps-6 text-[13px] leading-5 text-slate-400">
-                        {s.family}
                       </span>
                     </Link>
                   </li>
@@ -66,7 +62,7 @@ export default function ManagedBranch() {
                   >
                     <span className="flex items-center gap-2 text-[13px] leading-5 font-medium">
                       <span className="tabular-nums text-brandblue-500">
-                        {m("number")}
+                        {managedNumber}
                       </span>
                       <span className="text-slate-900">{m("title")}</span>
                     </span>

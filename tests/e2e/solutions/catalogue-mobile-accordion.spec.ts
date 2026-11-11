@@ -1,6 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { test, expect, waitForHydration } from "../support/fixtures";
-import { dirFor, locales, messages } from "../support/messages";
+import { dirFor, locales } from "../support/messages";
+import { expectedSolutions } from "../support/solutions";
 
 /**
  * Solutions catalogue below `lg` (Designer mobile review, finding #3): a stacked
@@ -21,8 +22,8 @@ const overflow = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 for (const locale of locales) {
-  const s = messages[locale].SolutionsPage;
-  const n = s.catalogue.services.length;
+  const exp = expectedSolutions(locale);
+  const n = exp.titles.length;
 
   for (const vp of MOBILE) {
     test.describe(`${locale} ${vp.width}px`, () => {
@@ -80,7 +81,7 @@ for (const locale of locales) {
         await first.focus();
         expect(await first.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe("none");
         await page.keyboard.press("Tab");
-        await expect(page.locator(`#cat-panel-m-${s.catalogue.services[0].id} a`)).toBeFocused();
+        await expect(page.locator(`#cat-panel-m-${exp.slugs[0]} a`)).toBeFocused();
         await page.keyboard.press("Tab");
         await expect(mRows(page).nth(1)).toBeFocused(); // next row comes after the panel
 
@@ -129,7 +130,7 @@ for (const locale of locales) {
       await rows.first().click();
       await expect(rows.first()).toHaveAttribute("aria-pressed", "true"); // cannot collapse
       await rows.nth(3).click();
-      await expect(page.locator("#catalogue h2:visible", { hasText: s.catalogue.services[3].title })).toBeVisible();
+      await expect(page.locator("#catalogue h2:visible", { hasText: exp.titles[3] })).toBeVisible();
       expect(await overflow(page)).toBe(0);
     });
   }

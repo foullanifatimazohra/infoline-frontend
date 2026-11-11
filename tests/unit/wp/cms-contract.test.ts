@@ -124,7 +124,7 @@ describe("content, EN and AR (verified against fixtures)", () => {
     for (const locale of ["en", "ar"] as const) {
       expect((await api.getServices(locale)).items).toHaveLength(1);
       expect((await api.getCaseStudies(locale)).items).toHaveLength(3); // the listing carries the full story fields
-      expect((await api.getSolutions(locale)).items).toHaveLength(1);
+      expect((await api.getSolutions(locale)).items).toHaveLength(8); // synthetic services, per locale
       expect((await api.getIndustries(locale)).items).toHaveLength(6); // synthetic sectors, per locale
       expect(await api.getClients(locale)).toHaveLength(1);
       expect(await api.getCareers(locale)).toHaveLength(1);

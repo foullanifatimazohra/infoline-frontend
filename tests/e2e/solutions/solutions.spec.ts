@@ -1,5 +1,6 @@
 import { test, expect, waitForHydration } from "../support/fixtures";
 import { dirFor, locales, messages } from "../support/messages";
+import { expectedSolutions } from "../support/solutions";
 
 const VIEWPORTS = [
   { name: "desktop", width: 1440, height: 900 },
@@ -10,6 +11,7 @@ const DETAIL = "/solutions/managed-branch-retail";
 
 for (const locale of locales) {
   const s = messages[locale].SolutionsPage;
+  const exp = expectedSolutions(locale);
 
   test.describe(`solutions (${locale})`, () => {
     test("hero buttons, partner CTA copy and ninth-service entries", async ({ page }) => {
@@ -29,7 +31,6 @@ for (const locale of locales) {
       await expect(partner.getByRole("link", { name: s.partner.cta.label })).toBeVisible();
 
       const m = s.managedBranch;
-      expect(s.catalogue.services).toHaveLength(8);
       await expect(page.locator(`main a[href="/${locale}${DETAIL}"]:visible`)).toHaveCount(2); // hero index + the visible catalogue layout (rail or mobile row)
       await page.locator(`#catalogue a[href="/${locale}${DETAIL}"]:visible`).click();
       await expect(page).toHaveURL(new RegExp(`${DETAIL}$`));
@@ -54,9 +55,9 @@ for (const locale of locales) {
     test("services 01-08 still switch the catalogue", async ({ page }) => {
       await page.goto(`/${locale}/solutions`);
       await waitForHydration(page);
-      for (const svc of s.catalogue.services) {
-        await page.locator("#catalogue button:visible", { hasText: svc.title }).click();
-        await expect(page.locator("#catalogue h2", { hasText: svc.title }).last()).toBeVisible();
+      for (const title of exp.titles) {
+        await page.locator("#catalogue button:visible", { hasText: title }).first().click();
+        await expect(page.locator("#catalogue h2", { hasText: title }).last()).toBeVisible();
       }
     });
 

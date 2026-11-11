@@ -185,6 +185,7 @@ type RawSolution = {
   solutionContent: {
     icon: Parameters<typeof normalizeImage>[0];
     pillarLabel: string | null;
+    heroSupportingDescription?: string | null;
     problemStatement: string | null;
     services: { service: string | null }[] | null;
     ctaLabel: string | null;
@@ -202,6 +203,7 @@ export function normalizeSolution(raw: RawSolution | null): Solution | null {
     icon: normalizeImage(content?.icon),
     image: normalizeImage(raw.featuredImage),
     pillarLabel: content?.pillarLabel ?? null,
+    supportingDescription: content?.heroSupportingDescription ?? null,
     problemStatement: content?.problemStatement ?? null,
     // Handover §3: plain text repeater (not a relationship) — no page links.
     services: (content?.services ?? []).flatMap((s) =>

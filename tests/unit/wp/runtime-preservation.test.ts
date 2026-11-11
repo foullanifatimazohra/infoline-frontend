@@ -67,6 +67,12 @@ const WIRED_ROUTE_FILES = [
   "components/sections/case-studies/cta.tsx",
   // Industries: one loader (industries + Hub), one route (already listed); sections take its types.
   "lib/industries.ts",
+  // Solutions: one loader (solutions + Hub), two routes; sections take its types.
+  "lib/solutions.ts",
+  "app/[locale]/(site)/solutions/managed-branch-retail/page.tsx",
+  "components/sections/solutions/hero.tsx",
+  "components/sections/solutions/catalogue.tsx",
+  "components/sections/solutions/managed-branch.tsx",
   "components/sections/industries/hero.tsx",
   "components/sections/industries/sectors.tsx",
   "components/sections/industries/cta.tsx",
@@ -168,7 +174,7 @@ describe("WordPress infrastructure is reachable only from the wired route", () =
     });
 
     it("is confined to the Insights, Blog and Careers routes, the sitemap, Site Settings and their dedicated modules", () => {
-      for (const file of WIRED_ROUTE_FILES) expect(file, file).toMatch(/insights|blog|sitemap|site-settings|clients|\(site\)\/(page|home-1\/page|industries\/page|solutions\/page)|social-image|navigation|layout|contact|legal|privacy-policy|terms-and-conditions|careers|case-studies|industries/);
+      for (const file of WIRED_ROUTE_FILES) expect(file, file).toMatch(/insights|blog|sitemap|site-settings|clients|\(site\)\/(page|home-1\/page|industries\/page|solutions\/page)|social-image|navigation|layout|contact|legal|privacy-policy|terms-and-conditions|careers|case-studies|industries|solutions/);
     });
 
     it("really reaches the WP layer (the allowance is not stale)", () => {
@@ -215,6 +221,10 @@ describe("WordPress infrastructure is reachable only from the wired route", () =
         "components/sections/industries/hero.tsx", // type-only imports of the loader
         "components/sections/industries/sectors.tsx",
         "components/sections/industries/cta.tsx",
+        "app/[locale]/(site)/solutions/managed-branch-retail/page.tsx",
+        "components/sections/solutions/hero.tsx", // type-only imports of the loader
+        "components/sections/solutions/catalogue.tsx",
+        "components/sections/solutions/managed-branch.tsx",
       ];
       expect(direct.sort()).toEqual(WIRED_ROUTE_FILES.filter((f) => !viaWired.includes(f)).sort());
     });

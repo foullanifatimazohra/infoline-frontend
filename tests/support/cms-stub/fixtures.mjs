@@ -260,6 +260,7 @@ function solutionContent(locale, variant) {
     return {
       icon: null,
       pillarLabel: null,
+      heroSupportingDescription: null,
       problemStatement: null,
       services: null,
       ctaLabel: null,
@@ -269,6 +270,7 @@ function solutionContent(locale, variant) {
   return {
     icon: img("solution-icon", t.solution),
     pillarLabel: "Pillar 1",
+    heroSupportingDescription: "End-to-end operations.",
     problemStatement: t.serviceProblem,
     services: [{ service: t.service }, { service: null }],
     ctaLabel: t.cta,
@@ -283,12 +285,41 @@ const solutionByUri = (locale, variant) => ({
 });
 
 // The Solutions list query also asks for `featuredImage`; SOLUTION_BY_URI does not.
-const solutionListItem = (locale, variant) => ({
-  title: T[locale].solution,
-  uri: uris(locale).solution,
-  featuredImage: variant === "full" ? img("solution", T[locale].solution) : null,
-  solutionContent: solutionContent(locale, variant),
-});
+/** Further synthetic services for the Solutions listing (n >= 1; n = 0 is the by-URI one). */
+export const MANY_SOLUTIONS = "many-solutions";
+
+const EXTRA_SOLUTIONS = {
+  en: ["Technology Services", "Workforce Management", "Business Intelligence", "Training", "Quality", "CX Transformation", "HR Outsourcing"],
+  ar: ["خدمات التكنولوجيا", "إدارة القوى العاملة", "ذكاء الأعمال", "التدريب", "الجودة", "تحول تجربة العملاء", "الموارد البشرية"],
+};
+
+const solutionListItem = (locale, variant, n = 0) => {
+  const extra = EXTRA_SOLUTIONS[locale];
+  const named = n === 0 ? null : n <= extra.length ? extra[n - 1] : `${extra[0]} ${n + 1}`;
+  const content = solutionContent(locale, variant);
+  return {
+    title: named ?? T[locale].solution,
+    uri: n === 0 ? uris(locale).solution : `${prefix(locale)}/solutions/service-${n + 1}/`,
+    featuredImage: variant === "full" ? img("solution", named ?? T[locale].solution) : null,
+    solutionContent:
+      content && n > 0
+        ? {
+            ...content,
+            // Two paragraphs (blank-line separated) and a CMS-host CTA that must not render.
+            problemStatement: `${T[locale].serviceProblem}
+
+${T[locale].serviceProblem}`,
+            ctaUrl: n === 2 ? "http://127.0.0.1:3199/solutions/x/" : content.ctaUrl,
+          }
+        : content,
+  };
+};
+const solutionList = (locale, variant) =>
+  variant === MANY_SOLUTIONS
+    ? Array.from({ length: 10 }, (_, n) => solutionListItem(locale, "full", n))
+    : variant === "full"
+      ? [0, 1, 2, 3, 4, 5, 6, 7].map((n) => solutionListItem(locale, variant, n))
+      : [solutionListItem(locale, variant)];
 
 /* -------------------------------- Industry -------------------------------- */
 
@@ -1084,7 +1115,7 @@ const OPERATIONS = {
   }),
   SolutionByUri: (v, variant) => ({ solution: byUri(solutionByUri, "solution", v, variant) }),
   Solutions: (v, variant) => ({
-    solutions: list(variant === "empty" ? [] : [solutionListItem(localeOfLanguage(v), variant)]),
+    solutions: list(variant === "empty" ? [] : solutionList(localeOfLanguage(v), variant)),
   }),
   IndustryByUri: (v, variant) => ({ industry: byUri(industry, "industry", v, variant) }),
   Industries: (v, variant) => ({
@@ -1152,7 +1183,8 @@ export function resolve(operation, variables, variant = "full") {
   const effective =
     (isInsightScenario(variant) && !INSIGHT_OPERATIONS.has(operation)) ||
     (variant === MANY_CLIENTS && operation !== "Clients") ||
-    (variant === MANY_INDUSTRIES && operation !== "Industries")
+    (variant === MANY_INDUSTRIES && operation !== "Industries") ||
+    (variant === MANY_SOLUTIONS && operation !== "Solutions")
       ? "full"
       : variant;
   return build(variables ?? {}, effective);

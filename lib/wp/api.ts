@@ -273,7 +273,7 @@ export async function getSolution(
 
 export async function getSolutions(
   locale: WpLocale = "en",
-  first = 12,
+  first = 50,
 ): Promise<Paginated<Solution>> {
   const data = await wpFetch<{
     solutions: {
@@ -300,6 +300,7 @@ export async function getSolutions(
                 }
               }
               pillarLabel
+              heroSupportingDescription
               problemStatement
               services {
                 service

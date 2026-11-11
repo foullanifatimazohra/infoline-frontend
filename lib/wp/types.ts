@@ -120,6 +120,8 @@ export type Solution = {
   /** Post featured image (ACF group has no image field). */
   image: ImageField | null;
   pillarLabel: string | null;
+  /** `heroSupportingDescription`: the one-line summary under the service title. */
+  supportingDescription: string | null;
   problemStatement: string | null;
   /** Plain text repeater, NOT a relationship — entries have no page links yet. */
   services: string[];

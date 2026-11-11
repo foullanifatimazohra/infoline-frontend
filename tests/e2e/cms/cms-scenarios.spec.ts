@@ -1126,3 +1126,70 @@ for (const scenario of INDUSTRIES_SCENARIOS) {
     }
   });
 }
+
+/**
+ * /[locale]/solutions against the CMS scenarios: a dynamic record count, no
+ * records, a failing CMS and CMS records whose optional fields are all empty.
+ * Whatever the CMS says is what the page shows: no static catalogue copy ever
+ * takes its place, and the layout never overflows.
+ */
+type SolutionsScenario = { name: string; services: number | "partial"; state: "empty" | "error" | null };
+const SOLUTIONS_SCENARIOS: SolutionsScenario[] = [
+  { name: "many-solutions", services: 10, state: null },
+  { name: "empty", services: 0, state: "empty" },
+  { name: "graphql-error", services: 0, state: "error" },
+  { name: "partial", services: "partial", state: null },
+];
+
+for (const scenario of SOLUTIONS_SCENARIOS) {
+  test.describe(`solutions scenario ${scenario.name}`, () => {
+    test.describe.configure({ mode: "serial" });
+
+    test.beforeAll(async () => {
+      await useScenario(scenario.name);
+      await startServer();
+    });
+    test.afterAll(async () => {
+      await stopServer();
+      await stubAdmin("/__reset", {});
+    });
+
+    for (const locale of locales) {
+      for (const width of [1440, 390]) {
+        test(`${locale} @${width}`, async ({ page }) => {
+          await page.setViewportSize({ width, height: 900 });
+          await page.goto(`/${locale}/solutions`, { timeout: 45_000 });
+          await waitForHydration(page);
+          const t = messages[locale].SolutionsPage;
+          const index = page.locator("main > section").first().locator("ul li");
+          const rows = page.locator(width >= 1024 ? "#catalogue button[id^='cat-btn-']:visible" : "#catalogue button[id^='cat-btn-m-']:visible");
+          const text = (await page.locator("main").innerText()).replace(/s+/g, " ");
+
+          if (scenario.services === "partial") {
+            // One bare record: a title only, no photo, no button, no placeholder text.
+            await expect(rows).toHaveCount(1);
+            await expect(page.locator("#catalogue a:visible[href*='/contact']")).toHaveCount(0);
+            await expect(page.locator("#catalogue img[src*='stub-media']")).toHaveCount(0);
+          } else {
+            await expect(rows).toHaveCount(scenario.services);
+          }
+          if (scenario.services === 10) {
+            await expect(index).toHaveCount(11); // ten CMS services + the managed-branch entry
+            await expect(index.last()).toContainText("11");
+          }
+          if (scenario.state) {
+            await expect(page.locator(`[data-solutions-state=${scenario.state}]`)).toHaveText(
+              scenario.state === "empty" ? t.states.empty : t.states.unavailable,
+            );
+            await expect(index).toHaveCount(1); // only the managed-branch entry remains
+          }
+          // Never the retired static catalogue copy, whatever the CMS did.
+          expect(text).not.toContain("You own the customer");
+          expect(text).not.toContain("Standard service level 80/20");
+          expect(text).not.toMatch(/[[^]]*]|undefined|null/);
+          expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+        });
+      }
+    }
+  });
+}

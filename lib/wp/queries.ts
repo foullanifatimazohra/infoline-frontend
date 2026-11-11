@@ -166,6 +166,7 @@ export const SOLUTION_BY_URI = /* GraphQL */ `
           }
         }
         pillarLabel
+        heroSupportingDescription
         problemStatement
         services {
           service

@@ -1,4 +1,5 @@
 import { test, expect, waitForHydration } from "../support/fixtures";
+import { expectedSolutions } from "../support/solutions";
 
 /**
  * Designer review 2026-11-05 (findings #1, #4, #5) as corrected by the closure
@@ -46,7 +47,7 @@ test.describe("Arabic 36px headings use the nearest Tajawal weight (Black 900, H
     ["/ar/industries", /كيف تختلف تجربة العميل/, "900"],
     ["/ar/about", /أن نجعل عمليات العملاء/, "900"],
     ["/ar/case-studies", /تثبيت تشغيل مركز/, "900"],
-    ["/ar/solutions", /تسع خدمات، نموذج تشغيل واحد/, "900"],
+    ["/ar/solutions", new RegExp(expectedSolutions("ar").heading), "900"],
     ["/ar/solutions", /أسئلة يطرحها المشترون/, "900"],
     ["/ar/solutions", /ابنِ حلولاً موثوقة/, "900"],
   ] as const) {
@@ -86,7 +87,7 @@ test.describe("Remaining section headings follow their own Figma style", () => {
     ["/en/insights", /Three operations, three numbers/, "406:4909"],
     ["/en/insights", /Want the detail behind the result/, "406:4976"],
     ["/en/contact", /Talk to a trusted partner/, "406:5040"],
-    ["/en/solutions", /Nine services, one operating model/, "406:2676"],
+    ["/en/solutions", new RegExp(expectedSolutions("en").heading), "406:2676"],
     ["/en/solutions", /Questions buyers usually ask/, "406:2805"],
     ["/en/solutions", /Named across the full catalogue/, "406:2840"],
     ["/en/solutions", /Build trusted solutions with Infoline/, "406:2795"],

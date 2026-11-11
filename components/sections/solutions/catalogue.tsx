@@ -11,31 +11,27 @@ import Button from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { MaskText, Stagger, StaggerItem } from "@/components/ui/motion";
 import { EASE } from "@/components/ui/motion/shared";
+import type { SolutionService as Service, SolutionsPageData } from "@/lib/solutions";
 
-type Service = {
-  id: string;
-  number: string;
-  family: string;
-  icon: string;
-  image: string;
-  title: string;
-  headline: string;
-  summary: string;
-  body: string[];
-  tags: string[];
-  facts: string[];
-  metric: { value: string; label: string };
-  cta: { label: string; href: string };
-};
-
-export default function Catalogue() {
+export default function Catalogue({
+  status,
+  services,
+  managedNumber,
+  heading,
+  intro,
+}: {
+  status: SolutionsPageData["status"];
+  services: Service[];
+  managedNumber: string;
+  heading: string | null;
+  intro: string | null;
+}) {
   const t = useTranslations("SolutionsPage");
-  const services = t.raw("catalogue.services") as Service[];
   const coversLabel = t("catalogue.coversLabel");
   const managed = useTranslations("SolutionsPage.managedBranch");
   const reduce = useReducedMotion();
 
-  const [activeId, setActiveId] = useState(services[0].id);
+  const [activeId, setActiveId] = useState(services[0]?.id ?? "");
   // Mobile accordion only: the open row may be closed. Desktop never reads this.
   const [collapsed, setCollapsed] = useState(false);
   const scrollTo = useRef<string | null>(null);
@@ -68,7 +64,12 @@ export default function Catalogue() {
   // Sync from hero deep-links (#cat-<id>) on mount and on hashchange.
   useEffect(() => {
     const apply = () => {
-      const hash = window.location.hash.replace(/^#/, "");
+      let hash = window.location.hash.replace(/^#/, "");
+      try {
+        hash = decodeURIComponent(hash);
+      } catch {
+        /* keep the raw hash */
+      }
       if (hash.startsWith("cat-")) {
         const id = hash.slice(4);
         if (services.some((s) => s.id === id)) {
@@ -94,6 +95,22 @@ export default function Catalogue() {
     transition: reduce ? { duration: 0 } : { duration: 0.5, ease: EASE },
   };
 
+  if (status !== "cms" || !active) {
+    return (
+      <section id="catalogue" className="bg-white pt-20 pb-12">
+        <div className="mx-auto w-full max-w-360 px-6 lg:px-10">
+          <p
+            role="status"
+            data-solutions-state={status}
+            className="border-t border-b border-grey-300 py-8 text-[16px] leading-6 text-slate-600"
+          >
+            {t(status === "empty" ? "states.empty" : "states.unavailable")}
+          </p>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section id="catalogue" className="bg-white pt-20 pb-12">
       <div className="mx-auto w-full max-w-360 px-6 lg:px-10">
@@ -107,21 +124,25 @@ export default function Catalogue() {
             <Eyebrow className="mb-4">
               {t("catalogue.eyebrow")}
             </Eyebrow>
-            <MaskText
-              as="h2"
-              className="max-w-[16ch] text-[32px] leading-[1.1] font-black text-slate-900 lg:text-[36px] lg:leading-11"
-              segments={[{ text: t("catalogue.title") }]}
-              amount={0.5}
-              duration={0.8}
-            />
+            {heading ? (
+              <MaskText
+                as="h2"
+                className="max-w-[16ch] text-[32px] leading-[1.1] font-black text-slate-900 lg:text-[36px] lg:leading-11"
+                segments={[{ text: heading }]}
+                amount={0.5}
+                duration={0.8}
+              />
+            ) : null}
           </StaggerItem>
-          <StaggerItem
-            as="p"
-            direction="end"
-            className="max-w-[557px] text-[16px] leading-6 text-slate-600"
-          >
-            {t("catalogue.description")}
-          </StaggerItem>
+          {intro ? (
+            <StaggerItem
+              as="p"
+              direction="end"
+              className="max-w-[557px] text-[16px] leading-6 text-slate-600"
+            >
+              {intro}
+            </StaggerItem>
+          ) : null}
         </Stagger>
 
         {/* Deep-link anchors for the hero index (sit just above the card). */}
@@ -176,9 +197,6 @@ export default function Catalogue() {
                       </span>
                       <span className="text-slate-900">{s.title}</span>
                     </span>
-                    <span className="relative z-10 ps-6 text-[13px] leading-5 text-slate-400">
-                      {s.family}
-                    </span>
                   </button>
                 );
               })}
@@ -189,7 +207,7 @@ export default function Catalogue() {
               >
                 <span className="relative z-10 flex items-center gap-2 text-[13px] leading-5 font-medium">
                   <span className="tabular-nums text-slate-400">
-                    {managed("number")}
+                    {managedNumber}
                   </span>
                   <span className="text-slate-900">{managed("title")}</span>
                 </span>
@@ -227,7 +245,7 @@ export default function Catalogue() {
                 <DetailBody service={active} coversLabel={coversLabel} titleAs="h2" />
               </motion.div>
             </AnimatePresence>
-            <ServicePhoto src={active.image} />
+            {active.image ? <ServicePhoto image={active.image} /> : null}
           </div>
         </div>
 
@@ -254,7 +272,6 @@ export default function Catalogue() {
                       </span>
                       <span className="text-slate-900">{s.title}</span>
                     </span>
-                    <span className="ps-6 text-[13px] leading-5 text-slate-400">{s.family}</span>
                     <ChevronDown
                       aria-hidden
                       className={`absolute end-4 top-1/2 size-5 -translate-y-1/2 transition-transform duration-300 motion-reduce:transition-none ${
@@ -276,7 +293,7 @@ export default function Catalogue() {
                     <div className="relative">
                       <DetailBody service={s} coversLabel={coversLabel} titleAs="p" />
                     </div>
-                    <ServicePhoto src={s.image} />
+                    {s.image ? <ServicePhoto image={s.image} /> : null}
                   </motion.div>
                 )}
               </div>
@@ -287,7 +304,7 @@ export default function Catalogue() {
             className="relative flex w-full flex-col items-start border-s-2 border-transparent p-4 pe-12 text-start transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brandblue-500"
           >
             <span className="flex items-center gap-2 text-[13px] leading-5 font-medium">
-              <span className="tabular-nums text-slate-400">{managed("number")}</span>
+              <span className="tabular-nums text-slate-400">{managedNumber}</span>
               <span className="text-slate-900">{managed("title")}</span>
             </span>
             <span className="ps-6 text-[13px] leading-5 text-slate-400">{managed("family")}</span>
@@ -314,61 +331,67 @@ function DetailBody({
   const Title = titleAs;
   return (
     <>
-      <Icon src={s.icon} className="size-6 text-brandblue-500" aria-hidden />
+      {s.icon ? <Icon src={s.icon} className="size-6 text-brandblue-500" aria-hidden /> : null}
       <Title className="mt-4 text-[24px] leading-7 font-extrabold text-slate-900">
         {s.title}
       </Title>
-      <h3 className="mt-6 text-[16px] leading-6 font-medium text-slate-900">{s.headline}</h3>
-      <p className="mt-1.5 text-[14px] leading-5 text-slate-500">{s.summary}</p>
-      <hr className="mt-6 border-[#cfd8dc]" />
+      {s.summary ? <p className="mt-6 text-[14px] leading-5 text-slate-500">{s.summary}</p> : null}
+      {s.body.length || s.summary ? <hr className="mt-6 border-[#cfd8dc]" /> : null}
 
-      <p className="mt-6 text-[12px] leading-4 font-medium uppercase tracking-[1.5px] text-slate-400">
-        {coversLabel}
-      </p>
-      <div className="mt-4 space-y-5">
-        {s.body.map((para, i) => (
-          <p key={i} className="text-[14px] leading-5 text-slate-600">
-            {para}
+      {s.body.length ? (
+        <>
+          <p className="mt-6 text-[12px] leading-4 font-medium uppercase tracking-[1.5px] text-slate-400">
+            {coversLabel}
           </p>
-        ))}
-      </div>
+          <div className="mt-4 space-y-5">
+            {s.body.map((para, i) => (
+              <p key={i} className="text-[14px] leading-5 text-slate-600">
+                {para}
+              </p>
+            ))}
+          </div>
+        </>
+      ) : null}
 
       {/* Channel / capability tags */}
-      <div className="mt-6 flex flex-wrap gap-x-2 gap-y-3">
-        {s.tags.map((tag) => (
-          <span
-            key={tag}
-            className="rounded-full border border-[#cfd8dc] bg-white px-4 py-2.5 text-[12px] leading-4 font-medium text-slate-400"
-          >
-            {tag}
-          </span>
-        ))}
-      </div>
+      {s.tags.length ? (
+        <div className="mt-6 flex flex-wrap gap-x-2 gap-y-3">
+          {s.tags.map((tag) => (
+            <span
+              key={tag}
+              className="rounded-full border border-[#cfd8dc] bg-white px-4 py-2.5 text-[12px] leading-4 font-medium text-slate-400"
+            >
+              {tag}
+            </span>
+          ))}
+        </div>
+      ) : null}
 
-      <div className="mt-6 py-3">
-        <Button
-          href={s.cta.href}
-          icon={ArrowRight}
-          iconPosition="right"
-          size="md"
-          variant="primary"
-        >
-          {s.cta.label}
-        </Button>
-      </div>
+      {s.cta ? (
+        <div className="mt-6 py-3">
+          <Button
+            href={s.cta.href}
+            icon={ArrowRight}
+            iconPosition="right"
+            size="md"
+            variant="primary"
+          >
+            {s.cta.label}
+          </Button>
+        </div>
+      ) : null}
     </>
   );
 }
 
-function ServicePhoto({ src }: { src: string }) {
+function ServicePhoto({ image }: { image: { src: string; alt: string } }) {
   return (
     <div className="relative h-[420px] w-full overflow-hidden rounded-2xl lg:h-[528px] lg:w-[290px] lg:shrink-0 lg:self-start">
       <Image
-        src={src}
-        alt=""
+        src={image.src}
+        alt={image.alt}
         height={528}
         width={290}
-        aria-hidden
         className="size-full object-cover"
       />
 
