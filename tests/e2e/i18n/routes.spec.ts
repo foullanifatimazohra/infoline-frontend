@@ -1,4 +1,5 @@
 import { test, expect } from "../support/fixtures";
+import { footerGroups, headerLabels } from "../support/menus";
 import { dirFor, locales, messages } from "../support/messages";
 
 /** Locale-stripped public routes (mirrors app/sitemap.ts plus one blog post). */
@@ -35,11 +36,11 @@ test.describe("route smoke", () => {
 
         // Header (desktop nav) and footer from the shared layout.
         const nav = page.locator("header nav");
-        for (const item of messages[locale].Header.nav) {
-          await expect(nav.getByRole("link", { name: item.label, exact: true })).toBeVisible();
+        for (const label of headerLabels(locale)) {
+          await expect(nav.getByRole("link", { name: label, exact: true })).toBeVisible();
         }
         const footer = page.locator("footer");
-        for (const column of messages[locale].Footer.columns) {
+        for (const column of footerGroups(locale)) {
           await expect(footer.getByText(column.title, { exact: true })).toBeAttached();
         }
 

@@ -18,24 +18,29 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { EASE } from "@/components/ui/motion/shared";
 import LanguageSwitcher from "./language-switcher";
 import { KNOWN_ROUTES } from "@/lib/routes";
+import type { MenuNode, MenuResult } from "@/lib/menu-model";
+import { MenuLink } from "../menu-link";
 import { useHeaderForceLight } from "./theme";
-
-type NavItem = { label: string; href: string };
 
 /** Routes whose hero is light, so the header uses its light theme (per Figma). */
 const LIGHT_HERO_ROUTES = ["/contact", "/solutions/managed-branch-retail"];
 
-export const Header = () => {
+export const Header = ({ menu }: { menu: MenuResult<MenuNode> }) => {
   const t = useTranslations("Header");
-  const menuItems = t.raw("nav") as NavItem[];
+  // CMS menu items. Only internal routes can be "current"; placeholders and
+  // external links have no route to match.
+  const menuItems = menu.items.map((item) => ({
+    ...item,
+    route: item.target.kind === "internal" ? item.target.href.split(/[?#]/)[0] : null,
+  }));
   const isRtl = useLocale() === "ar";
   const reduce = useReducedMotion();
   const menuId = useId();
 
   // Locale-stripped path (e.g. "/about") so the current nav item can be marked.
   const pathname = usePathname();
-  const isActive = (href: string) =>
-    href !== "#" && (pathname === href || pathname.startsWith(`${href}/`));
+  const isActive = (href: string | null) =>
+    href !== null && href !== "/" && (pathname === href || pathname.startsWith(`${href}/`));
 
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -89,8 +94,8 @@ export const Header = () => {
   const light = lightPage && !open;
 
   // The underline follows the hovered link and rests on the active one.
-  const activeHref = menuItems.find((i) => isActive(i.href))?.href ?? null;
-  const underlineOn = hovered ?? activeHref;
+  const activeId = menuItems.find((i) => isActive(i.route))?.id ?? null;
+  const underlineOn = hovered ?? activeId;
 
   // Drawer items slide in from the reading-start edge.
   const itemVariants: Variants = reduce
@@ -103,6 +108,7 @@ export const Header = () => {
   return (
     <>
       <motion.header
+        data-nav-status={menu.status}
         className={`fixed inset-x-0 top-0 z-40 transition-[background-color,backdrop-filter,box-shadow] duration-300 ${
           !(scrolled || open)
             ? "bg-white/1 backdrop-blur-[9px]"
@@ -146,49 +152,52 @@ export const Header = () => {
           </Link>
 
           {/* Desktop nav — one shared underline glides between items */}
-          <LayoutGroup id="header-nav">
-            <nav
-              className="hidden min-w-0 items-center gap-6 min-[1081px]:flex"
-              onPointerLeave={() => setHovered(null)}
-            >
-              {menuItems.map((item) => {
-                const active = isActive(item.href);
-                return (
-                  <Link
-                    key={item.label}
-                    href={item.href}
-                    aria-current={active ? "page" : undefined}
-                    onPointerEnter={() => setHovered(item.href)}
-                    onFocus={() => setHovered(item.href)}
-                    onBlur={() => setHovered(null)}
-                    className={`relative whitespace-nowrap py-1.5 text-base font-medium transition-colors duration-250 ${
-                      active
-                        ? light
-                          ? "text-brandblue-600"
-                          : "text-brandblue-400"
-                        : light
-                          ? "text-slate-900 hover:text-brandblue-600"
-                          : "text-slate-100 hover:text-cyan-50"
-                    }`}
-                  >
-                    {item.label}
-                    {underlineOn === item.href && (
-                      <motion.span
-                        layoutId="header-nav-underline"
-                        aria-hidden
-                        className="absolute inset-x-0 -bottom-px h-px bg-brandblue-500"
-                        transition={{
-                          type: "spring",
-                          stiffness: 420,
-                          damping: 36,
-                        }}
-                      />
-                    )}
-                  </Link>
-                );
-              })}
-            </nav>
-          </LayoutGroup>
+          {menuItems.length > 0 && (
+            <LayoutGroup id="header-nav">
+              <nav
+                className="hidden min-w-0 items-center gap-6 min-[1081px]:flex"
+                onPointerLeave={() => setHovered(null)}
+              >
+                {menuItems.map((item) => {
+                  const active = isActive(item.route);
+                  const actionable = item.target.kind !== "none";
+                  return (
+                    <MenuLink
+                      key={item.id}
+                      target={item.target}
+                      aria-current={active ? "page" : undefined}
+                      onPointerEnter={actionable ? () => setHovered(item.id) : undefined}
+                      onFocus={() => setHovered(item.id)}
+                      onBlur={() => setHovered(null)}
+                      className={`relative whitespace-nowrap py-1.5 text-base font-medium transition-colors duration-250 ${
+                        active
+                          ? light
+                            ? "text-brandblue-600"
+                            : "text-brandblue-400"
+                          : light
+                            ? "text-slate-900 hover:text-brandblue-600"
+                            : "text-slate-100 hover:text-cyan-50"
+                      }`}
+                    >
+                      {item.label}
+                      {underlineOn === item.id && (
+                        <motion.span
+                          layoutId="header-nav-underline"
+                          aria-hidden
+                          className="absolute inset-x-0 -bottom-px h-px bg-brandblue-500"
+                          transition={{
+                            type: "spring",
+                            stiffness: 420,
+                            damping: 36,
+                          }}
+                        />
+                      )}
+                    </MenuLink>
+                  );
+                })}
+              </nav>
+            </LayoutGroup>
+          )}
 
           {/* Desktop actions */}
           <div className="hidden items-center gap-5 min-[1081px]:flex">
@@ -289,13 +298,13 @@ export const Header = () => {
                 }}
               >
                 {menuItems.map((item) => (
-                  <motion.li key={item.label} variants={itemVariants}>
-                    <Link
-                      href={item.href}
-                      aria-current={isActive(item.href) ? "page" : undefined}
+                  <motion.li key={item.id} variants={itemVariants}>
+                    <MenuLink
+                      target={item.target}
+                      aria-current={isActive(item.route) ? "page" : undefined}
                       onClick={() => setOpen(false)}
                       className={`group flex items-center justify-between border-b border-white/[.06] py-4 text-[15px] font-medium transition-colors ${
-                        isActive(item.href)
+                        isActive(item.route)
                           ? "text-brandblue-400"
                           : "text-slate-100 hover:text-brandblue-500"
                       }`}
@@ -305,7 +314,7 @@ export const Header = () => {
                         aria-hidden
                         className="size-4 opacity-0 transition-[opacity,transform] duration-300 group-hover:translate-x-1 group-hover:opacity-100 rtl:rotate-180 rtl:group-hover:-translate-x-1"
                       />
-                    </Link>
+                    </MenuLink>
                   </motion.li>
                 ))}
                 <motion.li variants={itemVariants} className="mt-6">

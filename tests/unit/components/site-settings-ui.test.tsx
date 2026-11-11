@@ -53,7 +53,7 @@ describe.each(["en", "ar"] as const)("site settings UI (%s)", (locale) => {
   const labels: Record<string, string> = locales[locale].Footer.socialLabels;
 
   it("Footer renders all five CMS social links with localized labels and no '#'", () => {
-    renderIn(locale, <Footer settings={SETTINGS} />);
+    renderIn(locale, <Footer settings={SETTINGS} columns={{ status: "empty", items: [] }} legal={{ status: "empty", items: [] }} />);
     for (const { platform, url } of SETTINGS.socialLinks) {
       const link = screen.getByRole("link", { name: labels[platform] });
       expect(link.getAttribute("href")).toBe(url);
@@ -62,7 +62,7 @@ describe.each(["en", "ar"] as const)("site settings UI (%s)", (locale) => {
   });
 
   it("Footer hides the social block entirely when the CMS is unavailable", () => {
-    renderIn(locale, <Footer settings={null} />);
+    renderIn(locale, <Footer settings={null} columns={{ status: "empty", items: [] }} legal={{ status: "empty", items: [] }} />);
     expect(screen.queryByText(locales[locale].Footer.connect)).toBeNull();
     expect(socialLinks()).toHaveLength(0);
   });

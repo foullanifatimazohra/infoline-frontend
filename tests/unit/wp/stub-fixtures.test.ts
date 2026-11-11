@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import * as api from "@/lib/wp/api";
 import { loadLegalPage } from "@/lib/legal-pages";
+import { loadNavigation } from "@/lib/navigation";
 import { KNOWN_OPERATIONS, VARIANTS, uris } from "../../support/cms-stub/fixtures.mjs";
 import { startCmsStub } from "../../support/cms-stub/harness";
 import { parseSelection, shapeProblems } from "../../support/selection";
@@ -27,6 +28,7 @@ const FETCHERS: Record<string, (locale: api.WpLocale) => Promise<unknown>> = {
   getDefaultSocialImage: () => api.getDefaultSocialImage(),
   getLegalPage: (l) => loadLegalPage("privacy-policy", l),
   getLegalTerms: (l) => loadLegalPage("terms-and-conditions", l),
+  getNavigation: (l) => loadNavigation(l),
   getInsights: (l) => api.getInsights(l),
   getInsight: (l) => api.getInsight(uris("en").insight, l),
   getInsightTypes: () => api.getInsightTypes(),

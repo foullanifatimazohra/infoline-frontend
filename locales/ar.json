@@ -1360,32 +1360,6 @@
     }
   },
   "Header": {
-    "nav": [
-      {
-        "label": "الحلول",
-        "href": "/solutions"
-      },
-      {
-        "label": "القطاعات",
-        "href": "/industries"
-      },
-      {
-        "label": "دراسات الحالة",
-        "href": "/case-studies"
-      },
-      {
-        "label": "رؤى",
-        "href": "/insights"
-      },
-      {
-        "label": "من نحن",
-        "href": "/about"
-      },
-      {
-        "label": "الوظائف",
-        "href": "/careers"
-      }
-    ],
     "cta": {
       "label": "تحدث إلى خبير",
       "href": "/contact"
@@ -1395,92 +1369,6 @@
     "languageLabel": "اللغة"
   },
   "Footer": {
-    "columns": [
-      {
-        "title": "الحلول",
-        "links": [
-          {
-            "label": "تجربة العملاء والتعاون الخارجي",
-            "href": "/solutions"
-          },
-          {
-            "label": "التقنية والمؤسسات",
-            "href": "/solutions"
-          },
-          {
-            "label": "الأفراد والمالية",
-            "href": "/solutions"
-          },
-          {
-            "label": "جميع الخدمات",
-            "href": "/solutions"
-          }
-        ]
-      },
-      {
-        "title": "القطاعات",
-        "links": [
-          {
-            "label": "الحكومة",
-            "href": "/industries"
-          },
-          {
-            "label": "الاتصالات",
-            "href": "/industries"
-          },
-          {
-            "label": "الطاقة والمرافق",
-            "href": "/industries"
-          },
-          {
-            "label": "جميع القطاعات",
-            "href": "/industries"
-          }
-        ]
-      },
-      {
-        "title": "الشركة",
-        "links": [
-          {
-            "label": "من نحن",
-            "href": "/about"
-          },
-          {
-            "label": "القيادة",
-            "href": "/about"
-          },
-          {
-            "label": "دراسات الحالة",
-            "href": "/case-studies"
-          },
-          {
-            "label": "الرؤى",
-            "href": "/insights"
-          }
-        ]
-      },
-      {
-        "title": "تواصل معنا",
-        "links": [
-          {
-            "label": "استفسار شراكة",
-            "href": "/contact"
-          },
-          {
-            "label": "تسجيل مورّد",
-            "href": "/contact?route=vendor"
-          },
-          {
-            "label": "الوظائف والإعلام",
-            "href": "/careers"
-          },
-          {
-            "label": "اتصل بنا",
-            "href": "/contact"
-          }
-        ]
-      }
-    ],
     "socials": [
       {
         "label": "إكس",
@@ -1496,16 +1384,6 @@
         "label": "فيسبوك",
         "href": "#",
         "network": "facebook"
-      }
-    ],
-    "legal": [
-      {
-        "label": "سياسة الخصوصية",
-        "href": "/privacy-policy"
-      },
-      {
-        "label": "الشروط والأحكام",
-        "href": "/terms-and-conditions"
       }
     ],
     "copyright": "© 2026 إنفولاين ش.م.م",

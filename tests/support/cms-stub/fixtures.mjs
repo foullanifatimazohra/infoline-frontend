@@ -837,6 +837,77 @@ function termListing(root, names, rowsOf, v, variant) {
   };
 }
 
+/* ---------------------------- Navigation menus ----------------------------- */
+
+/**
+ * Mirrors the production menus (HEADER / FOOTER / LEGAL and their ___AR twins):
+ * relative, locale-free URLs; footer groups are "#" parents with link children.
+ * Item ids are shared across languages' shape but distinct per location.
+ */
+export const MENU_LABELS = {
+  en: {
+    header: ["Solutions", "Industries", "Case Studies", "Insights", "About", "Careers"],
+    groups: [
+      ["Solutions", ["CX & BPO", "Technology & Enterprise", "People & Finance", "All services"]],
+      ["Industries", ["Government", "Telecom", "Energy & Utilities", "All sectors"]],
+      ["Company", ["About", "Leadership", "Case studies", "Insights"]],
+      ["Get in Touch", ["Partnership inquiry", "Vendor registration", "Careers & media", "Contact us"]],
+    ],
+    legal: ["Privacy policy", "Terms & Conditions"],
+  },
+  ar: {
+    header: ["الحلول", "القطاعات", "دراسات الحالة", "رؤى", "من نحن", "الوظائف"],
+    groups: [
+      ["الحلول", ["تجربة العملاء والتعاون الخارجي", "التقنية والمؤسسات", "الأفراد والمالية", "جميع الخدمات"]],
+      ["القطاعات", ["الحكومة", "الاتصالات", "الطاقة والمرافق", "جميع القطاعات"]],
+      ["الشركة", ["من نحن", "القيادة", "دراسات الحالة", "الرؤى"]],
+      ["تواصل معنا", ["استفسار شراكة", "تسجيل مورّد", "الوظائف والإعلام", "اتصل بنا"]],
+    ],
+    legal: ["سياسة الخصوصية", "الشروط والأحكام"],
+  },
+};
+const HEADER_PATHS = ["/solutions", "/industries", "/case-studies", "/insights", "/about", "/careers"];
+const GROUP_PATHS = [
+  ["/solutions", "/solutions", "/solutions", "/solutions"],
+  ["/industries", "/industries", "/industries", "/industries"],
+  ["/about", "/about", "/case-studies", "/insights"],
+  ["/contact", "/contact", "/careers", "/contact"],
+];
+const LEGAL_PATHS = ["/privacy-policy", "/terms-and-conditions"];
+
+const menuItem = (databaseId, parentDatabaseId, order, label, path) => ({
+  databaseId,
+  parentDatabaseId,
+  order,
+  label,
+  url: path,
+  path,
+  target: null,
+});
+
+function menuItems(location, variant) {
+  if (variant === "empty" || variant === "null-acf") return { menuItems: { nodes: [] } };
+  const locale = location.endsWith("___AR") ? "ar" : "en";
+  const base = locale === "ar" ? 2000 : 1000;
+  const labels = MENU_LABELS[locale];
+  if (location.startsWith("HEADER")) {
+    return {
+      menuItems: { nodes: labels.header.map((l, i) => menuItem(base + i, null, i + 1, l, HEADER_PATHS[i])) },
+    };
+  }
+  if (location.startsWith("LEGAL")) {
+    return { menuItems: { nodes: labels.legal.map((l, i) => menuItem(base + i, null, i + 1, l, LEGAL_PATHS[i])) } };
+  }
+  const nodes = [];
+  let order = 1;
+  labels.groups.forEach(([title, links], g) => {
+    const parent = base + g * 10;
+    nodes.push(menuItem(parent, null, order++, title, "#"));
+    links.forEach((l, i) => nodes.push(menuItem(parent + 1 + i, parent, order++, l, GROUP_PATHS[g][i])));
+  });
+  return { menuItems: { nodes } };
+}
+
 /* ------------------------------- Resolution -------------------------------- */
 
 export const VARIANTS = ["full", "empty", "null-acf", "partial"];
@@ -897,6 +968,7 @@ const OPERATIONS = {
   SiteSettings: (_v, variant) => siteSettings(variant),
   DefaultSocialImage: (_v, variant) => defaultSocialImage(variant),
   LegalPageByUri: legalPage,
+  NavigationMenu: (v, variant) => menuItems(String(v?.location ?? ""), variant),
   Insights: insightsList,
   InsightByUri: insightByUri,
   InsightTypes: (_v, variant) => ({

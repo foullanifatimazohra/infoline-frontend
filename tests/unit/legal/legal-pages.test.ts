@@ -1,8 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { LEGAL_PAGES, loadLegalPage, selectLegalPage } from "@/lib/legal-pages";
+import { loadLegalPage, selectLegalPage } from "@/lib/legal-pages";
 import { WpRequestError, wpFetch } from "@/lib/wp/client";
-import en from "@/locales/en.json";
-import ar from "@/locales/ar.json";
 
 vi.mock("@/lib/wp/client", async (orig) => ({
   ...(await orig<typeof import("@/lib/wp/client")>()),
@@ -58,14 +56,5 @@ describe("loadLegalPage", () => {
   it("propagates CMS/GraphQL failures instead of treating them as missing", async () => {
     vi.mocked(wpFetch).mockRejectedValue(new WpRequestError("graphql", "boom"));
     await expect(loadLegalPage("privacy-policy", "en")).rejects.toMatchObject({ kind: "graphql" });
-  });
-});
-
-describe("footer legal links", () => {
-  it.each([
-    ["en", en.Footer.legal],
-    ["ar", ar.Footer.legal],
-  ] as const)("%s links point at the legal routes", (_l, legal) => {
-    expect(legal.map((l) => l.href)).toEqual(Object.values(LEGAL_PAGES));
   });
 });

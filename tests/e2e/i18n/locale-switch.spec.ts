@@ -1,3 +1,4 @@
+import { headerLabels } from "../support/menus";
 import { test, expect, waitForHydration } from "../support/fixtures";
 import { messages } from "../support/messages";
 
@@ -25,7 +26,7 @@ test.describe("language switcher", () => {
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
     await expect(page.locator("html")).toHaveAttribute("lang", "ar");
     await expect(
-      page.locator("header nav").getByRole("link", { name: messages.ar.Header.nav[0].label }),
+      page.locator("header nav").getByRole("link", { name: headerLabels("ar")[0] }),
     ).toBeVisible();
 
     const ar = switcher(page);

@@ -1360,32 +1360,6 @@
     }
   },
   "Header": {
-    "nav": [
-      {
-        "label": "Solutions",
-        "href": "/solutions"
-      },
-      {
-        "label": "Industries",
-        "href": "/industries"
-      },
-      {
-        "label": "Case Studies",
-        "href": "/case-studies"
-      },
-      {
-        "label": "Insights",
-        "href": "/insights"
-      },
-      {
-        "label": "About",
-        "href": "/about"
-      },
-      {
-        "label": "Careers",
-        "href": "/careers"
-      }
-    ],
     "cta": {
       "label": "Talk to an Expert",
       "href": "/contact"
@@ -1395,92 +1369,6 @@
     "languageLabel": "Language"
   },
   "Footer": {
-    "columns": [
-      {
-        "title": "Solutions",
-        "links": [
-          {
-            "label": "CX & BPO",
-            "href": "/solutions"
-          },
-          {
-            "label": "Technology & Enterprise",
-            "href": "/solutions"
-          },
-          {
-            "label": "People & Finance",
-            "href": "/solutions"
-          },
-          {
-            "label": "All services",
-            "href": "/solutions"
-          }
-        ]
-      },
-      {
-        "title": "Industries",
-        "links": [
-          {
-            "label": "Government",
-            "href": "/industries"
-          },
-          {
-            "label": "Telecom",
-            "href": "/industries"
-          },
-          {
-            "label": "Energy & Utilities",
-            "href": "/industries"
-          },
-          {
-            "label": "All sectors",
-            "href": "/industries"
-          }
-        ]
-      },
-      {
-        "title": "Company",
-        "links": [
-          {
-            "label": "About",
-            "href": "/about"
-          },
-          {
-            "label": "Leadership",
-            "href": "/about"
-          },
-          {
-            "label": "Case studies",
-            "href": "/case-studies"
-          },
-          {
-            "label": "Insights",
-            "href": "/insights"
-          }
-        ]
-      },
-      {
-        "title": "Get in Touch",
-        "links": [
-          {
-            "label": "Partnership inquiry",
-            "href": "/contact"
-          },
-          {
-            "label": "Vendor registration",
-            "href": "/contact?route=vendor"
-          },
-          {
-            "label": "Careers & media",
-            "href": "/careers"
-          },
-          {
-            "label": "Contact us",
-            "href": "/contact"
-          }
-        ]
-      }
-    ],
     "socials": [
       {
         "label": "X",
@@ -1496,16 +1384,6 @@
         "label": "Facebook",
         "href": "#",
         "network": "facebook"
-      }
-    ],
-    "legal": [
-      {
-        "label": "Privacy policy",
-        "href": "/privacy-policy"
-      },
-      {
-        "label": "Terms & Conditions",
-        "href": "/terms-and-conditions"
       }
     ],
     "copyright": "© 2026 Infoline LLC",

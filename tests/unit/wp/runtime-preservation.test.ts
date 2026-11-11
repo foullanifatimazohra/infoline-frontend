@@ -44,6 +44,7 @@ const WIRED_ROUTE_FILES = [
   "app/[locale]/(site)/contact/page.tsx",
   // CMS legal pages (Privacy Policy, Terms & Conditions): one loader, two routes.
   "lib/legal-pages.ts",
+  "lib/navigation.ts",
   "app/[locale]/(site)/privacy-policy/page.tsx",
   "app/[locale]/(site)/terms-and-conditions/page.tsx",
   // Careers vacancies: one loader, one route (the page body stays static).
@@ -148,7 +149,7 @@ describe("WordPress infrastructure is reachable only from the wired route", () =
     });
 
     it("is confined to the Insights, Blog and Careers routes, the sitemap, Site Settings and their dedicated modules", () => {
-      for (const file of WIRED_ROUTE_FILES) expect(file, file).toMatch(/insights|blog|sitemap|site-settings|social-image|layout|contact|legal|privacy-policy|terms-and-conditions|careers/);
+      for (const file of WIRED_ROUTE_FILES) expect(file, file).toMatch(/insights|blog|sitemap|site-settings|social-image|navigation|layout|contact|legal|privacy-policy|terms-and-conditions|careers/);
     });
 
     it("really reaches the WP layer (the allowance is not stale)", () => {

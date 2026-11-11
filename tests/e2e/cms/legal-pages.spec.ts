@@ -1,5 +1,5 @@
 import { test, expect } from "../support/fixtures";
-import { dirFor, locales, messages } from "../support/messages";
+import { dirFor, locales } from "../support/messages";
 
 /**
  * CMS legal pages against the shared stub (scenario `ok`, so safe in parallel).
@@ -11,6 +11,11 @@ import { dirFor, locales, messages } from "../support/messages";
 const PAGES = {
   "privacy-policy": { en: "Privacy Policy", ar: "سياسة الخصوصية", body: { en: "Stub English privacy body.", ar: "نص تجريبي عربي لسياسة الخصوصية." } },
   "terms-and-conditions": { en: "Terms & Conditions", ar: "الشروط والأحكام", body: { en: "Stub English terms body.", ar: "نص تجريبي عربي للشروط والأحكام." } },
+} as const;
+
+const LEGAL_LABELS = {
+  en: ["Privacy policy", "Terms & Conditions"],
+  ar: ["سياسة الخصوصية", "الشروط والأحكام"],
 } as const;
 
 for (const locale of locales) {
@@ -34,7 +39,8 @@ for (const locale of locales) {
     const footer = page.locator("footer");
     for (const [i, slug] of (["privacy-policy", "terms-and-conditions"] as const).entries()) {
       await page.goto(`/${locale}`);
-      const label = messages[locale].Footer.legal[i].label;
+      // Labels come from the CMS legal menu (stub fixtures mirror production).
+      const label = LEGAL_LABELS[locale][i];
       await footer.getByRole("link", { name: label, exact: true }).click();
       await expect(page).toHaveURL(new RegExp(`/${locale}/${slug}$`));
       await expect(page.locator("h1")).toHaveText(PAGES[slug][locale]);

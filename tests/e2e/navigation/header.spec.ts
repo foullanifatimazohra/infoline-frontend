@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import { test, expect } from "../support/fixtures";
 import { messages } from "../support/messages";
 import { scrollToY } from "../support/motion";
+import { headerLabels } from "../support/menus";
 
 const header = (page: Page) => page.locator("header").first();
 const logo = (page: Page) => header(page).getByRole("img", { name: messages.en.Header.logoAlt });
@@ -87,8 +88,8 @@ test.describe("mobile drawer", () => {
     const menu = drawer(page);
     await expect(menu).toBeVisible();
     await expect(button).toHaveAttribute("aria-controls", (await menu.getAttribute("id"))!);
-    for (const item of messages.en.Header.nav) {
-      await expect(menu.getByRole("link", { name: item.label, exact: true })).toBeVisible();
+    for (const label of headerLabels("en")) {
+      await expect(menu.getByRole("link", { name: label, exact: true })).toBeVisible();
     }
     await expect(menu.getByRole("link", { name: messages.en.Header.cta.label })).toBeVisible();
 
@@ -118,7 +119,7 @@ test.describe("mobile drawer", () => {
     // The drawer follows the header in DOM order (the backdrop is tabIndex -1).
     await page.keyboard.press("Tab");
     await expect(
-      drawer(page).getByRole("link", { name: messages.en.Header.nav[0].label, exact: true }),
+      drawer(page).getByRole("link", { name: headerLabels("en")[0], exact: true }),
     ).toBeFocused();
 
     await page.keyboard.press("Escape");
@@ -161,8 +162,8 @@ test.describe("mobile drawer", () => {
   test("renders Arabic items in the RTL drawer", async ({ page }) => {
     await page.goto("/ar");
     await toggle(page).click();
-    for (const item of messages.ar.Header.nav) {
-      await expect(drawer(page).getByRole("link", { name: item.label, exact: true })).toBeVisible();
+    for (const label of headerLabels("ar")) {
+      await expect(drawer(page).getByRole("link", { name: label, exact: true })).toBeVisible();
     }
   });
 });

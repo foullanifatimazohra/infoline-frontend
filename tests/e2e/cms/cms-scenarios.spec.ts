@@ -855,3 +855,48 @@ test.describe("legal pages, scenario partial (no Arabic translation)", () => {
     });
   }
 });
+
+/**
+ * Navigation menus. An empty CMS menu (Content Team gap) and a failing CMS
+ * request both render NO menu items: never the old static menu, never a crash.
+ * The header keeps its logo, language switcher and CTA either way, and the
+ * wrapper's data attribute says which outcome it was (empty vs error).
+ */
+for (const [scenario, status] of [
+  ["empty", "empty"],
+  ["graphql-error", "error"],
+  ["http-error", "error"],
+  ["network-error", "error"],
+] as const) {
+  test.describe(`navigation menus, scenario ${scenario}`, () => {
+    test.describe.configure({ mode: "serial" });
+    test.beforeAll(async () => {
+      await useScenario(scenario);
+      await startServer();
+    });
+    test.afterAll(async () => {
+      await stopServer();
+      await stubAdmin("/__reset", {});
+    });
+
+    for (const locale of locales) {
+      test(`/${locale}: header and footer render without menu items (${status})`, async ({ page }) => {
+        const response = await page.goto(`/${locale}/about`, { timeout: 45_000 });
+        expect(response?.status()).toBe(200);
+        await expect(page.locator("header")).toHaveAttribute("data-nav-status", status);
+        await expect(page.locator("footer")).toHaveAttribute("data-nav-status", status);
+        await expect(page.locator("footer")).toHaveAttribute("data-legal-status", status);
+        // No menu, no static fallback.
+        await expect(page.locator("header nav")).toHaveCount(0);
+        await expect(page.locator("header").getByRole("link", { name: messages[locale].Header.cta.label }).first()).toBeAttached();
+        await expect(page.locator("footer").getByRole("link", { name: /privacy|الخصوصية/i })).toHaveCount(0);
+        for (const word of ["Solutions", "الحلول"]) {
+          await expect(page.locator("footer").getByText(word, { exact: true })).toHaveCount(0);
+        }
+        // The rest of the chrome is intact.
+        await expect(page.locator("header img").first()).toBeVisible();
+        await expect(page.locator("main h1")).toHaveCount(1);
+      });
+    }
+  });
+}
