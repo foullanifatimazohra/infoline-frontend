@@ -1286,6 +1286,8 @@
         "apply": "Apply"
       },
       "fullTime": "Full-time",
+      "empty": "No roles are open right now. Check back soon, or reach out and tell us what you do.",
+      "unavailable": "Open roles are temporarily unavailable. Please try again shortly.",
       "defaultDiscipline": "Customer Experience",
       "defaultLocation": "Muscat, Oman",
       "roles": [

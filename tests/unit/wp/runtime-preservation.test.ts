@@ -46,6 +46,10 @@ const WIRED_ROUTE_FILES = [
   "lib/legal-pages.ts",
   "app/[locale]/(site)/privacy-policy/page.tsx",
   "app/[locale]/(site)/terms-and-conditions/page.tsx",
+  // Careers vacancies: one loader, one route (the page body stays static).
+  "lib/careers-vacancies.ts",
+  "app/[locale]/(site)/careers/page.tsx",
+  "components/sections/careers/vacancies.tsx",
 ];
 
 /** Everything the running app can start from. */
@@ -143,8 +147,8 @@ describe("WordPress infrastructure is reachable only from the wired route", () =
       for (const file of WIRED_ROUTE_FILES) expect(existsSync(join(root, file)), file).toBe(true);
     });
 
-    it("is confined to the Insights and Blog routes, the sitemap, Site Settings and their dedicated modules", () => {
-      for (const file of WIRED_ROUTE_FILES) expect(file, file).toMatch(/insights|blog|sitemap|site-settings|social-image|layout|contact|legal|privacy-policy|terms-and-conditions/);
+    it("is confined to the Insights, Blog and Careers routes, the sitemap, Site Settings and their dedicated modules", () => {
+      for (const file of WIRED_ROUTE_FILES) expect(file, file).toMatch(/insights|blog|sitemap|site-settings|social-image|layout|contact|legal|privacy-policy|terms-and-conditions|careers/);
     });
 
     it("really reaches the WP layer (the allowance is not stale)", () => {
@@ -176,6 +180,7 @@ describe("WordPress infrastructure is reachable only from the wired route", () =
         "app/[locale]/(site)/contact/page.tsx",
         "app/[locale]/(site)/privacy-policy/page.tsx",
         "app/[locale]/(site)/terms-and-conditions/page.tsx",
+        "components/sections/careers/vacancies.tsx", // type-only import of the loader
       ];
       expect(direct.sort()).toEqual(WIRED_ROUTE_FILES.filter((f) => !viaWired.includes(f)).sort());
     });

@@ -4,7 +4,7 @@ import { locales } from "../support/messages";
 
 /**
  * The shared CMS stub (tests/support/cms-stub, started by playwright.config)
- * is the only CMS the suite can reach. Only /[locale]/insights is wired (its
+ * is the only CMS the suite can reach. Only /[locale]/insights and /[locale]/careers are wired (their
  * `Posts` operation is allow-listed in tests/support/cms-allowlist.ts), so
  * every other page must stay silent while the real production build serves
  * them. Read-only on purpose: tests run in parallel, and any other GraphQL
@@ -32,7 +32,7 @@ test.describe("local CMS stub", () => {
       page,
       request,
     }) => {
-      for (const path of ["", "/solutions", "/industries", "/careers", "/blog"]) {
+      for (const path of ["", "/solutions", "/industries", "/blog"]) {
         const response = await page.goto(`/${locale}${path}`);
         expect(response?.status()).toBe(200);
       }
