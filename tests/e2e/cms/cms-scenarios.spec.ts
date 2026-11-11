@@ -999,14 +999,21 @@ test.describe("home clients scenario many-clients (18 logos)", () => {
         const imgs = track(page).locator("img");
         await expect(imgs).toHaveCount(36); // 18 + the seamless-loop copy
         await expect(track(page).locator("img:not([aria-hidden=true])")).toHaveCount(18);
-        const tops = new Set<number>();
-        for (const img of await imgs.all()) {
-          const box = (await img.boundingBox())!;
-          tops.add(Math.round(box.y));
-          expect(Math.round(box.height)).toBe(88); // never shrunk below the Figma logo height
+        // One synchronous read of every logo: `boundingBox()` is viewport-relative, so measuring
+        // them one await at a time lets lazy-image layout shifts move the strip between reads
+        // and fake a second row (the original flake at 390).
+        const geometry = await imgs.evaluateAll((els) =>
+          els.map((el) => {
+            const r = el.getBoundingClientRect();
+            return { top: Math.round(r.top), height: Math.round(r.height), left: r.left, right: r.right };
+          }),
+        );
+        const tops = new Set<number>(geometry.map((g) => g.top));
+        for (const [i, g] of geometry.entries()) {
+          expect(g.height).toBe(88); // never shrunk below the Figma logo height
           // Off-screen ticker logos are lazy-loaded by design; only those in view must have loaded.
-          if (box.x >= 0 && box.x + box.width <= width) {
-            await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
+          if (g.left >= 0 && g.right <= width) {
+            await expect.poll(() => imgs.nth(i).evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
           }
         }
         expect(tops.size).toBe(1); // one row
@@ -1046,7 +1053,7 @@ test.describe("home clients scenario many-clients (18 logos)", () => {
           expect(b.x).toBeGreaterThanOrEqual(box.x - 1);
           expect(b.x + b.width).toBeLessThanOrEqual(box.x + box.width + 1);
           await expect(img).toBeVisible();
-          await expect(img).toHaveAttribute("alt", /S/);
+          await expect(img).toHaveAttribute("alt", /\S/); // non-empty alt (CMS fixture alts are "Example Ministry N")
         }
         expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
       });
@@ -1190,6 +1197,163 @@ for (const scenario of SOLUTIONS_SCENARIOS) {
           expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
         });
       }
+    }
+  });
+}
+
+/**
+ * FE-01: CMS solution icons are CSS masks, and a mask image is fetched in CORS
+ * mode while the CMS upload host sends no CORS header. They must therefore be
+ * resolved to a same-origin URL (the next/image optimizer) that actually loads.
+ */
+test.describe("cms solution icons resolve to a same-origin, loadable mask", () => {
+  test.describe.configure({ mode: "serial" });
+
+  test.beforeAll(async () => {
+    await useScenario("many-solutions");
+    await startServer();
+  });
+  test.afterAll(async () => {
+    await stopServer();
+    await stubAdmin("/__reset", {});
+  });
+
+  const maskIcons = (page: import("@playwright/test").Page, scope: string) =>
+    page.locator(`${scope} [role=img][style*="mask-image"]`);
+
+  async function expectSameOriginLoadableMask(icon: import("@playwright/test").Locator) {
+    const mask = await icon.first().evaluate((el) => {
+      const raw = getComputedStyle(el).maskImage || getComputedStyle(el).webkitMaskImage;
+      return /url\("?([^")]+)"?\)/.exec(raw)?.[1] ?? "";
+    });
+    const url = new URL(mask, icon.page().url());
+    expect(url.pathname).toBe("/_next/image"); // never the CMS host directly
+    expect(url.origin).toBe(new URL(icon.page().url()).origin); // same origin as the page
+    const decoded = await icon.first().evaluate(
+      (_el, src) =>
+        new Promise<{ ok: boolean; w: number }>((resolve) => {
+          const img = new Image();
+          img.onload = () => resolve({ ok: true, w: img.naturalWidth });
+          img.onerror = () => resolve({ ok: false, w: 0 });
+          img.src = src;
+        }),
+      mask,
+    );
+    expect(decoded.ok).toBe(true);
+    expect(decoded.w).toBeGreaterThan(0);
+  }
+
+  for (const locale of locales) {
+    for (const width of [1440, 390]) {
+      test(`${locale} @${width}: catalogue icon keeps its size and loads`, async ({ page }) => {
+        const errors: string[] = [];
+        page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+        await page.setViewportSize({ width, height: 900 });
+
+        await page.goto(`/${locale}/solutions`, { timeout: 45_000 });
+        await waitForHydration(page);
+        // The first service is open by default on both layouts.
+        const catalogueIcon = maskIcons(page, "#catalogue").locator("visible=true");
+        await expect(catalogueIcon).toHaveCount(1);
+        const box = (await catalogueIcon.boundingBox())!;
+        expect([Math.round(box.width), Math.round(box.height)]).toEqual([24, 24]); // size-6, unchanged
+        await expectSameOriginLoadableMask(catalogueIcon);
+
+        expect(errors.filter((e) => /hydrat|mismatch|did not match/i.test(e))).toEqual([]);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+      });
+    }
+  }
+});
+
+/**
+ * FE-02: the home Industries rail with a dynamic record count. The open card
+ * keeps its approved width, closed pills only narrow when needed, and nothing
+ * is clipped or unreachable, at any count.
+ */
+for (const scenario of [
+  { name: "full", expectDefaultPills: true },
+  { name: "many-industries", expectDefaultPills: false },
+]) {
+  test.describe(`home industries rail, scenario ${scenario.name}`, () => {
+    test.describe.configure({ mode: "serial" });
+    test.use({ reducedMotion: "no-preference" });
+
+    test.beforeAll(async () => {
+      if (scenario.name === "full") await stubAdmin("/__reset", {});
+      else await useScenario(scenario.name);
+      await startServer();
+    });
+    test.afterAll(async () => {
+      await stopServer();
+      await stubAdmin("/__reset", {});
+    });
+
+    const railOf = (page: import("@playwright/test").Page) => page.locator('main ul:has(> li > a[href*="industries#"])');
+
+    for (const locale of locales) {
+      test(`${locale} @1440: open card is never squeezed and nothing is clipped`, async ({ page }) => {
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await page.goto(`/${locale}`, { timeout: 45_000 });
+        await waitForHydration(page);
+        const rail = railOf(page);
+        await expect(rail).toHaveCount(1);
+        await scrollElementTo(page, rail, 200);
+        const cards = rail.locator("> li");
+        const n = await cards.count();
+        expect(n).toBeGreaterThanOrEqual(6);
+        if (scenario.name === "many-industries") expect(n).toBeGreaterThanOrEqual(8);
+
+        // Check a middle, the last and finally the first card as the open one (the open card's own
+        // link navigates, so the card that starts open is visited last, when it is closed).
+        for (const index of [Math.floor(n / 2), n - 1, 0]) {
+          await cards.nth(index).locator("a").click();
+          await expect
+            .poll(async () => Math.round((await cards.nth(index).boundingBox())!.width), { timeout: 5000 })
+            .toBeGreaterThanOrEqual(487);
+          await page.waitForTimeout(900); // let the spring finish; the settled geometry is what is asserted
+          const geo = await rail.evaluate((ul, openIndex) => {
+            const r = ul.getBoundingClientRect();
+            const lis = [...ul.children] as HTMLElement[];
+            const open = lis[openIndex].getBoundingClientRect();
+            const text = [...lis[openIndex].querySelectorAll("span")]
+              .filter((s) => s.children.length === 0 && s.textContent?.trim())
+              .map((s) => s.getBoundingClientRect());
+            return {
+              rail: { left: r.left, right: r.right },
+              open: { left: open.left, right: open.right, width: open.width },
+              closed: lis.filter((_, i) => i !== openIndex).map((l) => Math.round(l.getBoundingClientRect().width)),
+              text: text.map((t) => ({ left: t.left, right: t.right })),
+              scrolls: ul.scrollWidth > ul.clientWidth + 1,
+            };
+          }, index);
+          expect(Math.round(geo.open.width)).toBeGreaterThanOrEqual(487); // approved open width (488 at 7 records)
+          for (const w of geo.closed) expect(w).toBeGreaterThanOrEqual(55); // legible pill
+          if (scenario.expectDefaultPills) for (const w of geo.closed) expect(w).toBe(108); // approved geometry untouched
+          if (!geo.scrolls) {
+            expect(geo.open.left).toBeGreaterThanOrEqual(geo.rail.left - 1);
+            expect(geo.open.right).toBeLessThanOrEqual(geo.rail.right + 1);
+          }
+          // Title, description and the explore link all sit inside the open card.
+          expect(geo.text.length).toBeGreaterThanOrEqual(2);
+          for (const t of geo.text) {
+            expect(t.left).toBeGreaterThanOrEqual(geo.open.left - 1);
+            expect(t.right).toBeLessThanOrEqual(geo.open.right + 1);
+          }
+        }
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+      });
+
+      test(`${locale} @390: the stacked rail is unchanged and does not overflow`, async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 900 });
+        await page.goto(`/${locale}`, { timeout: 45_000 });
+        await waitForHydration(page);
+        const rail = railOf(page);
+        await scrollElementTo(page, rail, 100);
+        const widths = await rail.locator("> li").evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().width)));
+        for (const w of widths) expect(w).toBeGreaterThan(300);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+      });
     }
   });
 }

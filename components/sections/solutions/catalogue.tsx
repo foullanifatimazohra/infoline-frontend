@@ -6,7 +6,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { Eyebrow } from "@/components/sections/home-1/shared";
-import Icon from "@/components/ui/icon";
+import CmsIcon from "@/components/ui/cms-icon";
 import Button from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { MaskText, Stagger, StaggerItem } from "@/components/ui/motion";
@@ -331,7 +331,7 @@ function DetailBody({
   const Title = titleAs;
   return (
     <>
-      {s.icon ? <Icon src={s.icon} className="size-6 text-brandblue-500" aria-hidden /> : null}
+      {s.icon ? <CmsIcon src={s.icon} className="size-6 text-brandblue-500" aria-hidden /> : null}
       <Title className="mt-4 text-[24px] leading-7 font-extrabold text-slate-900">
         {s.title}
       </Title>

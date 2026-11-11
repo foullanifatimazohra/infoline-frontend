@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Building2 } from "lucide-react";
@@ -16,6 +16,16 @@ export type IndustryCard = {
   image: string | null;
   href: string;
 };
+
+/**
+ * Desktop rail geometry (px): approved closed pill, narrowest legible pill,
+ * approved open card (the 7-record geometry; keep in sync with the
+ * `lg:min-w-[488px]` class below) and the gap between cards.
+ */
+const PILL_MAX = 108;
+const PILL_MIN = 56;
+const OPEN_MIN = 488;
+const GAP = 24;
 
 const SPRING = { type: "spring", stiffness: 170, damping: 26, mass: 0.9 } as const;
 
@@ -63,7 +73,18 @@ export default function IndustryCards({
 
   return (
     <ul
-      className="flex flex-col gap-3 lg:h-[394px] lg:flex-row lg:gap-6"
+      // Desktop sizing is container-relative (cqw = this rail's width). Closed
+      // pills keep the approved 108px while the open card still gets at least
+      // its approved width; with more records the pills narrow (to PILL_MIN)
+      // instead of squeezing the open card. If even that cannot fit, the rail
+      // scrolls sideways rather than clipping a card: there is no record cap.
+      style={
+        {
+          "--n": items.length,
+          "--pill": `clamp(${PILL_MIN}px, calc((100cqw - ${OPEN_MIN}px - (var(--n) - 1) * ${GAP}px) / max(var(--n) - 1, 1)), ${PILL_MAX}px)`,
+        } as CSSProperties
+      }
+      className="flex flex-col gap-3 lg:h-[394px] lg:flex-row lg:gap-6 lg:overflow-x-auto lg:[container-type:inline-size] lg:[scrollbar-width:thin]"
     >
       {items.map((item, i) => {
         const open = i === active;
@@ -84,7 +105,9 @@ export default function IndustryCards({
               borderRadius: open ? 24 : isDesktop ? 54 : 36,
             }}
             transition={transition}
-            className="relative shrink-0 overflow-hidden border border-[#eeeeee] bg-ink lg:h-full! lg:min-w-[108px] lg:basis-[108px]"
+            className={`relative shrink-0 overflow-hidden border border-[#eeeeee] bg-ink lg:h-full! lg:basis-(--pill) ${
+              open ? "lg:min-w-[488px]" : "lg:min-w-(--pill)"
+            }`}
           >
             <Link
               href={item.href}
