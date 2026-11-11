@@ -2,10 +2,16 @@ import Image from "next/image";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Stagger, StaggerItem } from "@/components/ui/motion";
 import { Eyebrow } from "./shared";
+import LogoMarquee from "@/components/ui/logo-marquee";
 import { getClientLogosSafe } from "@/lib/clients";
 
-/** One nowrap row from lg only while the logos fit; more wrap instead of shrinking. */
-const MAX_SINGLE_ROW = 10;
+/**
+ * The approved Figma row holds 10 logos at ~135px each. Up to that count the
+ * original static row is used unchanged. Beyond it the logos stay on ONE row
+ * but move as the site's existing logo ticker, so they are neither shrunk to
+ * fit nor wrapped onto extra rows (a design decision this code must not make).
+ */
+export const MAX_STATIC_ROW = 10;
 
 /**
  * Section 2 — "Trusted by Oman's ministries, authorities and national
@@ -17,7 +23,7 @@ export default async function Clients() {
   const { logos } = await getClientLogosSafe(locale === "ar" ? "ar" : "en");
   // No CMS logos (empty, failed or untranslated): omit the section rather than show static ones.
   if (!logos.length) return null;
-  const singleRow = logos.length <= MAX_SINGLE_ROW;
+  const ticker = logos.length > MAX_STATIC_ROW;
 
   return (
     <section className="bg-white py-12 text-[#1a1a1c] lg:py-[60px]">
@@ -45,25 +51,37 @@ export default async function Clients() {
         </Stagger>
       </div>
 
-      <Stagger
-        as="ul"
-        className={`mx-auto mt-7 flex w-full max-w-360 flex-wrap items-center justify-center gap-x-5 gap-y-2 px-6 ${singleRow ? "lg:flex-nowrap lg:gap-x-0" : "lg:gap-x-8 lg:gap-y-4"}`}
-        stagger={0.06}
-        amount={0.2}
-      >
-        {logos.map((logo) => (
-          <StaggerItem as="li" key={logo.id} distance={16} className={singleRow ? "flex-none lg:min-w-0 lg:flex-1" : "flex-none"}>
-            <Image
-              src={logo.src}
-              alt={logo.alt}
-              width={135}
-              height={88}
-              loading="lazy"
-              className={`h-16 w-auto object-contain sm:h-22 ${singleRow ? "lg:w-full" : ""}`}
-            />
-          </StaggerItem>
-        ))}
-      </Stagger>
+      {ticker ? (
+        <div className="mx-auto mt-7 w-full max-w-360" data-clients-layout="ticker">
+          <LogoMarquee
+            logos={logos}
+            durationSeconds={Math.max(30, logos.length * 3)}
+            gap="3rem"
+            imageHeight={88}
+            imageWidth={135}
+          />
+        </div>
+      ) : (
+        <Stagger
+          as="ul"
+          className="mx-auto mt-7 flex w-full max-w-360 flex-wrap items-center justify-center gap-x-5 gap-y-2 px-6 lg:flex-nowrap lg:gap-x-0"
+          stagger={0.06}
+          amount={0.2}
+        >
+          {logos.map((logo) => (
+            <StaggerItem as="li" key={logo.id} distance={16} className="flex-none lg:min-w-0 lg:flex-1">
+              <Image
+                src={logo.src}
+                alt={logo.alt}
+                width={135}
+                height={88}
+                loading="lazy"
+                className="h-16 w-auto object-contain sm:h-22 lg:w-full"
+              />
+            </StaggerItem>
+          ))}
+        </Stagger>
+      )}
     </section>
   );
 }

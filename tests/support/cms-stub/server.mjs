@@ -21,7 +21,7 @@
 import { createServer } from "node:http";
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
-import { BURIED_ARABIC, KNOWN_OPERATIONS, MANY_ARTICLES, NO_ARABIC_INSIGHTS, VARIANTS, resolve } from "./fixtures.mjs";
+import { BURIED_ARABIC, KNOWN_OPERATIONS, MANY_ARTICLES, MANY_CLIENTS, NO_ARABIC_INSIGHTS, VARIANTS, resolve } from "./fixtures.mjs";
 
 export const LOOPBACK_HOSTS = ["127.0.0.1", "localhost", "[::1]", "::1"];
 
@@ -29,6 +29,7 @@ export const SCENARIOS = [
   ...VARIANTS.map((v) => (v === "full" ? "ok" : v)),
   NO_ARABIC_INSIGHTS,
   MANY_ARTICLES,
+  MANY_CLIENTS,
   BURIED_ARABIC,
   "graphql-error",
   "partial-errors",

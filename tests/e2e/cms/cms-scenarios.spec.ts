@@ -6,6 +6,7 @@ import { isCmsRequest, trackRequests } from "../support/cms";
 import { formatsSection, INSIGHT_PATH, INSIGHT_TITLES } from "../support/insights";
 import { h1Text, rendersElementText, robotsMeta } from "../support/html";
 import { dirFor, locales, messages } from "../support/messages";
+import { scrollElementTo } from "../support/motion";
 
 /**
  * Real Next.js server rendering of /[locale]/insights and /[locale]/blog (both
@@ -900,3 +901,137 @@ for (const [scenario, status] of [
     }
   });
 }
+
+/**
+ * Case Studies and the Home clients row, per CMS scenario (own server, cold
+ * cache, as above). Outcomes: `cms`, `empty` (the CMS answered with none) and
+ * `error` (it could not answer). None of them ever shows static content, and
+ * empty and failure never look alike.
+ */
+for (const [scenario, state] of [
+  ["ok", "cms"],
+  ["empty", "empty"],
+  ["graphql-error", "error"],
+] as const) {
+  test.describe(`case studies scenario ${scenario}`, () => {
+    test.describe.configure({ mode: "serial" });
+
+    test.beforeAll(async () => {
+      await useScenario(scenario);
+      await startServer();
+    });
+    test.afterAll(async () => {
+      await stopServer();
+      await stubAdmin("/__reset", {});
+    });
+
+    for (const locale of locales) {
+      test(`${locale}: ${state}`, async ({ page, consoleErrors }) => {
+        const res = await page.goto(`/${locale}/case-studies`, { timeout: 45_000 });
+        expect(res?.status()).toBe(200);
+        await waitForHydration(page);
+        const copy = messages[locale].CaseStudiesPage;
+
+        // Fresh CMS requests for this locale, asked for the right language (not a stale cache hit).
+        const asked = (await stubOps("CaseStudies")).filter((r) => r.variables?.language === LANGUAGE[locale]);
+        expect(asked.length).toBeGreaterThan(0);
+        expect(asked.every((r) => r.scenario === scenario)).toBe(true);
+
+        await expect(page.locator("main h1")).toHaveCount(1); // the page chrome is always intact
+        await expect(page.locator("main h1")).toContainText(copy.hero.titleLead);
+
+        if (state === "cms") {
+          await expect(page.locator("main article")).toHaveCount(3);
+          await expect(page.locator("[data-case-studies-state]")).toHaveCount(0);
+        } else {
+          await expect(page.locator("main article")).toHaveCount(0);
+          const notice = page.locator(`[data-case-studies-state=${state}]`);
+          await expect(notice).toHaveText(state === "empty" ? copy.states.empty : copy.states.unavailable);
+          // No static chapters, no hero panel, no CMS-owned band.
+          await expect(page.locator("main > section").first().locator("ul")).toHaveCount(0);
+          await expect(page.locator("main > section")).toHaveCount(2); // hero + notice only
+        }
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+        expect(consoleErrors).toEqual([]);
+      });
+    }
+
+    if (state === "error") {
+      test("recovers on the next render once the CMS is healthy (the failure is not cached)", async ({ request }) => {
+        await stubAdmin("/__scenario", { scenario: "ok" });
+        for (const locale of locales) {
+          const html = await (await request.get(`/${locale}/case-studies`, { timeout: 45_000 })).text();
+          expect(html).not.toContain("data-case-studies-state");
+          expect(html.match(/<article/g)).toHaveLength(3);
+        }
+      });
+    }
+  });
+}
+
+test.describe("home clients scenario many-clients (18 logos)", () => {
+  test.describe.configure({ mode: "serial" });
+
+  test.beforeAll(async () => {
+    await useScenario("many-clients");
+    await startServer();
+  });
+  test.afterAll(async () => {
+    await stopServer();
+    await stubAdmin("/__reset", {});
+  });
+
+  const track = (page: import("@playwright/test").Page) => page.locator("[data-clients-layout=ticker] ul");
+  const trackX = (page: import("@playwright/test").Page) =>
+    track(page).evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41);
+
+  for (const locale of locales) {
+    for (const width of [1440, 390]) {
+      test(`${locale} @${width}: more than ten logos stay on one row as a ticker, full size, no overflow`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(`/${locale}`, { timeout: 45_000 });
+        await waitForHydration(page);
+        await expect(page.locator("[data-clients-layout=ticker]")).toHaveCount(1);
+        await scrollElementTo(page, track(page), 200);
+
+        const imgs = track(page).locator("img");
+        await expect(imgs).toHaveCount(36); // 18 + the seamless-loop copy
+        await expect(track(page).locator("img:not([aria-hidden=true])")).toHaveCount(18);
+        const tops = new Set<number>();
+        for (const img of await imgs.all()) {
+          const box = (await img.boundingBox())!;
+          tops.add(Math.round(box.y));
+          expect(Math.round(box.height)).toBe(88); // never shrunk below the Figma logo height
+          // Off-screen ticker logos are lazy-loaded by design; only those in view must have loaded.
+          if (box.x >= 0 && box.x + box.width <= width) {
+            await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
+          }
+        }
+        expect(tops.size).toBe(1); // one row
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+      });
+    }
+  }
+
+  test.describe("motion allowed", () => {
+    test.use({ reducedMotion: "no-preference" });
+    test("the ticker moves", async ({ page }) => {
+      await page.goto("/en", { timeout: 45_000 });
+      await waitForHydration(page);
+      await scrollElementTo(page, track(page), 200);
+      const a = await trackX(page);
+      await expect.poll(async () => (await trackX(page)) !== a, { timeout: 5000 }).toBe(true);
+    });
+  });
+  test.describe("reduced motion", () => {
+    test.use({ reducedMotion: "reduce" });
+    test("the ticker stands still", async ({ page }) => {
+      await page.goto("/en", { timeout: 45_000 });
+      await waitForHydration(page);
+      await scrollElementTo(page, track(page), 200);
+      const a = await trackX(page);
+      await page.waitForTimeout(800);
+      expect(await trackX(page)).toBe(a);
+    });
+  });
+});

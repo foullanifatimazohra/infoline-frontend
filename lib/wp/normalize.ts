@@ -280,6 +280,13 @@ type RawClient = {
   title: string | null;
   // The logo is the post featured image; the client name is the post title.
   featuredImage: Parameters<typeof normalizeImage>[0];
+  translations?:
+    | {
+        databaseId: number | null;
+        language: { code: string | null } | null;
+        featuredImage: Parameters<typeof normalizeImage>[0];
+      }[]
+    | null;
 };
 
 export function normalizeClient(raw: RawClient | null): Client | null {
@@ -290,6 +297,11 @@ export function normalizeClient(raw: RawClient | null): Client | null {
     slug: raw.slug ?? "",
     name: raw.title ?? "",
     logo: normalizeImage(raw.featuredImage),
+    translations: (raw.translations ?? []).map((tr) => ({
+      databaseId: tr.databaseId ?? 0,
+      language: (tr.language?.code ?? "").toUpperCase(),
+      logo: normalizeImage(tr.featuredImage),
+    })),
   };
 }
 

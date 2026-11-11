@@ -4,8 +4,9 @@ const getClients = vi.fn();
 vi.mock("@/lib/wp/api", () => ({ getClients: (l: string) => getClients(l) }));
 import { getClientLogosSafe, toClientLogos } from "@/lib/clients";
 
-const rec = (id: number, name: string, src: string | null, alt = "") => ({
-  id: `id${id}`, databaseId: id, slug: `s${id}`, name, logo: src ? { src, alt } : null,
+type Tr = { databaseId: number; language: string; logo: { src: string; alt: string } | null };
+const rec = (id: number, name: string, src: string | null, alt = "", translations: Tr[] = []) => ({
+  id: `id${id}`, databaseId: id, slug: `s${id}`, name, logo: src ? { src, alt } : null, translations,
 });
 
 beforeEach(() => {
@@ -31,6 +32,43 @@ describe("toClientLogos", () => {
       rec(1, "Asyad", "https://cms/a1.png"), // same record id
     ]);
     expect(out.map((l) => l.src)).toEqual(["https://cms/a1.png", "https://cms/a2.png"]);
+  });
+});
+
+describe("toClientLogos — Arabic logo fallback through verified WPML translations", () => {
+  const enLogo = { databaseId: 1, language: "EN", logo: { src: "https://cms/en.png", alt: "English alt text" } };
+
+  it("prefers the Arabic record's own logo", () => {
+    const out = toClientLogos([rec(9, "سونكس", "https://cms/ar.png", "", [enLogo])], "ar");
+    expect(out.map((l) => l.src)).toEqual(["https://cms/ar.png"]);
+  });
+
+  it("falls back to the English logo of the SAME record (WPML translation) and keeps Arabic alt text", () => {
+    const out = toClientLogos([rec(9, "سونكس", null, "", [enLogo])], "ar");
+    expect(out).toEqual([{ id: "9", src: "https://cms/en.png", alt: "سونكس" }]);
+  });
+
+  it("never borrows English alt text", () => {
+    const out = toClientLogos([rec(9, "سونكس", null, "", [enLogo])], "ar");
+    expect(out[0].alt).not.toMatch(/English/);
+  });
+
+  it("ignores translations in other languages or without media", () => {
+    const out = toClientLogos(
+      [rec(9, "سونكس", null, "", [{ databaseId: 2, language: "FR", logo: { src: "https://cms/fr.png", alt: "" } }, { ...enLogo, logo: null }])],
+      "ar",
+    );
+    expect(out).toEqual([]);
+  });
+
+  it("never matches by name: a same-name English record without a WPML link gives nothing", () => {
+    // The English record exists and has a logo, but is not a translation of the Arabic one.
+    const out = toClientLogos([rec(9, "Sonx", null, "", [])], "ar");
+    expect(out).toEqual([]);
+  });
+
+  it("does not apply the fallback to English requests", () => {
+    expect(toClientLogos([rec(9, "Sonx", null, "", [enLogo])], "en")).toEqual([]);
   });
 });
 

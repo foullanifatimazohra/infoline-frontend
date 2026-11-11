@@ -127,6 +127,7 @@ describe("defaults", () => {
       slug: "",
       name: "",
       logo: null,
+      translations: [],
     });
     expect(normalizeClient(null)).toBeNull();
   });

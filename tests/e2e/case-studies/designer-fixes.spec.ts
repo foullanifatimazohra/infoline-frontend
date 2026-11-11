@@ -2,11 +2,13 @@ import type { Locator, Page } from "@playwright/test";
 import { test, expect, waitForHydration } from "../support/fixtures";
 import { messages, locales, dirFor, type Locale } from "../support/messages";
 import { scrollElementTo } from "../support/motion";
+import { expectedCaseStudies } from "../support/case-studies";
 
 /**
  * Case Studies › Designer review #8 (Figma 406:4321): English weights, hero /
  * band colours, results card radius, the contact band's video fill, and result
- * counters that never strand a zero (reduced motion, print).
+ * counters that never strand a zero (reduced motion, print). Content is the
+ * CMS stub's (tests/e2e/support/case-studies.ts), not locale copy.
  */
 
 const VIDEO_SRC = "/videos/4779866-hd_1920_1080_30fps.mp4";
@@ -24,8 +26,8 @@ const band = (page: Page) => page.locator("main > section").last();
 const heroFigures = (page: Page) => hero(page).locator("li span").filter({ hasText: /\d/ }).first();
 const resultFigures = (page: Page) => page.locator("main article ul > li > div > span");
 const finalValues = (locale: Locale) => ({
-  hero: copy(locale).hero.movement.map((m) => m.value),
-  results: copy(locale).chapters.flatMap((c) => c.results.map((r) => r.value)),
+  hero: expectedCaseStudies(locale).movement.map((m) => m.value),
+  results: expectedCaseStudies(locale).resultValues,
 });
 
 async function css(locator: Locator, prop: string) {
@@ -38,11 +40,12 @@ test.describe("Case Studies › typography and colour", () => {
       await page.goto(`/${locale}/case-studies`);
       await waitForHydration(page);
       const t = copy(locale);
+      const exp = expectedCaseStudies(locale);
       const en = locale === "en";
 
       const eyebrow = hero(page).getByText(t.hero.eyebrow, { exact: true });
       const movementLabel = hero(page).getByText(t.hero.movementLabel, { exact: true });
-      const bandHeading = band(page).getByRole("heading", { name: t.cta.title });
+      const bandHeading = band(page).getByRole("heading", { name: exp.cta.heading });
 
       // Closure report 2026-11-07: Black = 900, Heavy = 800; Arabic uses the nearest Tajawal weight
       // (same number for headings). Figures keep Arabic Tajawal Bold (700), an intentional exception.
@@ -56,10 +59,10 @@ test.describe("Case Studies › typography and colour", () => {
       // Colours are locale-independent.
       expect(await css(eyebrow, "color")).toBe(rgb.brandblue300);
       expect(await css(heroFigures(page), "color")).toBe(rgb.brandblue300);
-      expect(await css(hero(page).getByText(t.hero.movement[0].title, { exact: true }), "color")).toBe(rgb.slate100);
-      expect(await css(hero(page).getByText(t.hero.movement[0].subtitle, { exact: true }), "color")).toBe(rgb.slate400);
-      expect(await css(hero(page).getByText(t.hero.description, { exact: true }), "color")).toBe(rgb.slate100);
-      expect(await css(band(page).getByText(t.cta.description, { exact: true }), "color")).toBe(rgb.e3);
+      expect(await css(hero(page).getByText(exp.movement[0].title, { exact: true }), "color")).toBe(rgb.slate100);
+      expect(await css(hero(page).getByText(exp.movement[0].subtitle!, { exact: true }).first(), "color")).toBe(rgb.slate400);
+      expect(await css(hero(page).getByText(exp.intro, { exact: true }), "color")).toBe(rgb.slate100);
+      expect(await css(band(page).getByText(exp.cta.description, { exact: true }), "color")).toBe(rgb.e3);
       expect(await css(resultFigures(page).first(), "color")).toBe(rgb.brandblue500);
     });
   }
@@ -99,7 +102,7 @@ test.describe("Case Studies › result counters", () => {
       const last = resultFigures(page).last();
 
       // Offscreen counters sit at their zero start until they are viewed.
-      await expect(last).toHaveText("0");
+      await expect(last).toHaveText(/^0/);
 
       await page.evaluate(() => window.dispatchEvent(new Event("beforeprint")));
       await expect(resultFigures(page)).toHaveText(expected);

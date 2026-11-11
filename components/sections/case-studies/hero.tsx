@@ -5,18 +5,28 @@ import {
   StaggerItem,
   CountUp,
 } from "@/components/ui/motion";
-
-type Movement = { value: string; title: string; subtitle: string };
+import type { HeroMovement } from "@/lib/case-studies";
 
 /**
  * Case Studies hero — the ink band with a soft radial glow, the page headline on
  * the left and the "headline movement" panel on the right: the three numbers the
  * three case studies below are about to prove, so the page's argument is stated
  * before the reader scrolls.
+ *
+ * CMS-driven: the intro paragraph comes from the Case Studies hub and the
+ * movement rows from each case study's featured result. Either is omitted when
+ * the CMS has no value. The headline's lead/accent split is typographic
+ * structure the hub contract cannot express yet (one `hubHeading` string), so
+ * it stays in the locale files — see docs/backend/case-studies-cms-handoff.md.
  */
-export default function Hero() {
+export default function Hero({
+  intro,
+  movement,
+}: {
+  intro: string | null;
+  movement: HeroMovement[];
+}) {
   const t = useTranslations("CaseStudiesPage");
-  const movement = t.raw("hero.movement") as Movement[];
 
   return (
     <section className="relative flex items-center overflow-hidden bg-ink lg:min-h-[486px]">
@@ -54,15 +64,18 @@ export default function Hero() {
               duration={0.95}
             />
 
-            <StaggerItem
-              as="p"
-              className="mt-6 max-w-[60ch] text-[16px] leading-7 text-slate-100 lg:text-[18px]"
-            >
-              {t("hero.description")}
-            </StaggerItem>
+            {intro ? (
+              <StaggerItem
+                as="p"
+                className="mt-6 max-w-[60ch] text-[16px] leading-7 text-slate-100 lg:text-[18px]"
+              >
+                {intro}
+              </StaggerItem>
+            ) : null}
           </Stagger>
 
-          {/* Right: headline movement panel */}
+          {/* Right: headline movement panel (omitted when no case study has a featured result) */}
+          {movement.length ? (
           <div>
             <Stagger as="div" stagger={0.09} delayChildren={0.25} amount={0.2}>
               <StaggerItem className="mb-4" distance={24}>
@@ -71,8 +84,8 @@ export default function Hero() {
                 </span>
               </StaggerItem>
               <ul>
-                {movement.map((m) => (
-                  <StaggerItem as="li" key={m.title} distance={28}>
+                {movement.map((m, i) => (
+                  <StaggerItem as="li" key={`${i}-${m.title}`} distance={28}>
                     <div className="flex items-center justify-between gap-8 border-b border-[rgba(224,224,224,0.12)] py-3">
                       <CountUp
                         value={m.value}
@@ -82,9 +95,11 @@ export default function Hero() {
                         <div className="text-[14px] leading-5 font-medium text-slate-100">
                           {m.title}
                         </div>
-                        <div className="mt-1.5 text-[13px] leading-5 text-slate-400">
-                          {m.subtitle}
-                        </div>
+                        {m.subtitle ? (
+                          <div className="mt-1.5 text-[13px] leading-5 text-slate-400">
+                            {m.subtitle}
+                          </div>
+                        ) : null}
                       </div>
                     </div>
                   </StaggerItem>
@@ -92,6 +107,7 @@ export default function Hero() {
               </ul>
             </Stagger>
           </div>
+          ) : null}
         </div>
       </div>
     </section>

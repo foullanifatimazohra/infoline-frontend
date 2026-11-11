@@ -1,0 +1,172 @@
+import { getCaseStudies, getHubs, type WpLocale } from "@/lib/wp/api";
+import { resolveCmsHref } from "@/lib/cms-html";
+import type { CaseStudy, Hubs } from "@/lib/wp/types";
+
+/**
+ * Server-side data for /[locale]/case-studies. Every value shown on the page
+ * comes from WordPress (`caseStudies` + the Case Studies hub options); there is
+ * no static content fallback. What the approved design needs but the contract
+ * cannot express is listed in docs/backend/case-studies-cms-handoff.md.
+ */
+
+export type CaseStudyResult = { value: string; text: string };
+
+export type CaseStudyChapter = {
+  /** Position in CMS order, zero-padded ("01"). Not a CMS field. */
+  number: string;
+  title: string;
+  /** First related service (the design's "Service line" / tag). */
+  serviceLine: string | null;
+  client: string | null;
+  scale: string | null;
+  challenge: string | null;
+  /** One entry per non-empty line of the CMS `approach` text. */
+  approach: string[];
+  results: CaseStudyResult[];
+  quote: { text: string; attribution: string | null } | null;
+};
+
+export type HeroMovement = { value: string; title: string; subtitle: string | null };
+
+export type CaseStudiesCta = {
+  heading: string;
+  description: string | null;
+  /** Both set, or neither: a button needs a label and a safe destination. */
+  button: { label: string; href: string } | null;
+};
+
+export type CaseStudiesPageData = {
+  /** `cms`: at least one case study. `empty`: CMS answered with none. `error`: CMS failed. */
+  status: "cms" | "empty" | "error";
+  chapters: CaseStudyChapter[];
+  /** Headline-movement rows for the hero panel (design shows three). */
+  movement: HeroMovement[];
+  /** Hub intro paragraph; null when the hub has none (or the hub request failed). */
+  intro: string | null;
+  cta: CaseStudiesCta | null;
+};
+
+/** The design's hero panel lists three numbers. */
+export const MAX_MOVEMENT_ROWS = 3;
+
+/**
+ * Content templates that were never filled in (`[RESULT: 00%]`, `[CLIENT NAME]`,
+ * `[النتيجة: -00٪]`) are the whole value wrapped in square brackets. They are
+ * treated as empty so they never reach the public page; real content is kept.
+ */
+export function cleanText(value: string | null | undefined): string | null {
+  const text = value?.replace(/ /g, " ").trim();
+  if (!text || /^\[[^\]]*\]$/.test(text)) return null;
+  return text;
+}
+
+/** Validates a CMS destination for the router's locale-aware Link; null when unusable. */
+export function resolveCtaHref(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const link = resolveCmsHref(raw, "en");
+  if (!link) return null;
+  // The router adds the locale prefix itself; a CMS Arabic path must not double it.
+  if (link.kind === "internal") return link.href.replace(/^\/ar(?=\/|$|[?#])/, "") || "/";
+  return link.href;
+}
+
+function toChapter(cs: CaseStudy, index: number): CaseStudyChapter {
+  const attribution = [cs.quote.name, cs.quote.title, cs.quote.organisation]
+    .map(cleanText)
+    .filter((part): part is string => !!part)
+    .join(", ");
+  const quoteText = cleanText(cs.quote.text);
+
+  return {
+    number: String(index + 1).padStart(2, "0"),
+    title: cs.title.trim(),
+    serviceLine: cleanText(cs.relatedServices[0]?.title),
+    client: cleanText(cs.clientName),
+    scale: cleanText(cs.scale),
+    challenge: cleanText(cs.challenge),
+    approach: (cleanText(cs.approach) ?? "")
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean),
+    // A result is a headline number (`after`) with its description (`measure`).
+    // `before` has no slot in the design and is not shown.
+    results: cs.results.flatMap((r) => {
+      const value = cleanText(r.after);
+      const text = cleanText(r.measure);
+      return value && text ? [{ value, text }] : [];
+    }),
+    quote: quoteText ? { text: quoteText, attribution: attribution || null } : null,
+  };
+}
+
+export function toHeroMovement(items: CaseStudy[]): HeroMovement[] {
+  return items
+    .flatMap((cs) => {
+      const value = cleanText(cs.featuredResult);
+      const title = cleanText(cs.resultMetric);
+      return value && title
+        ? [{ value, title, subtitle: cleanText(cs.relatedServices[0]?.title) }]
+        : [];
+    })
+    .slice(0, MAX_MOVEMENT_ROWS);
+}
+
+export function toCta(hub: Hubs["caseStudies"] | null | undefined): CaseStudiesCta | null {
+  const heading = cleanText(hub?.ctaHeading);
+  if (!heading) return null;
+  const label = cleanText(hub?.label);
+  const href = resolveCtaHref(hub?.url);
+  return {
+    heading,
+    description: cleanText(hub?.description),
+    button: label && href ? { label, href } : null,
+  };
+}
+
+/** Drops records without a title; duplicates by URI are collapsed. CMS order is kept. */
+export function usableCaseStudies(items: CaseStudy[]): CaseStudy[] {
+  const seen = new Set<string>();
+  return items.filter((cs) => {
+    if (!cs.title.trim() || seen.has(cs.uri)) return false;
+    seen.add(cs.uri);
+    return true;
+  });
+}
+
+export function toChapters(items: CaseStudy[]): CaseStudyChapter[] {
+  return usableCaseStudies(items).map(toChapter);
+}
+
+export async function getCaseStudiesPageData(
+  locale: WpLocale = "en",
+  deps: { caseStudies: typeof getCaseStudies; hubs: typeof getHubs } = {
+    caseStudies: getCaseStudies,
+    hubs: getHubs,
+  },
+): Promise<CaseStudiesPageData> {
+  // Independent requests: a Hub failure must not hide case studies and vice versa.
+  const [list, hubs] = await Promise.allSettled([deps.caseStudies(locale), deps.hubs(locale)]);
+  const hub = hubs.status === "fulfilled" ? hubs.value.caseStudies : null;
+  const base = { intro: cleanText(hub?.intro), cta: toCta(hub) };
+
+  if (list.status === "rejected") {
+    return { status: "error", chapters: [], movement: [], ...base };
+  }
+  const usable = usableCaseStudies(list.value.items);
+  const chapters = usable.map(toChapter);
+  return {
+    status: chapters.length ? "cms" : "empty",
+    chapters,
+    movement: toHeroMovement(usable),
+    ...base,
+  };
+}
+
+/** Hub intro for `<meta name="description">`; null when the hub has none or the CMS fails. */
+export async function getCaseStudiesIntro(locale: WpLocale = "en"): Promise<string | null> {
+  try {
+    return cleanText((await getHubs(locale)).caseStudies.intro);
+  } catch {
+    return null;
+  }
+}

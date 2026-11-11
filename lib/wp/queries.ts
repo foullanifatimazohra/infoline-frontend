@@ -238,6 +238,18 @@ export const CLIENTS = /* GraphQL */ `
             altText
           }
         }
+        translations {
+          databaseId
+          language {
+            code
+          }
+          featuredImage {
+            node {
+              sourceUrl
+              altText
+            }
+          }
+        }
       }
     }
   }

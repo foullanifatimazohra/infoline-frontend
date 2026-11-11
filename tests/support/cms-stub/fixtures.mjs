@@ -33,6 +33,25 @@ const T = {
     post: "How to staff a seasonal peak",
     cta: "Talk to an expert",
     hub: "Case studies",
+    // Additional case studies (list fixtures only; by-URI keeps the first).
+    more: [
+      {
+        title: "Lifting first-contact resolution",
+        slug: "lifting-first-contact-resolution",
+        client: "Example Utility",
+        metric: "First-contact resolution",
+        approach: "Re-trained the floor.\nRebuilt the knowledge base.",
+        results: ["Resolved first time", "Fewer repeat calls", "Faster onboarding", "Higher quality score"],
+      },
+      {
+        title: "One queue for every channel",
+        slug: "one-queue-for-every-channel",
+        client: "Example Authority",
+        metric: "Channels unified",
+        approach: "Connected six channels into one queue.",
+        results: ["Channels in one queue", "Interactions analysed"],
+      },
+    ],
   },
   ar: {
     service: "الاستعانة بمصادر خارجية لمراكز الاتصال",
@@ -45,6 +64,24 @@ const T = {
     post: "كيف تُجهّز فريقك لموسم الذروة",
     cta: "تحدث إلى خبير",
     hub: "دراسات الحالة",
+    more: [
+      {
+        title: "رفع الحل من أول اتصال",
+        slug: "lifting-first-contact-resolution",
+        client: "مرفق نموذجي",
+        metric: "الحل من أول اتصال",
+        approach: "إعادة تدريب الفريق.\nإعادة بناء قاعدة المعرفة.",
+        results: ["حلول من المرة الأولى", "اتصالات متكررة أقل", "تأهيل أسرع", "درجة جودة أعلى"],
+      },
+      {
+        title: "طابور واحد لكل القنوات",
+        slug: "one-queue-for-every-channel",
+        client: "هيئة نموذجية",
+        metric: "قنوات موحّدة",
+        approach: "ربط ست قنوات في طابور واحد.",
+        results: ["قنوات في طابور واحد", "تفاعلات محلّلة"],
+      },
+    ],
   },
 };
 
@@ -142,10 +179,14 @@ const serviceListItem = (locale, variant) => {
 
 /* ------------------------------- Case study ------------------------------- */
 
-function caseStudy(locale, variant) {
+function caseStudy(locale, variant, n = 0) {
   const t = T[locale];
   const u = uris(locale);
-  const base = { title: t.caseStudy, uri: u.caseStudy };
+  const extra = n > 0 ? t.more[n - 1] : null;
+  const base = {
+    title: extra ? extra.title : t.caseStudy,
+    uri: extra ? `${prefix(locale)}/case-studies/${extra.slug}/` : u.caseStudy,
+  };
   if (variant === "null-acf") {
     return { ...base, industrySectors: null, caseStudyCoreContent: null };
   }
@@ -180,20 +221,23 @@ function caseStudy(locale, variant) {
     ...base,
     industrySectors: terms([t.industry, "government"]),
     caseStudyCoreContent: {
-      featuredResult: "-32% handle time",
-      resultMetric: "AHT",
-      clientName: t.client,
+      // The last extra record carries unfilled template placeholders, as the live CMS does today.
+      featuredResult: n === 2 ? "[RESULT: 00%]" : n === 1 ? "+26%" : "-32%",
+      resultMetric: extra ? extra.metric : "AHT",
+      clientName: extra ? extra.client : t.client,
       engagementLength: "18 months",
-      scale: "200 seats",
+      scale: n === 2 ? null : "200 seats",
       heroMetrics: [{ metric: "-32%", measure: "Handle time" }],
-      heroImage: img("case-study", t.caseStudy),
+      heroImage: n === 0 ? img("case-study", t.caseStudy) : null,
       challenge: "Peaks overwhelmed the team.",
-      approach: "Re-baselined staffing and routing.",
-      results: [{ measure: "AHT", before: "9m", after: "6m" }],
-      clientQuote: "They gave us our evenings back.",
-      quoteName: "A. Example",
-      quoteTitle: "Director",
-      quoteOrganisation: t.client,
+      approach: extra ? extra.approach : "Re-baselined staffing and routing.",
+      results: extra
+        ? extra.results.map((measure, i) => ({ measure, before: i === 0 ? "40%" : null, after: `${(i + 1) * 12}%` }))
+        : [{ measure: "AHT", before: "9m", after: "6m" }],
+      clientQuote: n === 0 ? "They gave us our evenings back." : n === 2 ? "[Client Quote]" : null,
+      quoteName: n === 0 ? "A. Example" : null,
+      quoteTitle: n === 0 ? "Director" : "[JOB TITLE]",
+      quoteOrganisation: n === 0 ? t.client : "[ORGANISATION]",
       ctaHeading: t.cta,
       ctaDescription: "See how we can help.",
       ctaLabel: t.cta,
@@ -203,22 +247,9 @@ function caseStudy(locale, variant) {
   };
 }
 
-const caseStudyListItem = (locale, variant) => {
-  const c = caseStudy(locale, variant);
-  const core = c.caseStudyCoreContent;
-  return {
-    title: c.title,
-    uri: c.uri,
-    industrySectors: c.industrySectors,
-    caseStudyCoreContent: core && {
-      featuredResult: core.featuredResult,
-      resultMetric: core.resultMetric,
-      clientName: core.clientName,
-      heroMetrics: core.heroMetrics,
-      heroImage: core.heroImage,
-    },
-  };
-};
+/** The listing selects the same fields as the detail query. */
+const caseStudyList = (locale, variant) =>
+  variant === "full" ? [0, 1, 2].map((n) => caseStudy(locale, variant, n)) : [caseStudy(locale, variant)];
 
 /* ---------------------------- Solution / pillar --------------------------- */
 
@@ -325,6 +356,7 @@ const client = (locale, variant) => ({
   slug: locale === "ar" ? "example-ministry-ar" : "example-ministry",
   title: T[locale].client,
   featuredImage: variant === "full" ? img("client", T[locale].client) : null,
+  translations: [],
 });
 
 /* --------------------------------- Careers -------------------------------- */
@@ -589,6 +621,12 @@ function companyProfile(variant) {
 
 /** Scenario name: Arabic Insights are not published (see header). */
 export const NO_ARABIC_INSIGHTS = "arabic-insights-unpublished";
+
+/**
+ * Cross-cutting scenario: 18 published clients (the live count). Every other
+ * operation sees plain `full` data. Exercises logo layouts with many records.
+ */
+export const MANY_CLIENTS = "many-clients";
 
 /**
  * Terms are language-neutral in the live CMS (no per-language term records), so
@@ -987,7 +1025,7 @@ const OPERATIONS = {
   }),
   CaseStudyByUri: (v, variant) => ({ caseStudy: byUri(caseStudy, "caseStudy", v, variant) }),
   CaseStudies: (v, variant) => ({
-    caseStudies: list(variant === "empty" ? [] : [caseStudyListItem(localeOfLanguage(v), variant)]),
+    caseStudies: list(variant === "empty" ? [] : caseStudyList(localeOfLanguage(v), variant)),
   }),
   SolutionByUri: (v, variant) => ({ solution: byUri(solutionByUri, "solution", v, variant) }),
   Solutions: (v, variant) => ({
@@ -998,7 +1036,16 @@ const OPERATIONS = {
     industries: list(variant === "empty" ? [] : [industryListItem(localeOfLanguage(v), variant)]),
   }),
   Clients: (v, variant) => ({
-    clients: list(variant === "empty" ? [] : [client(localeOfLanguage(v), variant)]),
+    clients: list(
+      variant === "empty"
+        ? []
+        : variant === MANY_CLIENTS
+          ? Array.from({ length: 18 }, (_, i) => {
+              const base = client(localeOfLanguage(v), "full");
+              return { ...base, id: `${base.id}-${i}`, databaseId: 100 + i, slug: `${base.slug}-${i}`, title: `${base.title} ${i + 1}` };
+            })
+          : [client(localeOfLanguage(v), variant)],
+    ),
   }),
   Hubs: (_v, variant) => hubs("en", variant),
   Careers: (v, variant) => ({
@@ -1047,6 +1094,9 @@ export function resolve(operation, variables, variant = "full") {
   const build = OPERATIONS[operation];
   if (!build) return undefined;
   // Every other operation sees the scenario as plain `full` data.
-  const effective = isInsightScenario(variant) && !INSIGHT_OPERATIONS.has(operation) ? "full" : variant;
+  const effective =
+    (isInsightScenario(variant) && !INSIGHT_OPERATIONS.has(operation)) || (variant === MANY_CLIENTS && operation !== "Clients")
+      ? "full"
+      : variant;
   return build(variables ?? {}, effective);
 }

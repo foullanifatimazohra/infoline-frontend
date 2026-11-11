@@ -123,7 +123,7 @@ describe("content, EN and AR (verified against fixtures)", () => {
   it("returns list items, locale-specific, for every list fetcher", async () => {
     for (const locale of ["en", "ar"] as const) {
       expect((await api.getServices(locale)).items).toHaveLength(1);
-      expect((await api.getCaseStudies(locale)).items).toHaveLength(1);
+      expect((await api.getCaseStudies(locale)).items).toHaveLength(3); // the listing carries the full story fields
       expect((await api.getSolutions(locale)).items).toHaveLength(1);
       expect((await api.getIndustries(locale)).items).toHaveLength(1);
       expect(await api.getClients(locale)).toHaveLength(1);
@@ -134,7 +134,7 @@ describe("content, EN and AR (verified against fixtures)", () => {
   });
 
   it("filters case studies by sector client-side (current behaviour)", async () => {
-    expect((await api.getCaseStudies("en", "government")).items).toHaveLength(1);
+    expect((await api.getCaseStudies("en", "government")).items).toHaveLength(3);
     expect((await api.getCaseStudies("en", "retail")).items).toEqual([]);
     // the query itself carries no sector argument
     expect(last().query).not.toMatch(/industrySectors\s*:/);

@@ -45,7 +45,7 @@ test.describe("Arabic 36px headings use the nearest Tajawal weight (Black 900, H
     ["/ar/industries", /ست مجموعات قطاعية/, "800"],
     ["/ar/industries", /كيف تختلف تجربة العميل/, "900"],
     ["/ar/about", /أن نجعل عمليات العملاء/, "900"],
-    ["/ar/case-studies", /مؤشر لم يتحرك/, "900"],
+    ["/ar/case-studies", /تثبيت تشغيل مركز/, "900"],
     ["/ar/solutions", /تسع خدمات، نموذج تشغيل واحد/, "900"],
     ["/ar/solutions", /أسئلة يطرحها المشترون/, "900"],
     ["/ar/solutions", /ابنِ حلولاً موثوقة/, "900"],

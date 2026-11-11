@@ -159,6 +159,12 @@ export type Client = {
   slug: string;
   name: string;
   logo: ImageField | null;
+  /**
+   * WPML translations of this record (`Client.translations`), each with its own
+   * featured image. This is the only verified link between an Arabic client and
+   * its English original; names are never compared.
+   */
+  translations: { databaseId: number; language: string; logo: ImageField | null }[];
 };
 
 /* ------------------------------------------------------------------ */

@@ -1049,25 +1049,7 @@
       "eyebrow": "Case Studies",
       "titleLead": "Three operations, three",
       "titleAccent": "numbers that moved",
-      "description": "Drawn from the current Service Catalogue",
-      "movementLabel": "Headline movement",
-      "movement": [
-        {
-          "value": "+7.0",
-          "title": "Voice of Customer",
-          "subtitle": "Digital Non-Voice CX"
-        },
-        {
-          "value": "+26",
-          "title": "Service level",
-          "subtitle": "Utilities CX Operations"
-        },
-        {
-          "value": "6",
-          "title": "Channels unified",
-          "subtitle": "Omnichannel Platform"
-        }
-      ]
+      "movementLabel": "Headline movement"
     },
     "labels": {
       "caseStudy": "Case study",
@@ -1078,118 +1060,9 @@
       "approach": "Approach",
       "results": "Results"
     },
-    "chapters": [
-      {
-        "number": "01",
-        "tag": "Digital Non-Voice CX",
-        "client": "The largest telecom operator in Oman, digital non-voice channel",
-        "scale": "90–105 headcount.",
-        "serviceLine": "Digital Non-Voice CX",
-        "title": "A score that had not moved in quarters, up seven points in six months",
-        "challenge": "Voice of Customer was 81.8%, below an 85% contracted target, with dissatisfaction concentrated in repeat contacts and inconsistent handling across a digital non-voice operation.",
-        "approachRows": [
-          {
-            "label": "People",
-            "text": "Weekly coaching tied to individual scorecards and re-score closure."
-          },
-          {
-            "label": "Process",
-            "text": "Remove repeat-contact drivers at source."
-          },
-          {
-            "label": "Technology",
-            "text": "Improve routing and knowledge so the right agent has the right answer earlier."
-          }
-        ],
-        "results": [
-          {
-            "value": "+7.0",
-            "unit": "Points",
-            "text": "of Voice of Customer, 81.8% to 88.8% in six months"
-          },
-          {
-            "value": "+3",
-            "unit": "Points",
-            "text": "of First Contact Resolution, 74% to 77%"
-          },
-          {
-            "value": "4",
-            "unit": "Months",
-            "text": "sustained above the 85% target"
-          }
-        ],
-        "quote": {
-          "text": "“Infoline, you've set a new performance benchmark.”",
-          "attribution": "The largest telecom operator in Oman"
-        }
-      },
-      {
-        "number": "02",
-        "tag": "Utilities CX Operations",
-        "client": "One of the biggest utilities companies, voice contact centre",
-        "scale": "75,000–91,000 calls a month.",
-        "serviceLine": "Utilities CX Operations",
-        "title": "Service level up 26 points while more calls were handled",
-        "challenge": "Service level was 68% while 32% of callers abandoned before reaching an agent. Customers who could not get through by phone were moving into the branch network.",
-        "approachText": "Scale staffing against measured demand, introduce structured onboarding and weekly coaching, implement workforce forecasting and fixed weekly shifts, monitor SLA daily with real-time intervention, and deploy a cloud contact-centre platform with enhanced IVR and live reporting.",
-        "results": [
-          {
-            "value": "+26",
-            "unit": "Points",
-            "text": "of service level, 68% to 94% over seven months"
-          },
-          {
-            "value": "-24",
-            "unit": "Points",
-            "text": "of abandonment, 32% to 8%"
-          },
-          {
-            "value": "+50%",
-            "unit": "Calls",
-            "text": "handled"
-          },
-          {
-            "value": "-20%",
-            "unit": "Branch",
-            "text": "visits"
-          }
-        ]
-      },
-      {
-        "number": "03",
-        "tag": "Omnichannel Platform",
-        "client": "One of the biggest Omani Governmental Entities, delivering citizen-facing services.",
-        "scale": "",
-        "serviceLine": "Omnichannel Platform",
-        "title": "Six channels. One queue. One customer history",
-        "challenge": "Citizen contacts arrived across disconnected channels without a unified interaction view or queue, and reporting was assembled after the fact.",
-        "approachText": "Implement and integrate an omnichannel environment, align hosting and security, connect business continuity and technical support, and establish one accountable operating model.",
-        "results": [
-          {
-            "value": "6",
-            "unit": "Channels",
-            "text": "unified into one queue and agent desktop"
-          },
-          {
-            "value": "100%",
-            "unit": "Of",
-            "text": "interactions analysed through speech and sentiment analytics"
-          },
-          {
-            "value": "1",
-            "unit": "Supplier",
-            "text": "accountable for platform, operations and outcome"
-          }
-        ]
-      }
-    ],
-    "cta": {
-      "title": "Let's move your number",
-      "description": "We respond within 1 business day",
-      "button": {
-        "label": "Talk to an expert",
-        "href": "/contact"
-      }
+    "states": {
+      "empty": "No case studies are published yet. Please check back soon.",
+      "unavailable": "Case studies are temporarily unavailable. Please try again shortly."
     }
   },
   "CareersPage": {

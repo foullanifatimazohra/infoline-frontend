@@ -178,38 +178,9 @@ export async function getCaseStudies(
   locale: WpLocale = "en",
   sectorSlug?: string,
   first = 50,
-): Promise<
-  Paginated<
-    Pick<
-      CaseStudy,
-      | "title"
-      | "uri"
-      | "industrySectors"
-      | "featuredResult"
-      | "resultMetric"
-      | "clientName"
-      | "heroMetrics"
-      | "image"
-    >
-  >
-> {
+): Promise<Paginated<CaseStudy>> {
   const data = await wpFetch<{
-    caseStudies: {
-      nodes: {
-        title: string | null;
-        uri: string | null;
-        industrySectors: { nodes: { name: string | null; slug: string | null }[] } | null;
-        caseStudyCoreContent: {
-          featuredResult: string | null;
-          resultMetric: string | null;
-          clientName: string | null;
-          heroMetrics: { metric: string | null; measure: string | null }[] | null;
-          heroImage:
-            | { node?: { sourceUrl?: string | null; altText?: string | null } | null }
-            | null;
-        } | null;
-      }[];
-    };
+    caseStudies: { nodes: Parameters<typeof normalizeCaseStudy>[0][] };
   }>(
     /* GraphQL */ `
       query CaseStudies($first: Int, $language: LanguageCodeFilterEnum) {
@@ -227,6 +198,8 @@ export async function getCaseStudies(
               featuredResult
               resultMetric
               clientName
+              engagementLength
+              scale
               heroMetrics {
                 metric
                 measure
@@ -235,6 +208,29 @@ export async function getCaseStudies(
                 node {
                   sourceUrl
                   altText
+                }
+              }
+              challenge
+              approach
+              results {
+                measure
+                before
+                after
+              }
+              clientQuote
+              quoteName
+              quoteTitle
+              quoteOrganisation
+              ctaHeading
+              ctaDescription
+              ctaLabel
+              ctaUrl
+              relatedServices {
+                nodes {
+                  ... on Service {
+                    title
+                    uri
+                  }
                 }
               }
             }
@@ -247,30 +243,9 @@ export async function getCaseStudies(
     { roots: ["caseStudies"] },
   );
 
-  const items = wpNodes(data.caseStudies, "caseStudies").flatMap((n) => {
-    if (!n.uri) return [];
-    const core = n.caseStudyCoreContent;
-    return [
-      {
-        title: n.title ?? "",
-        uri: n.uri,
-        industrySectors: (n.industrySectors?.nodes ?? []).map((t) => ({
-          name: t.name ?? "",
-          slug: t.slug ?? "",
-        })),
-        featuredResult: core?.featuredResult ?? null,
-        resultMetric: core?.resultMetric ?? null,
-        clientName: core?.clientName ?? null,
-        heroMetrics: (core?.heroMetrics ?? []).map((m) => ({
-          metric: m.metric ?? "",
-          measure: m.measure ?? "",
-        })),
-        image: core?.heroImage?.node?.sourceUrl
-          ? { src: core.heroImage.node.sourceUrl, alt: core.heroImage.node.altText ?? "" }
-          : null,
-      },
-    ];
-  });
+  const items = wpNodes(data.caseStudies, "caseStudies").flatMap(
+    (n) => normalizeCaseStudy(n) ?? [],
+  );
 
   // Client-side sector filter until the backend exposes the where-arg.
   const filtered = sectorSlug
