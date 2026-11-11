@@ -685,6 +685,7 @@ function companyProfile(variant) {
           profileArLabel: null,
           profileArFile: null,
         },
+        companyProfileAr: { sectionHeadingAr: null, sectionIntroAr: null },
       },
     };
   }
@@ -698,6 +699,10 @@ function companyProfile(variant) {
         profileEnFile: file("profile-en", 1048576),
         profileArLabel: "العربية",
         profileArFile: file("profile-ar", "2097152"),
+      },
+      companyProfileAr: {
+        sectionHeadingAr: "ملف الشركة (تجريبي)",
+        sectionIntroAr: "حمّل ملفنا التعريفي (نص تجريبي).",
       },
     },
   };

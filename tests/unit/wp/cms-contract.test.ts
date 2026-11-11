@@ -223,6 +223,8 @@ describe("missing content (verified)", () => {
     expect(profile).toEqual({
       heading: null,
       intro: null,
+      headingAr: null,
+      introAr: null,
       en: { label: null, file: null },
       ar: { label: null, file: null },
     });

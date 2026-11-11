@@ -3,22 +3,31 @@ import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { Eyebrow } from "@/components/sections/home-1/shared";
 import { MaskText, Stagger, StaggerItem } from "@/components/ui/motion";
+import type { AboutDocumentsData } from "@/lib/about-documents";
 
-type Doc = { title: string; meta: string; cta: string; href: string };
+type Doc = { key: string; title: string; meta: string | null; cta: string; href: string | null };
 
 /**
  * Company documents — download rows for the company profile (Figma 406:3687). The
- * approved PDFs do not exist yet (PQA-032). Each row always shows the DOWNLOAD action,
- * but while its href is "#" the action is a disabled, grey button: no link, no download
- * target, not focusable, so nothing pretends to work. Once a row has a real href the
- * whole card becomes a download link and the action turns brand blue.
- * (Original note follows.) The PDFs are not yet
- * wired up: rows whose href is "#" render as inert cards (no dead link, no download
- * prompt) until the files are supplied.
+ * EN and AR PDFs, the section heading/intro and the row labels come from the CMS
+ * (`aboutSettings.companyProfile`, see `lib/about-documents.ts`); the DOWNLOAD
+ * word and the fallback row labels are locale UI strings. A row without a usable
+ * file (CMS empty, failed, or a non-PDF/unsafe URL) keeps the DOWNLOAD action as
+ * a disabled, grey button: no link, not focusable, so nothing pretends to work.
+ * With a real file the whole card is a download link and the action is brand blue.
  */
-export default function Documents() {
+export default function Documents({ data }: { data: AboutDocumentsData }) {
   const t = useTranslations("AboutPage");
-  const items = t.raw("documents.items") as Doc[];
+  const defaults = t.raw("documents.items") as { title: string; cta: string }[];
+  const items: Doc[] = data.rows.map((row, i) => ({
+    key: row.key,
+    title: row.label ?? defaults[i]?.title ?? "",
+    meta: row.meta,
+    cta: defaults[i]?.cta ?? "",
+    href: row.href,
+  }));
+  const heading = data.heading ?? t("documents.title");
+  const intro = data.intro ?? t("documents.description");
 
   return (
     <section className="pt-12 pb-24 lg:pb-32">
@@ -30,12 +39,12 @@ export default function Documents() {
           <MaskText
             as="h2"
             className="mt-5 max-w-[414px] text-[32px] leading-[1.1] font-black lg:text-[36px] lg:leading-11 text-slate-900"
-            segments={[{ text: t("documents.title") }]}
+            segments={[{ text: heading }]}
             amount={0.5}
             duration={0.85}
           />
           <p className="mt-5 max-w-[478px] text-[16px] leading-6 text-slate-600">
-            {t("documents.description")}
+            {intro}
           </p>
         </div>
 
@@ -46,7 +55,7 @@ export default function Documents() {
           amount={0.3}
         >
           {items.map((doc) => {
-            const available = doc.href !== "#";
+            const available = doc.href !== null;
             const rowClass =
               "group flex items-center gap-3 rounded-2xl border border-[#e0e0e0] bg-white p-6 shadow-[0_6px_6px_rgba(52,55,70,0.06)]";
             const row = (
@@ -63,9 +72,11 @@ export default function Documents() {
                   <span className="block text-[14px] leading-5 font-bold text-slate-900">
                     {doc.title}
                   </span>
-                  <span className="mt-1 block text-[13px] leading-5 text-slate-900">
-                    {doc.meta}
-                  </span>
+                  {doc.meta ? (
+                    <span className="mt-1 block text-[13px] leading-5 text-slate-900">
+                      {doc.meta}
+                    </span>
+                  ) : null}
                 </span>
                 {available ? (
                   <span className="inline-flex flex-none items-center gap-1.5 text-[13px] leading-4 font-medium uppercase tracking-[1.5px] text-brandblue-500">
@@ -89,11 +100,11 @@ export default function Documents() {
               </>
             );
             return (
-              <StaggerItem key={doc.title}>
+              <StaggerItem key={doc.key}>
                 {available ? (
                   <a
                     download
-                    href={doc.href}
+                    href={doc.href ?? undefined}
                     className={`${rowClass} transition-colors hover:border-brandblue-500/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brandblue-500`}
                   >
                     {row}

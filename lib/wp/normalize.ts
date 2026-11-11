@@ -568,6 +568,7 @@ function normalizeProfileFile(file: RawProfileFile): CompanyProfileFile | null {
 
 type RawCompanyProfile = {
   aboutSettings: {
+    companyProfileAr?: { sectionHeadingAr?: string | null; sectionIntroAr?: string | null } | null;
     companyProfile: {
       sectionHeading: string | null;
       sectionIntro: string | null;
@@ -586,6 +587,8 @@ export function normalizeCompanyProfile(
   return {
     heading: p?.sectionHeading ?? null,
     intro: p?.sectionIntro ?? null,
+    headingAr: raw?.aboutSettings?.companyProfileAr?.sectionHeadingAr ?? null,
+    introAr: raw?.aboutSettings?.companyProfileAr?.sectionIntroAr ?? null,
     en: {
       label: p?.profileEnLabel ?? null,
       file: normalizeProfileFile(p?.profileEnFile ?? null),

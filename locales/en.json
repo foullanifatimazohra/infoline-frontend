@@ -763,15 +763,11 @@
       "items": [
         {
           "title": "Company Profile — English",
-          "meta": "PDF · 5.2 MB",
-          "cta": "Download",
-          "href": "#"
+          "cta": "Download"
         },
         {
           "title": "Company Profile — Arabic",
-          "meta": "PDF · 5.4 MB",
-          "cta": "Download",
-          "href": "#"
+          "cta": "Download"
         }
       ]
     },

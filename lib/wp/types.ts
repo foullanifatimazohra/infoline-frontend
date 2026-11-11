@@ -347,6 +347,9 @@ export type CompanyProfileFile = {
 export type CompanyProfile = {
   heading: string | null;
   intro: string | null;
+  /** Arabic heading / intro (`companyProfileAr`); never filled from English. */
+  headingAr: string | null;
+  introAr: string | null;
   en: { label: string | null; file: CompanyProfileFile | null };
   ar: { label: string | null; file: CompanyProfileFile | null };
 };

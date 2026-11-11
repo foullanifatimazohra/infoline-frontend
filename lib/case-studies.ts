@@ -1,5 +1,6 @@
 import { getCaseStudies, getHubs, type WpLocale } from "@/lib/wp/api";
 import { resolveCmsHref } from "@/lib/cms-html";
+import { isRoutableInternalPath } from "@/lib/routes";
 import type { CaseStudy, Hubs } from "@/lib/wp/types";
 
 /**
@@ -60,13 +61,28 @@ export function cleanText(value: string | null | undefined): string | null {
   return text;
 }
 
+const reportedDestinations = new Set<string>();
+
 /** Validates a CMS destination for the router's locale-aware Link; null when unusable. */
 export function resolveCtaHref(raw: string | null | undefined): string | null {
   if (!raw) return null;
   const link = resolveCmsHref(raw, "en");
   if (!link) return null;
   // The router adds the locale prefix itself; a CMS Arabic path must not double it.
-  if (link.kind === "internal") return link.href.replace(/^\/ar(?=\/|$|[?#])/, "") || "/";
+  if (link.kind === "internal") {
+    // The router adds the locale prefix itself; a CMS Arabic path must not double it.
+    const href = link.href.replace(/^\/ar(?=\/|$|[?#])/, "") || "/";
+    // A well-formed path to a page this site does not serve (e.g. `/solutions/<pillar>/`)
+    // would land on the soft-404: drop it and log once for the Content Team.
+    if (!isRoutableInternalPath(href)) {
+      if (!reportedDestinations.has(href)) {
+        reportedDestinations.add(href);
+        console.warn(`[cms] CTA destination "${href}" is not a page on this site; button hidden. Content Team: correct the link.`);
+      }
+      return null;
+    }
+    return href;
+  }
   return link.href;
 }
 

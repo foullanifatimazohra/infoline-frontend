@@ -11,6 +11,7 @@ import Leadership from "@/components/sections/about/leadership";
 import Documents from "@/components/sections/about/documents";
 import Cta from "@/components/sections/about/cta";
 import { localeAlternates } from "@/lib/site";
+import { getAboutDocuments } from "@/lib/about-documents";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [t, locale] = await Promise.all([
@@ -25,7 +26,10 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const locale = await getLocale();
+  const documents = await getAboutDocuments(locale === "ar" ? "ar" : "en");
+
   return (
     <main className="overflow-x-clip">
       <Hero />
@@ -36,7 +40,7 @@ export default function AboutPage() {
       <Vision />
       <Capability />
       <Leadership />
-      <Documents />
+      <Documents data={documents} />
       <Cta />
     </main>
   );

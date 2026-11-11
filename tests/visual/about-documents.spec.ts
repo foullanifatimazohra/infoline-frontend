@@ -46,12 +46,17 @@ const round = (n: number, d = 1) => Math.round(n * 10 ** d) / 10 ** d;
 const css = (el: Locator, prop: string) => el.evaluate((n, p) => getComputedStyle(n).getPropertyValue(p), prop);
 const px = (token: string) => `${ref.token(token)}px`;
 
+// The section heading is CMS content: the synthetic stub's company-profile heading.
+const STUB_HEADING = { en: "Company profile", ar: "ملف الشركة (تجريبي)" } as const;
+
+const STUB_LABELS = ["English", "العربية"] as const;
+
 async function open(page: Page, locale: Locale, vp: { width: number; height: number }) {
   await setMotionPreference(page, "reduce");
   await page.setViewportSize({ width: vp.width, height: vp.height });
   await page.goto(`/${locale}/about`);
   await waitForHydration(page);
-  const docs = page.locator("main > section", { has: page.getByRole("heading", { level: 2, name: messages[locale].AboutPage.documents.title }) });
+  const docs = page.locator("main > section", { has: page.getByRole("heading", { level: 2, name: STUB_HEADING[locale] }) });
   const band = page.locator("main > section", { has: page.getByRole("heading", { level: 3, name: messages[locale].AboutPage.cta.title }) });
   await docs.scrollIntoViewIfNeeded();
   await settle(page, docs);
@@ -69,16 +74,18 @@ async function docRect(el: Locator): Promise<Rect> {
 }
 
 function cardParts(docs: Locator, locale: Locale, i: number) {
-  const item = messages[locale].AboutPage.documents.items[i];
+  // Row labels are CMS content (stub: "English" / "العربية"); DOWNLOAD is a locale string.
+  const item = { ...messages[locale].AboutPage.documents.items[i], title: STUB_LABELS[i] };
   const title = docs.getByText(item.title, { exact: true });
   const card = title.locator('xpath=ancestor-or-self::*[contains(@class,"rounded-2xl")][1]');
   return {
     item,
     title,
-    meta: docs.getByText(item.meta, { exact: true }),
+    // Meta ("PDF · 248 KB") now comes from the CMS file metadata, not the locale files.
+    meta: card.getByText(/^PDF/),
     card,
     icon: card.locator("img").first(),
-    action: card.locator("button, a[href]"),
+    action: card.locator("xpath=descendant-or-self::*[self::button or self::a[@href]]"),
     label: card.getByText(item.cta, { exact: true }),
   };
 }
@@ -135,12 +142,20 @@ test.describe("Gate A — Company Profile cards vs Figma 406:3687", () => {
         qa.match({ id: `${n}.10`, title: "Meta 13/20", category: "typography" },
           `${await css(p.meta, "font-size")}/${await css(p.meta, "line-height")}`, `${px("font-size/text-sm")}/${px("line-height/leading-20")}`);
         qa.advisory({ id: `${n}.11`, title: "Title weight (Figma Avenir Heavy 900; site bold 700) and meta text", category: "typography",
-          note: "Heading/body weight mapping is site-wide (PQA-020). The site shows PDF sizes 5.2 / 5.4 MB, Figma 1.0 / 1.6 MB: unverifiable without the PDFs (PQA-032)." },
-          `${await css(p.title, "font-weight")}; meta "${p.item.meta}" vs Figma "${F.figmaMeta}"`);
+          note: "Heading/body weight mapping is site-wide (PQA-020). The site shows the CMS file size (test PDFs until the Content Team uploads the approved ones, PQA-032); Figma shows 1.0 / 1.6 MB." },
+          `${await css(p.title, "font-weight")}; meta from CMS file metadata vs Figma "${F.figmaMeta}"`);
 
-        // DOWNLOAD action (finding #5).
-        const count = await p.action.count();
-        qa.match({ id: `${n}.12`, title: "Card has the DOWNLOAD action (one control)", category: "layout" }, count, 1);
+        // DOWNLOAD action (finding #5). With a CMS file the whole card is the download link: the
+        // Figma action geometry below was verified against the disabled state (no file), so for a
+        // linked card it is recorded as not compared rather than passed.
+        const linked = (await p.card.evaluate((el) => el.tagName)) === "A";
+        if (linked) {
+          qa.advisory({ id: `${n}.12`, title: "Linked card (CMS file present): DOWNLOAD action geometry not compared", category: "layout",
+            note: "The action checks assume the disabled state (no file). The linked state is covered by unit and e2e tests (about-documents, documents-cms); no Figma reference exists for it." },
+            "card is the download link");
+        }
+        const count = linked ? 0 : await p.action.count();
+        if (!linked) qa.match({ id: `${n}.12`, title: "Card has the DOWNLOAD action (one control)", category: "layout" }, count, 1);
         if (count === 1) {
           const a = await docRect(p.action);
           const trail = ltr ? card.x + card.width - (a.x + a.width) : a.x - card.x;
@@ -169,7 +184,7 @@ test.describe("Gate A — Company Profile cards vs Figma 406:3687", () => {
           qa.match({ id: `DU${i + 1}.3`, title: "Unavailable action is not brand blue (does not look like a working download)", category: "colour" },
             (await css(p.label, "color")) !== hexToRgb(ref.token("content/brand/default")), true);
         }
-        qa.match({ id: `DU${i + 1}.4`, title: "Card is not a link (no anchor, no '#' target)", category: "assets" }, await p.card.locator("a").count(), 0);
+        if (!linked) qa.match({ id: `DU${i + 1}.4`, title: "Card is not a link (no anchor, no '#' target)", category: "assets" }, await p.card.locator("a").count(), 0);
         qa.advisory({ id: `DU${i + 1}.5`, title: "Brand blue (#1c97d4) when the PDF becomes available", category: "colour",
           note: "Figma colour for the live state; shown automatically once the document href is real (unit-tested). Not testable here: no PDF exists (PQA-032)." },
           `Figma ${ref.token("content/brand/default")}`);
@@ -291,8 +306,9 @@ test.describe("Responsive and RTL", () => {
           const p = cardParts(docs, locale, i);
           const card = await docRect(p.card);
           qa.match({ id: `DR.2.${i + 1}`, title: `Card ${i + 1} inside the viewport`, category: "responsive" }, card.x >= -0.5 && card.x + card.width <= vp.width + 0.5, true);
-          if ((await p.action.count()) === 1) {
-            const a = await docRect(p.action);
+          // The DOWNLOAD label (text + arrow) is the action's own box in both states.
+          if ((await p.label.count()) === 1) {
+            const a = await docRect(p.label);
             const text = await docRect(p.title);
             const meta = await docRect(p.meta);
             const inside = a.x >= card.x - 0.5 && a.x + a.width <= card.x + card.width + 0.5 && a.y >= card.y && a.y + a.height <= card.y + card.height;

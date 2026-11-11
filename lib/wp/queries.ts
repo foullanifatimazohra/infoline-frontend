@@ -316,9 +316,12 @@ export const HUBS = /* GraphQL */ `
 /* --------------------------------- Careers -------------------------------- */
 
 /**
- * Careers CPT. ACF group is `careersCoreContent` (verified live) with only
- * `location`, `discipline` and `jobType` — which maps 1:1 to the designed
- * vacancies `Role` ({ title, discipline, location }).
+ * Careers CPT. Only `location`, `discipline` and `jobType` are selected: they map
+ * 1:1 to the designed vacancies `Role` ({ title, discipline, location }). The
+ * same ACF group `careersCoreContent` also holds page-level fields (headline,
+ * cultureStatement, cultureImage, employeeVoices, benefits, portal*), but they
+ * live on every vacancy record, not on a page-level object, so they are NOT
+ * selected here. See docs/backend/careers-cms-handoff.md.
  */
 export const CAREERS = /* GraphQL */ `
   query Careers($first: Int = 100, $language: LanguageCodeFilterEnum) {
@@ -574,6 +577,10 @@ export const COMPANY_PROFILE = /* GraphQL */ `
             mimeType
           }
         }
+      }
+      companyProfileAr {
+        sectionHeadingAr
+        sectionIntroAr
       }
     }
   }
