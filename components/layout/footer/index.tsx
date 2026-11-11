@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
 import { Stagger, StaggerItem } from "@/components/ui/motion";
 import { socialIcons } from "./social-icons";
-import { socialItems, type SiteSettingsData } from "@/lib/contact-details";
+import { socialItems, taglineLines, type SiteSettingsData } from "@/lib/contact-details";
 import type { FooterColumn, MenuNode, MenuResult } from "@/lib/menu-model";
 import { MenuLink } from "../menu-link";
 
@@ -19,26 +19,31 @@ export const Footer = ({
   const t = useTranslations("Footer");
   // Profile URLs come from the CMS only; the locale file just names each network.
   const socials = socialItems(settings, t.raw("socialLabels") as Record<string, string>);
-  const tagline = t.raw("tagline") as string[];
+  // Tagline, social heading and legal name come from the CMS in the active language only.
+  const tagline = taglineLines(settings?.footerTagline);
 
   return (
     <footer id="careers" data-nav-status={columns.status} data-legal-status={legal.status} className="bg-black text-slate-100">
       <div className="mx-auto max-w-340 px-6 md:px-12 xl:px-20">
         {/* Tagline + social links */}
         <div className="flex flex-col gap-8 border-t border-white/10 py-12 sm:flex-row sm:items-start sm:justify-between lg:px-[50px]">
-          <p className="text-lg-plus text-[18px] leading-7 text-slate-100/60">
-            {tagline.map((line, i) => (
-              <span key={line}>
-                {i > 0 && <br />}
-                {line}
-              </span>
-            ))}
-          </p>
+          {tagline.length > 0 && (
+            <p className="text-lg-plus text-[18px] leading-7 text-slate-100/60">
+              {tagline.map((line, i) => (
+                <span key={line}>
+                  {i > 0 && <br />}
+                  {line}
+                </span>
+              ))}
+            </p>
+          )}
           {socials.length > 0 && (
             <div className="flex flex-col gap-3 sm:items-end">
-              <p className="text-[18px] leading-7 text-slate-100/60">
-                {t("connect")}
-              </p>
+              {settings?.socialHeading && (
+                <p className="text-[18px] leading-7 text-slate-100/60">
+                  {settings.socialHeading}
+                </p>
+              )}
               <ul className="flex items-center gap-6">
                 {socials.map((social) => {
                   const Icon = socialIcons[social.platform];
@@ -95,7 +100,7 @@ export const Footer = ({
         {/* Copyright + legal */}
         <div className="flex flex-col items-start gap-4 border-t border-white/10 py-10 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs font-medium uppercase leading-4 tracking-[1.5px] text-slate-600">
-            {t("copyright")}
+            {settings?.legalName ? `${t("copyright")} ${settings.legalName}` : t("copyright")}
           </p>
           <div className="flex gap-6">
             {legal.items.map((link) => (

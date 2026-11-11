@@ -135,7 +135,7 @@ export async function prefetchClients(qc: QueryClient, locale: WpLocale = "en") 
 export async function prefetchHubs(qc: QueryClient, locale: WpLocale = "en") {
   return qc.fetchQuery({
     queryKey: wpKeys.hubs(locale),
-    queryFn: () => getHubs(),
+    queryFn: () => getHubs(locale),
   });
 }
 

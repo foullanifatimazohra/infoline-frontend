@@ -182,7 +182,7 @@ export function useHubs(options?: WpQueryOptions<Hubs>) {
   return useQuery({
     ...options,
     queryKey: wpKeys.hubs(locale),
-    queryFn: () => getHubs(),
+    queryFn: () => getHubs(locale),
   });
 }
 

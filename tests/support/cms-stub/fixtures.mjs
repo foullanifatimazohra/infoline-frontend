@@ -391,6 +391,14 @@ function hubs(locale, variant) {
           ctaLabel: null,
           ctaUrl: null,
         },
+        caseStudiesHubAr: {
+          hubHeadingAr: "   ",
+          hubIntroAr: null,
+          ctaHeadingAr: "",
+          ctaDescriptionAr: null,
+          ctaLabelAr: null,
+          ctaUrlAr: null,
+        },
       },
       industriesHubSettings: {
         industriesHub: {
@@ -401,12 +409,32 @@ function hubs(locale, variant) {
           ctaLabel: null,
           ctaUrl: null,
         },
+        industriesHubAr: {
+          hubHeadingAr: null,
+          hubIntroAr: null,
+          ctaHeadingAr: null,
+          ctaDescriptionAr: null,
+          ctaLabelAr: null,
+          ctaUrlAr: null,
+        },
       },
-      solutionsSettings: { solutionsHubSettings: { solutionsHeading: null, solutionsIntro: null } },
+      solutionsSettings: {
+        solutionsHubSettings: { solutionsHeading: null, solutionsIntro: null },
+        solutionsHubAr: { solutionsHeadingAr: null, solutionsIntroAr: null },
+      },
     };
   }
+  const ar = T.ar;
   return {
     caseStudiesSettings: {
+      caseStudiesHubAr: {
+        hubHeadingAr: ar.hub,
+        hubIntroAr: "الإثبات لا الوعود.",
+        ctaHeadingAr: ar.cta,
+        ctaDescriptionAr: "ابدأ محادثة.",
+        ctaLabelAr: ar.cta,
+        ctaUrlAr: "/contact",
+      },
       caseStudiesHub: {
         hubHeading: t.hub,
         hubIntro: "Proof, not promises.",
@@ -417,6 +445,14 @@ function hubs(locale, variant) {
       },
     },
     industriesHubSettings: {
+      industriesHubAr: {
+        hubHeadingAr: ar.industry,
+        hubIntroAr: "تنفيذ خاص بكل قطاع.",
+        ctaHeadingAr: ar.cta,
+        ctaDescriptionAr: "خطط لتجربة.",
+        ctaLabelAr: ar.cta,
+        ctaUrlAr: "/contact",
+      },
       industriesHub: {
         hubHeading: t.industry,
         hubIntro: "Sector-specific delivery.",
@@ -428,6 +464,7 @@ function hubs(locale, variant) {
     },
     solutionsSettings: {
       solutionsHubSettings: { solutionsHeading: t.solution, solutionsIntro: "Four pillars." },
+      solutionsHubAr: { solutionsHeadingAr: ar.solution, solutionsIntroAr: "أربع ركائز." },
     },
   };
 }
@@ -435,13 +472,19 @@ function hubs(locale, variant) {
 function siteSettings(variant) {
   if (variant === "empty" || variant === "null-acf") return { siteSettings: null };
   if (variant === "partial") {
-    return { siteSettings: { siteGlobal: { contactEmail: null, contactPhone: null, socialLinks: null } } };
+    return { siteSettings: { siteGlobal: { contactEmail: null, contactPhone: null, socialLinks: null, footerTagline: null, socialHeading: null, legalName: null },
+        siteGlobalAr: { footerTaglineAr: "  ", socialHeadingAr: null, legalNameAr: null },
+      },
+    };
   }
   return {
     siteSettings: {
       siteGlobal: {
         contactEmail: "connect@infoline.om",
         contactPhone: "+968 2416 2626",
+        footerTagline: "Operations built in Oman. Technology that drives results. A partner, not just a provider.",
+        socialHeading: "Connect with us",
+        legalName: "INFOLINE LLC",
         socialLinks: [
           { platform: ["linkedin"], url: "https://www.linkedin.com/company/infolineoman/" },
           { platform: ["x"], url: "https://twitter.com/infoline_om" },
@@ -449,6 +492,11 @@ function siteSettings(variant) {
           { platform: ["facebook"], url: "https://www.facebook.com/InfolineOm/" },
           { platform: ["youtube"], url: "https://www.youtube.com/@Infoline_OM" },
         ],
+      },
+      siteGlobalAr: {
+        footerTaglineAr: "عمليات صُنعت في عُمان. تقنية تصنع النتائج. شريك، لا مجرد مزوّد.",
+        socialHeadingAr: "تابعنا على",
+        legalNameAr: "إنفولاين ش.م.م",
       },
     },
   };

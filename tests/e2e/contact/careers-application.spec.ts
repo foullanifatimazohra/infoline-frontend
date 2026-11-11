@@ -69,9 +69,12 @@ test.describe("careers page", () => {
   test("vacancy Apply actions are unavailable buttons, not broken links (PQA-033)", async ({ page }) => {
     await page.goto("/en/careers");
     await expect(page.locator('main a[href*="#apply"]')).toHaveCount(0);
-    const buttons = page.locator("main li").getByRole("button", { name: /^Apply/ });
-    await expect(buttons).toHaveCount(roles.length);
-    for (let i = 0; i < roles.length; i++) await expect(buttons.nth(i)).toBeDisabled();
+    // Vacancies are CMS-driven (the stub serves one role), so count what renders, not the static copy.
+    const count = await page.locator("#vacancies ul > li").count();
+    expect(count).toBeGreaterThan(0);
+    const buttons = page.locator("#vacancies li").getByRole("button", { name: /^Apply/ });
+    await expect(buttons).toHaveCount(count);
+    for (let i = 0; i < count; i++) await expect(buttons.nth(i)).toBeDisabled();
   });
 });
 

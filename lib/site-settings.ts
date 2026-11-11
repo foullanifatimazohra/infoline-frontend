@@ -1,4 +1,4 @@
-import { getSiteSettings } from "@/lib/wp/api";
+import { getSiteSettings, type WpLocale } from "@/lib/wp/api";
 import type { SiteSettings } from "@/lib/wp/types";
 
 /**
@@ -12,9 +12,9 @@ import type { SiteSettings } from "@/lib/wp/types";
  * fetch is cached for an hour by the Next data cache, so layouts and pages that
  * call this share one request.
  */
-export async function getSiteSettingsSafe(): Promise<SiteSettings | null> {
+export async function getSiteSettingsSafe(locale: WpLocale = "en"): Promise<SiteSettings | null> {
   try {
-    return await getSiteSettings();
+    return await getSiteSettings(locale);
   } catch {
     return null;
   }

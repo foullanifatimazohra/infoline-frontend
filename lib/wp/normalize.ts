@@ -594,7 +594,15 @@ type RawSiteSettings = {
     siteGlobal: {
       contactEmail?: string | null;
       contactPhone?: string | null;
+      footerTagline?: string | null;
+      socialHeading?: string | null;
+      legalName?: string | null;
       socialLinks?: { platform?: string[] | string | null; url?: string | null }[] | null;
+    } | null;
+    siteGlobalAr?: {
+      footerTaglineAr?: string | null;
+      socialHeadingAr?: string | null;
+      legalNameAr?: string | null;
     } | null;
   } | null;
 };
@@ -613,8 +621,15 @@ function httpUrl(value: string | null | undefined): string | null {
 }
 
 /** Never throws; anything unusable becomes null / is dropped, never invented. */
-export function normalizeSiteSettings(raw: RawSiteSettings | null): SiteSettings {
+export function normalizeSiteSettings(
+  raw: RawSiteSettings | null,
+  locale: "en" | "ar" = "en",
+): SiteSettings {
   const g = raw?.siteSettings?.siteGlobal;
+  const ar = raw?.siteSettings?.siteGlobalAr;
+  // Localized text comes only from the active language's group; an empty Arabic
+  // value stays empty rather than showing English or invented copy.
+  const text = (value: string | null | undefined) => value?.trim() || null;
   const email = g?.contactEmail?.trim() ?? "";
   const phone = g?.contactPhone?.trim() ?? "";
 
@@ -635,6 +650,9 @@ export function normalizeSiteSettings(raw: RawSiteSettings | null): SiteSettings
   return {
     contactEmail: EMAIL_RE.test(email) ? email : null,
     contactPhone: /\d/.test(phone) ? phone : null,
+    footerTagline: text(locale === "ar" ? ar?.footerTaglineAr : g?.footerTagline),
+    socialHeading: text(locale === "ar" ? ar?.socialHeadingAr : g?.socialHeading),
+    legalName: text(locale === "ar" ? ar?.legalNameAr : g?.legalName),
     socialLinks,
   };
 }

@@ -260,6 +260,14 @@ export const HUBS = /* GraphQL */ `
         ctaLabel
         ctaUrl
       }
+      caseStudiesHubAr {
+        hubHeadingAr
+        hubIntroAr
+        ctaHeadingAr
+        ctaDescriptionAr
+        ctaLabelAr
+        ctaUrlAr
+      }
     }
     industriesHubSettings {
       industriesHub {
@@ -270,11 +278,23 @@ export const HUBS = /* GraphQL */ `
         ctaLabel
         ctaUrl
       }
+      industriesHubAr {
+        hubHeadingAr
+        hubIntroAr
+        ctaHeadingAr
+        ctaDescriptionAr
+        ctaLabelAr
+        ctaUrlAr
+      }
     }
     solutionsSettings {
       solutionsHubSettings {
         solutionsHeading
         solutionsIntro
+      }
+      solutionsHubAr {
+        solutionsHeadingAr
+        solutionsIntroAr
       }
     }
   }
@@ -547,8 +567,9 @@ export const COMPANY_PROFILE = /* GraphQL */ `
 `;
 
 /**
- * Site-wide settings (options page). Only the contact and social fields the
- * frontend renders are selected; labels and tagline stay in the locale files.
+ * Site-wide settings (options page). Only the fields the frontend renders are
+ * selected. The query is locale-neutral (one shared cache entry); both language
+ * groups are fetched and `normalizeSiteSettings` picks the active one.
  * `platform` is a multi-select in ACF, so it comes back as a list.
  */
 export const SITE_SETTINGS = /* GraphQL */ `
@@ -557,10 +578,18 @@ export const SITE_SETTINGS = /* GraphQL */ `
       siteGlobal {
         contactEmail
         contactPhone
+        footerTagline
+        socialHeading
+        legalName
         socialLinks {
           platform
           url
         }
+      }
+      siteGlobalAr {
+        footerTaglineAr
+        socialHeadingAr
+        legalNameAr
       }
     }
   }

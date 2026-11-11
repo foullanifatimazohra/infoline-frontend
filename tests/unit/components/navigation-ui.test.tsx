@@ -131,6 +131,42 @@ const renderFooter = (
     </NextIntlClientProvider>,
   );
 
+describe("Footer (CMS site settings)", () => {
+  const cms = {
+    contactEmail: null,
+    contactPhone: null,
+    footerTagline: "Line one. Line two.",
+    socialHeading: "Connect with us",
+    legalName: "INFOLINE LLC",
+    socialLinks: [{ platform: "linkedin", url: "https://example.com/li" }],
+  };
+  const renderWith = (settings: Parameters<typeof Footer>[0]["settings"]) =>
+    render(
+      <NextIntlClientProvider locale="en" messages={en}>
+        <Footer settings={settings} columns={ok(FOOTER)} legal={ok(LEGAL)} />
+      </NextIntlClientProvider>,
+    );
+
+  it("renders tagline lines, social heading and legal name from the CMS", () => {
+    renderWith(cms);
+    const footer = document.querySelector("footer") as HTMLElement;
+    expect(footer.textContent).toContain("Line one.");
+    expect(footer.textContent).toContain("Line two.");
+    expect(footer.querySelectorAll("p.text-lg-plus br")).toHaveLength(1);
+    expect(within(footer).getByText("Connect with us")).toBeTruthy();
+    expect(within(footer).getByText("© 2026 INFOLINE LLC")).toBeTruthy();
+  });
+
+  it("shows no static copy when the CMS values are missing", () => {
+    renderWith({ ...cms, footerTagline: null, socialHeading: null, legalName: null });
+    const footer = document.querySelector("footer") as HTMLElement;
+    expect(footer.querySelector("p.text-lg-plus")).toBeNull();
+    expect(within(footer).queryByText("Connect with us")).toBeNull();
+    expect(within(footer).queryByText(/Operations built in Oman/)).toBeNull();
+    expect(within(footer).getByText("© 2026")).toBeTruthy();
+  });
+});
+
 describe("Footer (CMS menus)", () => {
   it("renders groups as titled columns with their links, in order", () => {
     renderFooter(ok(FOOTER), ok(LEGAL));

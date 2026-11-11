@@ -169,7 +169,8 @@ const handleJobSubmit = async (formData, cvFile) => {
 - Server-side only: `lib/site-settings.ts → getSiteSettingsSafe()` (cached 1 h via the Next data cache; any failure resolves `null`, never throws, never invents data). Used by `app/[locale]/layout.tsx` (Footer) and `app/[locale]/(site)/contact/page.tsx` (hero banner, form, rail). No client requests.
 - Failure behaviour: social links are hidden entirely (no "#" placeholders); email/phone fall back to the existing locale copy (`ContactPage.sidebar.office`).
 - Labels stay in `locales/*.json` (`Footer.socialLabels`); Fax removed from the Contact rail.
-- Not yet consumed (available in the CMS): `footerTagline`, `socialHeading`, `headerCtaLabel/Url`, `legalName` and the `*Ar` variants in `siteGlobalAr`.
+- Slice 3: `footerTagline`, `socialHeading`, `legalName` (+ `*Ar` in `siteGlobalAr`) now feed the Footer in the active language; an empty Arabic value renders nothing (never English, never static copy). Still not consumed: `headerCtaLabel/Url` (+Ar; `headerCtaUrlAr` is empty in the CMS).
+- Hubs: `getHubs(locale)` reads `caseStudiesHubAr` / `industriesHubAr` / `solutionsHubAr`. No page consumes it yet (hub pages use locale files); empty Arabic stays empty. Content gaps: EN case-studies `hubHeading` is the placeholder "AAA"; all other hub fields (EN and AR) are empty; no documented Arabic-hub fallback rule was found in the repo.
 
 ### Vendor form (Sprint 3 — connected)
 - `?route=vendor` submits `submitInquiry` with `action: vendor_registration` (name, organisation, workEmail, country, message required; `service` = selected registration type). Success UI only follows `success: true` with no validation errors; every failure keeps the typed data.

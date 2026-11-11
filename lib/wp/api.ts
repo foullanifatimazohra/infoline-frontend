@@ -433,67 +433,86 @@ export async function getClients(locale: WpLocale = "en"): Promise<Client[]> {
 /* ---------------------------- Hubs / options ------------------------------ */
 
 /**
- * Hub/options content. NOTE: the Hubs query takes no language filter today —
- * options pages are language-neutral in the current CMS model. When WPML
- * lands, options pages usually get per-language copies; thread `locale` in
- * here first if the backend exposes it.
+ * Hub/options content. The Hubs query is locale-neutral (one shared cache
+ * entry): English lives in the base groups, Arabic in the `*Ar` option groups
+ * (`caseStudiesHubAr`, `industriesHubAr`, `solutionsHubAr`; verified live).
+ * `locale` picks the group. Arabic fields are never filled from English: an
+ * empty or blank Arabic value resolves to "" / null (no documented fallback
+ * exists), so the consumer decides what an unset field means.
  */
-export async function getHubs(): Promise<Hubs> {
+type RawCtaHub = {
+  hubHeading?: string | null;
+  hubIntro?: string | null;
+  ctaHeading?: string | null;
+  ctaDescription?: string | null;
+  ctaLabel?: string | null;
+  ctaUrl?: string | null;
+};
+type RawCtaHubAr = {
+  hubHeadingAr?: string | null;
+  hubIntroAr?: string | null;
+  ctaHeadingAr?: string | null;
+  ctaDescriptionAr?: string | null;
+  ctaLabelAr?: string | null;
+  ctaUrlAr?: string | null;
+};
+
+function ctaHub(en: RawCtaHub | null | undefined, ar: RawCtaHubAr | null | undefined, locale: WpLocale) {
+  const pick = (value: string | null | undefined) => value?.trim() || null;
+  const isAr = locale === "ar";
+  return {
+    heading: pick(isAr ? ar?.hubHeadingAr : en?.hubHeading) ?? "",
+    intro: pick(isAr ? ar?.hubIntroAr : en?.hubIntro) ?? "",
+    ctaHeading: pick(isAr ? ar?.ctaHeadingAr : en?.ctaHeading),
+    description: pick(isAr ? ar?.ctaDescriptionAr : en?.ctaDescription),
+    label: pick(isAr ? ar?.ctaLabelAr : en?.ctaLabel),
+    url: pick(isAr ? ar?.ctaUrlAr : en?.ctaUrl),
+  };
+}
+
+export async function getHubs(locale: WpLocale = "en"): Promise<Hubs> {
   const data = await wpFetch<{
     caseStudiesSettings: {
-      caseStudiesHub: {
-        hubHeading: string | null;
-        hubIntro: string | null;
-        ctaHeading: string | null;
-        ctaDescription: string | null;
-        ctaLabel: string | null;
-        ctaUrl: string | null;
-      } | null;
+      caseStudiesHub: RawCtaHub | null;
+      caseStudiesHubAr?: RawCtaHubAr | null;
     } | null;
     industriesHubSettings: {
-      industriesHub: {
-        hubHeading: string | null;
-        hubIntro: string | null;
-        ctaHeading: string | null;
-        ctaDescription: string | null;
-        ctaLabel: string | null;
-        ctaUrl: string | null;
-      } | null;
+      industriesHub: RawCtaHub | null;
+      industriesHubAr?: RawCtaHubAr | null;
     } | null;
     solutionsSettings: {
       solutionsHubSettings: {
         solutionsHeading: string | null;
         solutionsIntro: string | null;
       } | null;
+      solutionsHubAr?: {
+        solutionsHeadingAr: string | null;
+        solutionsIntroAr: string | null;
+      } | null;
     } | null;
   }>(HUBS, {}, undefined, {
     roots: ["caseStudiesSettings", "industriesHubSettings", "solutionsSettings"],
   });
 
-  const cs = data.caseStudiesSettings?.caseStudiesHub;
-  const ind = data.industriesHubSettings?.industriesHub;
   const sol = data.solutionsSettings?.solutionsHubSettings;
+  const solAr = data.solutionsSettings?.solutionsHubAr;
+  const isAr = locale === "ar";
+  const pick = (value: string | null | undefined) => value?.trim() ?? "";
 
   return {
-    caseStudies: {
-      heading: cs?.hubHeading ?? "",
-      intro: cs?.hubIntro ?? "",
-      ctaHeading: cs?.ctaHeading ?? null,
-      description: cs?.ctaDescription ?? null,
-      label: cs?.ctaLabel ?? null,
-      url: cs?.ctaUrl ?? null,
-    },
-    industries: {
-      heading: ind?.hubHeading ?? "",
-      intro: ind?.hubIntro ?? "",
-      ctaHeading: ind?.ctaHeading ?? null,
-      description: ind?.ctaDescription ?? null,
-      label: ind?.ctaLabel ?? null,
-      url: ind?.ctaUrl ?? null,
-    },
+    caseStudies: ctaHub(
+      data.caseStudiesSettings?.caseStudiesHub,
+      data.caseStudiesSettings?.caseStudiesHubAr,
+      locale,
+    ),
+    industries: ctaHub(
+      data.industriesHubSettings?.industriesHub,
+      data.industriesHubSettings?.industriesHubAr,
+      locale,
+    ),
     solutions: {
-      heading: sol?.solutionsHeading ?? "",
-      intro: sol?.solutionsIntro ?? "",
+      heading: pick(isAr ? solAr?.solutionsHeadingAr : sol?.solutionsHeading),
+      intro: pick(isAr ? solAr?.solutionsIntroAr : sol?.solutionsIntro),
     },
   };
 }
@@ -575,14 +594,14 @@ export async function getCompanyProfile(): Promise<CompanyProfile> {
 /** Seconds the site settings stay fresh; they change rarely, so cache longer than content. */
 export const SITE_SETTINGS_REVALIDATE = 3600;
 
-export async function getSiteSettings(): Promise<SiteSettings> {
+export async function getSiteSettings(locale: WpLocale = "en"): Promise<SiteSettings> {
   const data = await wpFetch<Parameters<typeof normalizeSiteSettings>[0]>(
     SITE_SETTINGS,
     {},
     SITE_SETTINGS_REVALIDATE,
     { roots: ["siteSettings"] },
   );
-  return normalizeSiteSettings(data);
+  return normalizeSiteSettings(data, locale);
 }
 
 /** Default social image URL from the CMS SEO settings, or null when unusable. */

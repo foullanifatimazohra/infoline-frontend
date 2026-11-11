@@ -7,6 +7,9 @@
 export type SiteSettingsData = {
   contactEmail: string | null;
   contactPhone: string | null;
+  footerTagline?: string | null;
+  socialHeading?: string | null;
+  legalName?: string | null;
   socialLinks: { platform: string; url: string }[];
 };
 
@@ -46,4 +49,23 @@ export function socialItems(
     url,
     label: labels[platform] ?? platform,
   }));
+}
+
+/**
+ * Tagline as display lines. Editors may break lines themselves; otherwise the
+ * text is split at sentence ends so the footer keeps its designed line-by-line
+ * layout. Splitting is presentational only; no words are added or changed.
+ */
+export function taglineLines(tagline: string | null | undefined): string[] {
+  const text = tagline?.trim();
+  if (!text) return [];
+  const byNewline = text
+    .split(/\r?\n+/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+  if (byNewline.length > 1) return byNewline;
+  return text
+    .split(/(?<=[.!?؟۔])\s+/)
+    .map((l) => l.trim())
+    .filter(Boolean);
 }

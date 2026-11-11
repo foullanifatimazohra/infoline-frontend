@@ -151,6 +151,18 @@ describe("content, EN and AR (verified against fixtures)", () => {
     expect(profile.ar.label).toBe("العربية");
   });
 
+  it("getHubs maps EN/AR to the matching option groups and never mixes them", async () => {
+    const en = await api.getHubs("en");
+    const ar = await api.getHubs("ar");
+    expect(last().operation).toBe("Hubs");
+    expect(last().variables).toEqual({});
+    expect(en.industries).toMatchObject({ heading: "Government", intro: "Sector-specific delivery.", label: "Talk to an expert" });
+    expect(ar.caseStudies).toMatchObject({ heading: "دراسات الحالة", intro: "الإثبات لا الوعود.", url: "/contact" });
+    expect(ar.industries.heading).toBe("القطاع الحكومي");
+    expect(ar.solutions).toEqual({ heading: "تجربة العملاء", intro: "أربع ركائز." });
+    expect(en.solutions.heading).toBe("Customer Experience");
+  });
+
   it("single Solution has no `image` (SOLUTION_BY_URI does not request featuredImage)", async () => {
     const single = await api.getSolution(uris("en").solution, "en");
     const [listed] = (await api.getSolutions("en")).items;
@@ -195,6 +207,13 @@ describe("missing content (verified)", () => {
 
   it("empty options pages resolve to empty strings / nulls", async () => {
     stub.setScenario("empty");
+    for (const l of ["en", "ar"] as const) {
+      expect(await api.getHubs(l)).toEqual({
+        caseStudies: { heading: "", intro: "", ctaHeading: null, description: null, label: null, url: null },
+        industries: { heading: "", intro: "", ctaHeading: null, description: null, label: null, url: null },
+        solutions: { heading: "", intro: "" },
+      });
+    }
     expect(await api.getHubs()).toEqual({
       caseStudies: { heading: "", intro: "", ctaHeading: null, description: null, label: null, url: null },
       industries: { heading: "", intro: "", ctaHeading: null, description: null, label: null, url: null },
@@ -285,6 +304,16 @@ describe("null and partial ACF (verified)", () => {
   it.each(["null-acf", "partial"])("options pages tolerate %s content", async (scenario) => {
     stub.setScenario(scenario);
     expect((await api.getHubs()).caseStudies.heading).toBe("");
+    // blank / null Arabic fields stay empty; English is never substituted
+    expect((await api.getHubs("ar")).caseStudies).toEqual({
+      heading: "",
+      intro: "",
+      ctaHeading: null,
+      description: null,
+      label: null,
+      url: null,
+    });
+    expect((await api.getHubs("ar")).solutions).toEqual({ heading: "", intro: "" });
     expect((await api.getCompanyProfile()).en.file).toBeNull();
   });
 

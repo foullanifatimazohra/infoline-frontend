@@ -28,6 +28,7 @@ vi.mock("@/components/ui/motion", () => {
 
 const locales = { en, ar } as const;
 const SETTINGS: SiteSettingsData = {
+  socialHeading: "CMS heading",
   contactEmail: "connect@infoline.om",
   contactPhone: "+968 2416 2626",
   socialLinks: [
@@ -59,11 +60,12 @@ describe.each(["en", "ar"] as const)("site settings UI (%s)", (locale) => {
       expect(link.getAttribute("href")).toBe(url);
     }
     expect(socialLinks()).toHaveLength(5);
+    expect(screen.getByText("CMS heading")).toBeTruthy();
   });
 
   it("Footer hides the social block entirely when the CMS is unavailable", () => {
     renderIn(locale, <Footer settings={null} columns={{ status: "empty", items: [] }} legal={{ status: "empty", items: [] }} />);
-    expect(screen.queryByText(locales[locale].Footer.connect)).toBeNull();
+    expect(screen.queryByText(/Connect with us|تابعنا على/)).toBeNull();
     expect(socialLinks()).toHaveLength(0);
   });
 

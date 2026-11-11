@@ -339,6 +339,12 @@ export type SiteSettings = {
   contactEmail: string | null;
   /** Display text as entered in the CMS, or null. */
   contactPhone: string | null;
+  /** Footer tagline in the active language; null when the CMS has none (never borrowed from the other language). */
+  footerTagline: string | null;
+  /** Heading above the social links, active language. */
+  socialHeading: string | null;
+  /** Legal entity name for the copyright line, active language. */
+  legalName: string | null;
   /** Only supported platforms with a valid http(s) URL, one per platform. */
   socialLinks: { platform: SocialPlatform; url: string }[];
 };

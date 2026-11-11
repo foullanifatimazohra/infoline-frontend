@@ -91,7 +91,7 @@ export default async function RootLayout({
 }: LayoutProps<"/[locale]">) {
   const locale = await getLocale();
   const [siteSettings, navigation] = await Promise.all([
-    getSiteSettingsSafe(),
+    getSiteSettingsSafe(locale === "ar" ? "ar" : "en"),
     loadNavigation(locale === "ar" ? "ar" : "en"),
   ]);
   return (
