@@ -18,9 +18,10 @@ else record title. Sections are omitted (no static fallback) when the CMS return
 - **Home layout.** Up to 10 logos (the Figma count) keep the original static single row (one nowrap row from
   lg, wrapping only below lg as originally built). More than 10 stay on **one** row as the site's existing logo
   ticker at the Figma logo height (88px); logos are neither shrunk nor wrapped onto extra rows. The Slice 4
-  multi-row wrap was removed. Reduced motion: the ticker stands still (existing component behaviour), so with
-  more than 10 logos only the first ones are visible; the DOM keeps every logo with its alt text. Designer
-  decision needed if a different reduced-motion presentation is wanted.
+  multi-row wrap was removed. Reduced motion (fixed in Slice 6): the ticker is replaced by the single logo set wrapped over as many
+  rows as needed (centred, unclipped, no hidden duplicate set), so every logo stays visible and accessible. The
+  animated single-row ticker is unchanged when motion is allowed. Designer confirmation of the wrapped
+  presentation is still welcome.
 
 ## Not connected (Backend gap)
 - **Home Partners band** (`home/partners.tsx`, two marquee rows): still hardcoded. The `Client`

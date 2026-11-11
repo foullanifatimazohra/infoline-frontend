@@ -10,8 +10,8 @@ import { scrollElementTo } from "../support/motion";
  */
 const pages = [
   { name: "home", path: "", section: "section:has(> ul li img)" },
-  { name: "solutions", path: "/solutions", section: "section:has(ul.flex.w-max)" },
-  { name: "industries", path: "/industries", section: "section:has(ul.flex.w-max)" },
+  { name: "solutions", path: "/solutions", section: "section:has([data-logo-marquee])" },
+  { name: "industries", path: "/industries", section: "section:has([data-logo-marquee])" },
 ] as const;
 
 for (const locale of ["en", "ar"] as const) {
@@ -38,7 +38,7 @@ for (const locale of ["en", "ar"] as const) {
 }
 
 const marqueeX = (page: import("@playwright/test").Page) =>
-  page.locator("ul.flex.w-max").first().evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41);
+  page.locator("[data-logo-marquee=ticker] ul").first().evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41);
 
 test.describe("marquee motion", () => {
   test.describe("motion allowed", () => {
@@ -46,20 +46,31 @@ test.describe("marquee motion", () => {
     test("the track moves", async ({ page }) => {
       await page.goto("/en/solutions");
       await waitForHydration(page);
-      await scrollElementTo(page, page.locator("ul.flex.w-max").first(), 200);
+      await scrollElementTo(page, page.locator("[data-logo-marquee=ticker] ul").first(), 200);
       const a = await marqueeX(page);
       await expect.poll(async () => (await marqueeX(page)) !== a, { timeout: 5000 }).toBe(true);
     });
   });
   test.describe("reduced motion", () => {
     test.use({ reducedMotion: "reduce" });
-    test("the track stands still", async ({ page }) => {
+    // The ticker stops, so every logo is shown wrapped, unclipped and exposed
+    // (a stopped strip would hide everything past the first few).
+    test("the logos are shown wrapped, not as a stopped strip", async ({ page }) => {
       await page.goto("/en/solutions");
       await waitForHydration(page);
-      await scrollElementTo(page, page.locator("ul.flex.w-max").first(), 200);
-      const a = await marqueeX(page);
-      await page.waitForTimeout(800);
-      expect(await marqueeX(page)).toBe(a);
+      const wrapped = page.locator("[data-logo-marquee=wrapped]").first();
+      await expect(wrapped).toBeVisible();
+      await expect(page.locator("[data-logo-marquee=ticker]")).toHaveCount(0);
+      const imgs = wrapped.locator("img");
+      expect(await imgs.count()).toBeGreaterThan(0);
+      await expect(wrapped.locator("img[aria-hidden=true]")).toHaveCount(0);
+      const box = (await wrapped.boundingBox())!;
+      for (const img of await imgs.all()) {
+        const b = (await img.boundingBox())!;
+        expect(b.x).toBeGreaterThanOrEqual(box.x - 1);
+        expect(b.x + b.width).toBeLessThanOrEqual(box.x + box.width + 1);
+      }
+      expect(await wrapped.evaluate((el) => getComputedStyle(el).overflow)).not.toBe("hidden");
     });
   });
 });

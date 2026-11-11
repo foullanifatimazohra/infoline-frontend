@@ -42,7 +42,7 @@ test.describe("Arabic 36px headings use the nearest Tajawal weight (Black 900, H
     ["/ar", /وزارات سلطنة عُمان/, "900"],
     ["/ar", /إذا كنت تفكر بالقطاعات/, "800"],
     ["/ar", /العملاء يشترون خدمتنا/, "900"],
-    ["/ar/industries", /ست مجموعات قطاعية/, "800"],
+    ["/ar/industries", /^القطاع الحكومي$/, "800"], // CMS hub heading (stub)
     ["/ar/industries", /كيف تختلف تجربة العميل/, "900"],
     ["/ar/about", /أن نجعل عمليات العملاء/, "900"],
     ["/ar/case-studies", /تثبيت تشغيل مركز/, "900"],

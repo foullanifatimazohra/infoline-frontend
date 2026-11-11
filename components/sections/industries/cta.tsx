@@ -1,10 +1,15 @@
-import { useTranslations } from "next-intl";
 import { PillButton } from "@/components/sections/home-1/shared";
 import { Reveal } from "@/components/ui/motion";
 import BandVideoBackdrop from "@/components/ui/band-video-backdrop";
+import type { IndustriesCta } from "@/lib/industries";
 
-export default function Cta() {
-  const t = useTranslations("IndustriesPage");
+/**
+ * Closing contact band. Heading, description and button come from the
+ * Industries hub; the band is omitted without a heading, the button without a
+ * label and a valid destination.
+ */
+export default function Cta({ cta }: { cta: IndustriesCta | null }) {
+  if (!cta) return null;
 
   return (
     <section className="bg-white pb-16">
@@ -20,15 +25,17 @@ export default function Cta() {
           <div className="relative z-10 flex flex-col justify-between gap-6 md:items-center lg:flex-row">
             <div className="flex max-w-[874px] flex-col gap-4">
               <h3 className="text-[28px] leading-9 font-extrabold text-white lg:text-[36px] lg:leading-11">
-                {t("cta.title")}
+                {cta.heading}
               </h3>
-              <p className="text-[16px] leading-6 text-slate-100">
-                {t("cta.description")}
-              </p>
+              {cta.description ? (
+                <p className="text-[16px] leading-6 text-slate-100">{cta.description}</p>
+              ) : null}
             </div>
-            <PillButton href={t("cta.button.href")} variant="outline">
-              {t("cta.button.label")}
-            </PillButton>
+            {cta.button ? (
+              <PillButton href={cta.button.href} variant="outline">
+                {cta.button.label}
+              </PillButton>
+            ) : null}
           </div>
         </Reveal>
       </div>

@@ -26,6 +26,7 @@ import {
   normalizeCaseStudy,
   normalizeSolution,
   normalizeIndustry,
+  normalizeImage,
   normalizeClient,
   normalizeCareer,
   normalizePostListItem,
@@ -45,6 +46,7 @@ import type {
   CaseStudy,
   Solution,
   Industry,
+  IndustryListItem,
   Client,
   Hubs,
   Career,
@@ -332,18 +334,22 @@ export async function getIndustry(
 
 export async function getIndustries(
   locale: WpLocale = "en",
-  first = 12,
-): Promise<Paginated<Pick<Industry, "title" | "uri" | "intro" | "image">>> {
+  first = 100,
+): Promise<Paginated<IndustryListItem>> {
+  type RawMedia = { node?: { sourceUrl?: string | null; altText?: string | null } | null } | null;
   const data = await wpFetch<{
     industries: {
       nodes: {
+        databaseId: number | null;
         title: string | null;
         uri: string | null;
+        featuredImage: RawMedia;
         industryCoreContent: {
           industryIntro: string | null;
-          heroImage:
-            | { node?: { sourceUrl?: string | null; altText?: string | null } | null }
-            | null;
+          heroImage: RawMedia;
+          ctaLabel: string | null;
+          ctaUrl: string | null;
+          procurementItems: { itemTitle: string | null }[] | null;
         } | null;
       }[];
     };
@@ -352,8 +358,15 @@ export async function getIndustries(
       query Industries($first: Int, $language: LanguageCodeFilterEnum) {
         industries(first: $first, where: { language: $language }) {
           nodes {
+            databaseId
             title
             uri
+            featuredImage {
+              node {
+                sourceUrl
+                altText
+              }
+            }
             industryCoreContent {
               industryIntro
               heroImage {
@@ -361,6 +374,11 @@ export async function getIndustries(
                   sourceUrl
                   altText
                 }
+              }
+              ctaLabel
+              ctaUrl
+              procurementItems {
+                itemTitle
               }
             }
           }
@@ -372,23 +390,22 @@ export async function getIndustries(
     { roots: ["industries"] },
   );
   return {
-    items: wpNodes(data.industries, "industries").flatMap((n) =>
-      n.uri
-        ? [
-            {
-              title: n.title ?? "",
-              uri: n.uri,
-              intro: n.industryCoreContent?.industryIntro ?? null,
-              image: n.industryCoreContent?.heroImage?.node?.sourceUrl
-                ? {
-                    src: n.industryCoreContent.heroImage.node.sourceUrl,
-                    alt: n.industryCoreContent.heroImage.node.altText ?? "",
-                  }
-                : null,
-            },
-          ]
-        : [],
-    ),
+    items: wpNodes(data.industries, "industries").flatMap((n) => {
+      if (!n.uri) return [];
+      const core = n.industryCoreContent;
+      return [
+        {
+          databaseId: n.databaseId ?? 0,
+          title: n.title ?? "",
+          uri: n.uri,
+          intro: core?.industryIntro ?? null,
+          image: normalizeImage(core?.heroImage),
+          featuredImage: normalizeImage(n.featuredImage),
+          cta: { label: core?.ctaLabel ?? null, url: core?.ctaUrl ?? null },
+          procurementTitles: (core?.procurementItems ?? []).map((p) => p.itemTitle ?? ""),
+        },
+      ];
+    }),
     nextPage: null,
   };
 }

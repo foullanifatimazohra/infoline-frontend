@@ -15,18 +15,7 @@ import { Eyebrow } from "@/components/sections/home-1/shared";
 import Button from "@/components/ui/button";
 import { MaskText, Stagger, StaggerItem } from "@/components/ui/motion";
 
-type Sector = {
-  id: string;
-  number: string;
-  icon: string;
-  image: string;
-  title: string;
-  headline: string;
-  summary: string;
-  summaryTitle: string;
-  tags: string[];
-  cta: { label: string; href: string };
-};
+import type { IndustriesPageData, SectorCard as Sector } from "@/lib/industries";
 
 /** Sticky pin line in px — Tailwind `top-[6.5rem]` on each article. */
 const PIN = 104;
@@ -35,12 +24,25 @@ const PERSPECTIVE = 500;
 /** Tilt (deg) around the horizontal axis when a card first enters the viewport. */
 const ENTER_TILT = 20;
 
-export default function Sectors() {
+/**
+ * The sector stack. Every card is a CMS industry (title, summary, tags, photo,
+ * button); a part the CMS leaves empty is omitted, never replaced by static copy.
+ * The section title is the Industries hub heading. The card headline and icon
+ * have no field in the contract (docs/backend/industries-cms-handoff.md).
+ */
+export default function Sectors({
+  status,
+  sectors,
+  heading,
+}: {
+  status: IndustriesPageData["status"];
+  sectors: Sector[];
+  heading: string | null;
+}) {
   const isDesktop = useMediaQuery("(min-width: 1024px)");
   const reduce = useReducedMotion();
   const tiltEnabled = isDesktop && !reduce;
   const t = useTranslations("IndustriesPage");
-  const sectors = t.raw("sectors.items") as Sector[];
 
   /**
    * Deep-link correction (e.g. /industries#sec-telecom from the home grid).
@@ -95,6 +97,17 @@ export default function Sectors() {
 
   return (
     <section className="bg-white pb-12">
+      {status !== "cms" ? (
+        <div className="mx-auto w-full max-w-360 px-6 pt-4 lg:px-10 xl:px-20">
+          <p
+            role="status"
+            data-industries-state={status}
+            className="border-t border-b border-grey-300 py-8 text-[16px] leading-6 text-slate-600"
+          >
+            {t(status === "empty" ? "states.empty" : "states.unavailable")}
+          </p>
+        </div>
+      ) : (
       <div className="mx-auto w-full max-w-360 px-6 lg:px-10 xl:px-20">
         {/* Header */}
         <Stagger
@@ -106,20 +119,15 @@ export default function Sectors() {
             <Eyebrow className="mb-4">
               {t("sectors.eyebrow")}
             </Eyebrow>
-            <MaskText
-              as="h2"
-              className="max-w-[16ch] text-[32px] leading-[1.1] font-extrabold text-slate-900 lg:text-[36px] lg:leading-11"
-              segments={[{ text: t("sectors.title") }]}
-              amount={0.5}
-              duration={0.8}
-            />
-          </StaggerItem>
-          <StaggerItem
-            as="p"
-            direction="end"
-            className="max-w-[557px] text-[16px] leading-6 text-slate-600"
-          >
-            {t("sectors.description")}
+            {heading ? (
+              <MaskText
+                as="h2"
+                className="max-w-[16ch] text-[32px] leading-[1.1] font-extrabold text-slate-900 lg:text-[36px] lg:leading-11"
+                segments={[{ text: heading }]}
+                amount={0.5}
+                duration={0.8}
+              />
+            ) : null}
           </StaggerItem>
         </Stagger>
 
@@ -131,10 +139,12 @@ export default function Sectors() {
               sector={s}
               imageFirst={i % 2 === 0}
               tiltEnabled={tiltEnabled}
+              summaryLabel={t("sectors.summaryLabel")}
             />
           ))}
         </div>
       </div>
+      )}
     </section>
   );
 }
@@ -143,10 +153,12 @@ function SectorCard({
   sector: s,
   imageFirst,
   tiltEnabled,
+  summaryLabel,
 }: {
   sector: Sector;
   imageFirst: boolean;
   tiltEnabled: boolean;
+  summaryLabel: string;
 }) {
   const ref = useRef<HTMLElement>(null);
   // 0 while the card's top edge is at the viewport bottom, 1 once it reaches
@@ -183,13 +195,21 @@ function SectorCard({
                 !imageFirst ? "lg:order-1" : "lg:order-2"
               }`}
             >
-              <Image
-                src={s.image}
-                alt={s.title}
-                width={378}
-                height={458}
-                className="h-[280px] w-full rounded-lg object-cover lg:h-[458px]"
-              />
+              {s.image ? (
+                <Image
+                  src={s.image.src}
+                  alt={s.image.alt}
+                  width={378}
+                  height={458}
+                  className="h-[280px] w-full rounded-lg object-cover lg:h-[458px]"
+                />
+              ) : (
+                // No usable CMS photo: keep the card's geometry, show no substitute art.
+                <div
+                  aria-hidden
+                  className="h-[280px] w-full rounded-lg bg-slate-100 lg:h-[458px]"
+                />
+              )}
             </div>
 
             {/* Content */}
@@ -209,20 +229,20 @@ function SectorCard({
                   {s.title}
                 </h3>
               </div>
-              <p className="text-[16px] leading-6 font-medium text-slate-900">
-                {s.headline}
-              </p>
               <hr className="border-[#cfd8dc]" />
-              <div className="flex flex-col gap-4">
-                <p className="text-[12px] leading-4 font-medium uppercase tracking-[1.5px] text-slate-400">
-                  {s.summaryTitle}
-                </p>
-                <p className="max-w-[721px] text-[14px] leading-5 text-[#455A64]">
-                  {s.summary}
-                </p>
-              </div>
+              {s.summary ? (
+                <div className="flex flex-col gap-4">
+                  <p className="text-[12px] leading-4 font-medium uppercase tracking-[1.5px] text-slate-400">
+                    {summaryLabel}
+                  </p>
+                  <p className="max-w-[721px] text-[14px] leading-5 text-[#455A64]">
+                    {s.summary}
+                  </p>
+                </div>
+              ) : null}
 
               {/* Tags */}
+              {s.tags.length ? (
               <Stagger
                 as="div"
                 className="flex flex-wrap gap-x-2 gap-y-3"
@@ -243,7 +263,9 @@ function SectorCard({
                   </StaggerItem>
                 ))}
               </Stagger>
+              ) : null}
 
+              {s.cta ? (
               <div>
                 <Button
                   href={s.cta.href}
@@ -257,6 +279,7 @@ function SectorCard({
                   {s.cta.label}
                 </Button>
               </div>
+              ) : null}
             </div>
           </div>
       </motion.div>

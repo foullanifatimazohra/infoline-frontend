@@ -7,7 +7,6 @@
       "eyebrow": "Industries",
       "titleLead": "Trusted operations, shaped for",
       "titleAccent": "your sector",
-      "description": "Every sector has different service, regulatory and demand pressures. We bring local understanding and a trusted operating model shaped around your reality, not a generic template.",
       "primaryCta": {
         "label": "Talk to an expert",
         "href": "/contact"
@@ -21,8 +20,6 @@
     },
     "sectors": {
       "eyebrow": "Sectors we serve",
-      "title": "Six sector groups",
-      "description": "Service level, quality, workforce, data, governance and technology stay constant as disciplines, but how they are applied changes by sector. Infoline's current portfolio spans six sector groups.",
       "items": [
         {
           "id": "telecom",
@@ -149,16 +146,8 @@
             "href": "/contact"
           }
         }
-      ]
-    },
-    "cta": {
-      "eyebrow": "Your sector. Your operating reality",
-      "title": "Your sector. Your operating reality",
-      "description": "Tell us where service is under pressure and we will start from there.",
-      "button": {
-        "label": "Talk to an expert",
-        "href": "/contact"
-      }
+      ],
+      "summaryLabel": "what we run here"
     },
     "faq": {
       "eyebrow": "Common questions",
@@ -211,6 +200,10 @@
           "alt": "Oman Post"
         }
       ]
+    },
+    "states": {
+      "empty": "No sectors are published yet. Please check back soon.",
+      "unavailable": "Sectors are temporarily unavailable. Please try again shortly."
     }
   },
   "SolutionsPage": {

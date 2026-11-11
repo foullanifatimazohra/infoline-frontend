@@ -33,6 +33,8 @@ async function renderClients(n: number) {
 beforeEach(() => {
   getClientLogosSafe.mockReset();
   vi.stubGlobal("IntersectionObserver", class { observe() {} unobserve() {} disconnect() {} });
+  // The ticker reads prefers-reduced-motion (jsdom has no matchMedia): motion allowed.
+  vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
 });
 afterEach(cleanup);
 

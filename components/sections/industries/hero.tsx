@@ -5,15 +5,22 @@ import { Reveal, Stagger, StaggerItem, MaskText } from "@/components/ui/motion";
 import { Link } from "@/i18n/navigation";
 import HeroVideo from "@/components/sections/industries/hero-video";
 
-type Sector = {
-  id: string;
-  number: string;
-  title: string;
-};
+import type { SectorCard } from "@/lib/industries";
 
-export default function Hero() {
+/**
+ * Industries hero. The paragraph is the Industries hub intro and the numbered
+ * index lists the CMS industries; each is omitted when the CMS has no value.
+ * The headline's lead/accent split is typographic structure the hub contract
+ * cannot express (one `hubHeading` string), so it stays in the locale files.
+ */
+export default function Hero({
+  sectors,
+  intro,
+}: {
+  sectors: Pick<SectorCard, "id" | "number" | "title">[];
+  intro: string | null;
+}) {
   const t = useTranslations("IndustriesPage");
-  const sectors = t.raw("sectors.items") as Sector[];
 
   return (
     <section className="relative flex min-h-160 items-center overflow-hidden lg:min-h-[640px]">
@@ -64,12 +71,14 @@ export default function Hero() {
               duration={0.95}
             />
 
-            <StaggerItem
-              as="p"
-              className="mt-6 max-w-[641px] text-[16px] leading-7 text-[#CFD8DC] lg:text-[18px]"
-            >
-              {t("hero.description")}
-            </StaggerItem>
+            {intro ? (
+              <StaggerItem
+                as="p"
+                className="mt-6 max-w-[641px] text-[16px] leading-7 text-[#CFD8DC] lg:text-[18px]"
+              >
+                {intro}
+              </StaggerItem>
+            ) : null}
 
             <StaggerItem className="mt-10 flex flex-wrap items-center gap-4">
               <PillButton href={t("hero.primaryCta.href")} size="lg">
@@ -79,6 +88,7 @@ export default function Hero() {
           </Stagger>
 
           {/* Right column: numbered sector index (deep-links into the stack) */}
+          {sectors.length ? (
           <div className="w-full">
             <Reveal
               as="p"
@@ -101,7 +111,7 @@ export default function Hero() {
                   {/* Plain anchor for the in-page hash target (native scroll,
                       no locale prefixing). */}
                   <Link
-                    href={`#sec-${s.id}`}
+                    href={`#sec-${encodeURIComponent(s.id)}`}
                     className="group flex items-center gap-2.5 border-b border-[rgba(224,224,224,0.12)] py-3 text-[13px] transition-[background-color,transform] duration-300 [transition-timing-function:cubic-bezier(.16,1,.3,1)] hover:bg-white/[.02] hover:translate-x-3 rtl:hover:-translate-x-3"
                   >
                     <span className="text-[13px] leading-4 uppercase tracking-[1.5px] tabular-nums text-slate-400 group-hover:text-brandblue-400">
@@ -115,6 +125,7 @@ export default function Hero() {
               ))}
             </Stagger>
           </div>
+          ) : null}
         </div>
       </div>
       <MainBackground tone="translucent" />

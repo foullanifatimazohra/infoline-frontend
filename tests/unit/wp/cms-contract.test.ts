@@ -125,7 +125,7 @@ describe("content, EN and AR (verified against fixtures)", () => {
       expect((await api.getServices(locale)).items).toHaveLength(1);
       expect((await api.getCaseStudies(locale)).items).toHaveLength(3); // the listing carries the full story fields
       expect((await api.getSolutions(locale)).items).toHaveLength(1);
-      expect((await api.getIndustries(locale)).items).toHaveLength(1);
+      expect((await api.getIndustries(locale)).items).toHaveLength(6); // synthetic sectors, per locale
       expect(await api.getClients(locale)).toHaveLength(1);
       expect(await api.getCareers(locale)).toHaveLength(1);
       expect(await api.getPosts(locale)).toHaveLength(1);
@@ -294,7 +294,7 @@ describe("null and partial ACF (verified)", () => {
       heroMetrics: [],
       image: null,
     });
-    expect((await api.getIndustries("en")).items[0]).toMatchObject({ intro: null, image: null });
+    expect((await api.getIndustries("en")).items[0]).toMatchObject({ intro: null, image: null, featuredImage: null, procurementTitles: [] });
     expect((await api.getCareers("en"))[0]).toMatchObject({ location: null, discipline: null, jobType: null });
     expect((await api.getClients("en"))[0].logo).toBeNull();
     const [post] = await api.getPosts("en");

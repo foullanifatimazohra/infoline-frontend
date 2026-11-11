@@ -971,6 +971,8 @@ for (const [scenario, state] of [
 
 test.describe("home clients scenario many-clients (18 logos)", () => {
   test.describe.configure({ mode: "serial" });
+  // The default project reduces motion; the ticker structure needs motion allowed.
+  test.use({ reducedMotion: "no-preference" });
 
   test.beforeAll(async () => {
     await useScenario("many-clients");
@@ -1025,13 +1027,102 @@ test.describe("home clients scenario many-clients (18 logos)", () => {
   });
   test.describe("reduced motion", () => {
     test.use({ reducedMotion: "reduce" });
-    test("the ticker stands still", async ({ page }) => {
-      await page.goto("/en", { timeout: 45_000 });
-      await waitForHydration(page);
-      await scrollElementTo(page, track(page), 200);
-      const a = await trackX(page);
-      await page.waitForTimeout(800);
-      expect(await trackX(page)).toBe(a);
-    });
+    for (const width of [1440, 390]) {
+      test(`@${width}: all 18 logos stay reachable (wrapped, unclipped, no duplicate set, no overflow)`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto("/en", { timeout: 45_000 });
+        await waitForHydration(page);
+        const wrapped = page.locator("[data-logo-marquee=wrapped]");
+        await expect(wrapped).toHaveCount(1);
+        await expect(page.locator("[data-logo-marquee=ticker]")).toHaveCount(0);
+        await scrollElementTo(page, wrapped, 200);
+        const imgs = wrapped.locator("img");
+        await expect(imgs).toHaveCount(18); // one set
+        await expect(wrapped.locator("img[aria-hidden=true]")).toHaveCount(0);
+        const box = (await wrapped.boundingBox())!;
+        for (const img of await imgs.all()) {
+          await img.scrollIntoViewIfNeeded();
+          const b = (await img.boundingBox())!;
+          expect(b.x).toBeGreaterThanOrEqual(box.x - 1);
+          expect(b.x + b.width).toBeLessThanOrEqual(box.x + box.width + 1);
+          await expect(img).toBeVisible();
+          await expect(img).toHaveAttribute("alt", /S/);
+        }
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+      });
+    }
   });
 });
+
+/**
+ * /[locale]/industries against the CMS scenarios: a dynamic record count, no
+ * records, a failing CMS and CMS records whose optional fields are all empty.
+ * Whatever the CMS says is what the page shows: no static sector copy ever
+ * takes its place, and the layout never overflows.
+ */
+type IndustriesScenario = { name: string; cards: number | "partial"; state: "empty" | "error" | null };
+const INDUSTRIES_SCENARIOS: IndustriesScenario[] = [
+  { name: "many-industries", cards: 9, state: null },
+  { name: "empty", cards: 0, state: "empty" },
+  { name: "graphql-error", cards: 0, state: "error" },
+  { name: "partial", cards: "partial", state: null },
+];
+
+for (const scenario of INDUSTRIES_SCENARIOS) {
+  test.describe(`industries scenario ${scenario.name}`, () => {
+    test.describe.configure({ mode: "serial" });
+
+    test.beforeAll(async () => {
+      await useScenario(scenario.name);
+      await startServer();
+    });
+    test.afterAll(async () => {
+      await stopServer();
+      await stubAdmin("/__reset", {});
+    });
+
+    for (const locale of locales) {
+      for (const width of [1440, 390]) {
+        test(`${locale} @${width}`, async ({ page }) => {
+          await page.setViewportSize({ width, height: 900 });
+          await page.goto(`/${locale}/industries`, { timeout: 45_000 });
+          await waitForHydration(page);
+          const cards = page.locator("article[id^='sec-']");
+          const t = messages[locale].IndustriesPage;
+          const retired = t.sectors.items;
+          const text = (await page.locator("main").innerText()).replace(/\s+/g, " ");
+
+          if (scenario.cards === "partial") {
+            // One record with every optional field empty: a bare card, no placeholder art or text.
+            await expect(cards).toHaveCount(1);
+            await expect(cards.first().locator("h3")).toBeVisible();
+            await expect(cards.first().locator("a")).toHaveCount(0);
+            await expect(cards.first().locator("img")).toHaveCount(0);
+            await expect(cards.first()).not.toContainText(t.sectors.summaryLabel);
+          } else {
+            await expect(cards).toHaveCount(scenario.cards);
+          }
+          if (scenario.cards === 9) {
+            await expect(page.locator("main > section").first().locator("ul a")).toHaveCount(9);
+            await expect(cards.nth(8).locator("h3")).toBeVisible();
+            await expect(cards.nth(8)).toContainText("09");
+          }
+          if (scenario.state) {
+            await expect(page.locator(`[data-industries-state=${scenario.state}]`)).toHaveText(
+              scenario.state === "empty" ? t.states.empty : t.states.unavailable,
+            );
+            await expect(page.locator("main > section").first().locator("ul a")).toHaveCount(0);
+          }
+          // Never the retired static card copy, whatever the CMS did. (Titles are not
+          // checked: the static, non-CMS FAQ answer legitimately names the sectors.)
+          for (const s of retired) {
+            expect(text).not.toContain(s.headline);
+            expect(text).not.toContain(s.summary.slice(0, 40));
+          }
+          expect(text).not.toMatch(/\[[^\]]*\]|undefined|\bnull\b/);
+          expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+        });
+      }
+    }
+  });
+}

@@ -149,6 +149,22 @@ export type Industry = {
   proof: { metric: string | null; point: string | null };
 };
 
+/**
+ * One row of the industries listing: the fields the Industries page needs.
+ * `featuredImage` is the card photo (378x458 in the live CMS); `image` is the
+ * ACF `heroImage` (a small placeholder today).
+ */
+export type IndustryListItem = {
+  databaseId: number;
+  title: string;
+  uri: string;
+  intro: string | null;
+  image: ImageField | null;
+  featuredImage: ImageField | null;
+  cta: Cta;
+  procurementTitles: string[];
+};
+
 /* ------------------------------------------------------------------ */
 /* Client — clientContent                                              */
 /* ------------------------------------------------------------------ */

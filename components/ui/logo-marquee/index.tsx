@@ -2,12 +2,8 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import {
-  motion,
-  useMotionValue,
-  useAnimationFrame,
-  useReducedMotion,
-} from "framer-motion";
+import { motion, useMotionValue, useAnimationFrame } from "framer-motion";
+import { useMediaQuery } from "@/hooks/use-media-query";
 
 export type LogoItem = {
   src: string;
@@ -38,7 +34,10 @@ export default function LogoMarquee({
 
   const [inView, setInView] = useState(false);
   const [hovered, setHovered] = useState(false);
-  const prefersReducedMotion = useReducedMotion();
+  // Like `useMediaQuery`'s first render, false until mounted, so the server markup
+  // (the ticker) always matches hydration; a reduced-motion visitor then gets the
+  // wrapped list (reading framer's useReducedMotion during render would mismatch).
+  const prefersReducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
 
   const x = useMotionValue(0);
   // Width of one (un-duplicated) logo set — the wrap distance.
@@ -80,12 +79,45 @@ export default function LogoMarquee({
 
   if (!logos.length) return null;
 
+  // Reduced motion: the ticker stops, so a clipped strip would hide every logo
+  // past the first few (the CMS can return any number). Show the one real set
+  // wrapped over as many rows as needed: nothing is clipped, every logo is
+  // reachable, and there is no duplicate set to hide from assistive tech.
+  if (prefersReducedMotion) {
+    return (
+      <div
+        ref={containerRef}
+        data-logo-marquee="wrapped"
+        className={`relative w-full ${className}`}
+        dir="ltr"
+        style={{ ["--gap" as string]: gap }}
+      >
+        <ul className="flex w-full flex-wrap items-center justify-center gap-x-(--gap) gap-y-8">
+          {logos.map((logo, i) => (
+            <li key={`${logo.src}-${i}`} className="flex-none">
+              <Image
+                src={logo.src}
+                alt={logo.alt}
+                width={logo.width ?? imageWidth}
+                height={logo.height ?? imageHeight}
+                loading="lazy"
+                decoding="async"
+                className="h-22 w-auto object-contain transition"
+              />
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  }
+
   // Duplicate once so the wrap is invisible.
   const track = [...logos, ...logos];
 
   return (
     <div
       ref={containerRef}
+      data-logo-marquee="ticker"
       className={`relative w-full overflow-hidden ${className}`}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}

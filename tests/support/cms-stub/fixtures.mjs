@@ -338,15 +338,70 @@ function industry(locale, variant) {
   };
 }
 
-const industryListItem = (locale, variant) => {
-  const i = industry(locale, variant);
-  const core = i.industryCoreContent;
+/** Synthetic sectors for the Industries listing (the first is the by-URI one). */
+const SECTORS = {
+  en: [
+    ["Government", "government", "Citizen services that scale."],
+    ["Telecom", "telecom", "High-volume care and retention."],
+    ["Banking", "banking", "Regulated, auditable service."],
+    ["Utilities", "utilities", "Billing and outage peaks."],
+    ["Logistics", "logistics", "Time-sensitive journeys."],
+    ["Retail", "retail", "Orders, returns and campaigns."],
+  ],
+  ar: [
+    ["القطاع الحكومي", "government", "خدمات المواطنين على نطاق واسع."],
+    ["الاتصالات", "telecom", "رعاية وحفاظ بكميات كبيرة."],
+    ["المصارف", "banking", "خدمة منظمة وقابلة للتدقيق."],
+    ["المرافق", "utilities", "ذروة الفوترة والانقطاعات."],
+    ["النقل", "logistics", "رحلات حساسة للوقت."],
+    ["التجزئة", "retail", "الطلبات والمرتجعات والحملات."],
+  ],
+};
+const TAGS = { en: ["Secure data", "24/7 cover", "Clear escalation"], ar: ["بيانات آمنة", "تغطية دائمة", "تصعيد واضح"] };
+
+/** Scenario name: nine published industries in each language (dynamic record counts). */
+export const MANY_INDUSTRIES = "many-industries";
+
+const industryListItem = (locale, variant, n = 0) => {
+  const [title, slug, intro] = SECTORS[locale][n % SECTORS[locale].length];
+  const suffix = n >= SECTORS[locale].length ? `-${n + 1}` : "";
+  const base = {
+    databaseId: (locale === "ar" ? 200 : 100) + n,
+    title: suffix ? `${title} ${n + 1}` : title,
+    uri: `${prefix(locale)}/industry/${slug}${suffix}/`,
+  };
+  if (variant === "null-acf") return { ...base, featuredImage: null, industryCoreContent: null };
+  if (variant === "partial") {
+    return {
+      ...base,
+      featuredImage: null,
+      industryCoreContent: {
+        industryIntro: null,
+        heroImage: null,
+        ctaLabel: null,
+        ctaUrl: null,
+        procurementItems: null,
+      },
+    };
+  }
   return {
-    title: i.title,
-    uri: i.uri,
-    industryCoreContent: core && { industryIntro: core.industryIntro, heroImage: core.heroImage },
+    ...base,
+    featuredImage: img("industry", title),
+    industryCoreContent: {
+      industryIntro: intro,
+      heroImage: img("industry", title),
+      ctaLabel: T[locale].cta,
+      ctaUrl: "/contact",
+      procurementItems: TAGS[locale].map((itemTitle) => ({ itemTitle })),
+    },
   };
 };
+const industryList = (locale, variant) =>
+  variant === MANY_INDUSTRIES
+    ? Array.from({ length: 9 }, (_, n) => industryListItem(locale, "full", n))
+    : variant === "full"
+      ? SECTORS[locale].map((_, n) => industryListItem(locale, variant, n))
+      : [industryListItem(locale, variant)];
 
 /* --------------------------------- Clients -------------------------------- */
 
@@ -1033,7 +1088,7 @@ const OPERATIONS = {
   }),
   IndustryByUri: (v, variant) => ({ industry: byUri(industry, "industry", v, variant) }),
   Industries: (v, variant) => ({
-    industries: list(variant === "empty" ? [] : [industryListItem(localeOfLanguage(v), variant)]),
+    industries: list(variant === "empty" ? [] : industryList(localeOfLanguage(v), variant)),
   }),
   Clients: (v, variant) => ({
     clients: list(
@@ -1095,7 +1150,9 @@ export function resolve(operation, variables, variant = "full") {
   if (!build) return undefined;
   // Every other operation sees the scenario as plain `full` data.
   const effective =
-    (isInsightScenario(variant) && !INSIGHT_OPERATIONS.has(operation)) || (variant === MANY_CLIENTS && operation !== "Clients")
+    (isInsightScenario(variant) && !INSIGHT_OPERATIONS.has(operation)) ||
+    (variant === MANY_CLIENTS && operation !== "Clients") ||
+    (variant === MANY_INDUSTRIES && operation !== "Industries")
       ? "full"
       : variant;
   return build(variables ?? {}, effective);
