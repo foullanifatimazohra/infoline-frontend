@@ -824,3 +824,34 @@ for (const name of ["graphql-error", "partial-errors", "http-error", "malformed-
   blogScenario(name, "error");
 }
 blogScenario("empty", "not-found");
+
+/**
+ * Legal pages, scenario `partial`: the CMS has the English page but no Arabic
+ * translation. Arabic must be a real 404, never the English copy.
+ */
+test.describe("legal pages, scenario partial (no Arabic translation)", () => {
+  test.describe.configure({ mode: "serial" });
+  test.beforeAll(async () => {
+    await useScenario("partial");
+    await startServer();
+  });
+  test.afterAll(async () => {
+    await stopServer();
+    await stubAdmin("/__reset", {});
+  });
+
+  for (const slug of ["privacy-policy", "terms-and-conditions"]) {
+    test(`${slug}: en renders, ar is a 404 without English fallback`, async ({ request }) => {
+      const en = await request.get(`/en/${slug}`, { timeout: 45_000 });
+      expect(en.status()).toBe(200);
+      expect(h1Text(await en.text())).not.toBe("");
+
+      const ar = await request.get(`/ar/${slug}`, { timeout: 45_000 });
+      expect(ar.status()).toBe(404);
+      const html = await ar.text();
+      expect(html).not.toContain("data-cms-body");
+      expect(html).not.toContain("Stub English");
+      expect(h1Text(html)).not.toMatch(/Privacy Policy|Terms & Conditions/);
+    });
+  }
+});

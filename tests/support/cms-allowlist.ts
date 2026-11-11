@@ -10,6 +10,8 @@ export const ALLOWED_CMS_OPERATIONS: readonly string[] = [
   "Posts", // /[locale]/blog/[slug] locale check
   "PostBySlug", // /[locale]/blog/[slug] (CMS posts)
   "SiteSettings", // layout footer + /[locale]/contact (contact details, social links)
+  "DefaultSocialImage", // root metadata: default Open Graph / Twitter image
+  "LegalPageByUri", // /[locale]/privacy-policy and /[locale]/terms-and-conditions
 ];
 
 /**

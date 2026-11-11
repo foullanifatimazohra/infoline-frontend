@@ -464,6 +464,41 @@ function defaultSocialImage(variant) {
   };
 }
 
+/** Legal pages (Privacy Policy, Terms): one English page whose `translation(language: AR)` is the Arabic one. */
+const LEGAL = {
+  "/privacy-policy": {
+    en: {
+      title: "Privacy Policy",
+      content: "<p>Stub intro: how Infoline handles personal data.</p><h2>Data we collect</h2><p>Stub English privacy body.</p><ul><li>Contact details</li></ul>",
+    },
+    ar: {
+      title: "سياسة الخصوصية",
+      content: "<p>مقدمة تجريبية: كيف تتعامل إنفولاين مع البيانات الشخصية.</p><h2>البيانات التي نجمعها</h2><p>نص تجريبي عربي لسياسة الخصوصية.</p>",
+    },
+  },
+  "/terms-and-conditions": {
+    en: {
+      title: "Terms & Conditions",
+      content: "<p>Stub intro: the terms of using this site.</p><h2>Use of the site</h2><p>Stub English terms body.</p>",
+    },
+    ar: {
+      title: "الشروط والأحكام",
+      content: "<p>مقدمة تجريبية: شروط استخدام هذا الموقع.</p><h2>استخدام الموقع</h2><p>نص تجريبي عربي للشروط والأحكام.</p>",
+    },
+  },
+};
+
+/**
+ * Variants: empty = no such page; null-acf = page without usable fields;
+ * partial = English page whose Arabic translation does not exist.
+ */
+function legalPage(variables, variant) {
+  const page = LEGAL[variables?.uri];
+  if (!page || variant === "empty") return { page: null };
+  if (variant === "null-acf") return { page: { title: null, content: null, translation: null } };
+  return { page: { ...page.en, translation: variant === "partial" ? null : page.ar } };
+}
+
 function companyProfile(variant) {
   const file = (name, size) => ({
     node: {
@@ -861,6 +896,7 @@ const OPERATIONS = {
   CompanyProfile: (_v, variant) => companyProfile(variant),
   SiteSettings: (_v, variant) => siteSettings(variant),
   DefaultSocialImage: (_v, variant) => defaultSocialImage(variant),
+  LegalPageByUri: legalPage,
   Insights: insightsList,
   InsightByUri: insightByUri,
   InsightTypes: (_v, variant) => ({

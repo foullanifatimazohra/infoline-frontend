@@ -3,8 +3,8 @@ import { messages, dirFor } from "../support/messages";
 
 /**
  * About › "Who we are" — copy plus the three-window photo composition
- * (outer windows high, middle window offset down; right third of the photo in
- * the left window, left third in the right window, per Figma).
+ * (outer windows high, middle window offset down). Per Figma (d697a8b) one
+ * horizontally mirrored photo runs continuously across the three windows.
  */
 const viewports = [
   { name: "desktop", width: 1440, height: 900 },
@@ -42,16 +42,29 @@ for (const locale of ["en", "ar"] as const) {
         els.map((el) => {
           const img = el.getBoundingClientRect();
           const win = el.parentElement!.parentElement!.getBoundingClientRect();
-          return { imgLeft: img.left, winW: win.width, winH: win.height, loaded: (el as HTMLImageElement).naturalWidth > 0 };
+          return {
+            imgLeft: img.left,
+            imgW: img.width,
+            winW: win.width,
+            winH: win.height,
+            mirrored: getComputedStyle(el.parentElement!).transform,
+            loaded: (el as HTMLImageElement).naturalWidth > 0,
+          };
         }),
       );
       const [left, mid, right] = slices;
       expect(slices.every((s) => s.loaded)).toBe(true);
-      // Photo offsets: the left window shows the photo's right third (image
-      // shifted left), the right window its left third, the middle the centre.
-      const step = (352 / 167) * left.winW;
-      expect(Math.abs(mid.imgLeft - left.imgLeft - step)).toBeLessThan(2);
-      expect(Math.abs(right.imgLeft - mid.imgLeft - step)).toBeLessThan(2);
+      // One continuous photo: every slice holds the same full-width image,
+      // shifted back by its own window offset, so all three share one origin and
+      // width (a stitched or re-shifted composition would break this).
+      expect(Math.abs(mid.imgLeft - left.imgLeft)).toBeLessThan(2);
+      expect(Math.abs(right.imgLeft - mid.imgLeft)).toBeLessThan(2);
+      expect(Math.abs(mid.imgW - left.imgW)).toBeLessThan(2);
+      expect(Math.abs(right.imgW - left.imgW)).toBeLessThan(2);
+      // The windows tile the photo's width (3 columns of 167 in 519).
+      expect(Math.abs(left.imgW - (519 / 167) * left.winW)).toBeLessThan(2);
+      // Mirrored horizontally (matrix(-1, 0, 0, 1, 0, 0)).
+      expect(slices.every((s) => s.mirrored.startsWith("matrix(-1,"))).toBe(true);
 
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

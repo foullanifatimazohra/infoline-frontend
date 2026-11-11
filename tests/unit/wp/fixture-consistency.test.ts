@@ -31,6 +31,7 @@ const BY_URI: Record<string, "service" | "caseStudy" | "solution" | "industry" |
 
 function variablesFor(operation: string, locale: "en" | "ar") {
   if (operation in BY_URI) return { uri: uris(locale)[BY_URI[operation]] };
+  if (operation === "LegalPageByUri") return { uri: "/privacy-policy" };
   if (operation === "PostBySlug") return { id: uris(locale).postSlug };
   // Term-side operations take no language: both locales ask the same question.
   if (operation === "InsightTypeInsights") return { slug: "article" };
@@ -42,8 +43,8 @@ const ARABIC = /[؀-ۿ]/;
 
 describe("EN/AR fixture consistency", () => {
   it("covers every operation the stub knows", () => {
-    // 14 original operations + 6 Insight operations + SiteSettings + DefaultSocialImage.
-    expect(KNOWN_OPERATIONS).toHaveLength(22);
+    // 14 original operations + 6 Insight operations + SiteSettings + DefaultSocialImage + LegalPageByUri.
+    expect(KNOWN_OPERATIONS).toHaveLength(23);
   });
 
   describe.each(KNOWN_OPERATIONS)("%s", (operation) => {

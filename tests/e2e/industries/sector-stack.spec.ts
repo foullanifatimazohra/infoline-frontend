@@ -150,7 +150,8 @@ test("en / desktop: Industries card and hero styling matches the approved values
   });
   expect(hero.eyebrowText).toBe("Industries");
   expect(hero.eyebrow).toEqual(["13px", "16px", "500", "rgb(116, 192, 231)", "1.5px"]);
-  expect(hero.h1).toEqual(["48px", "56px", "800"]);
+  // Black = 900 since the designer closure report (7 Nov 2026, df8e0df).
+  expect(hero.h1).toEqual(["48px", "56px", "900"]);
 
   const card = await page.evaluate(() => {
     const art = document.querySelector("article[id^='sec-']")!;
@@ -166,7 +167,7 @@ test("en / desktop: Industries card and hero styling matches the approved values
     };
   });
   expect(card.radius).toEqual(["16px", "12px", "8px"]);
-  expect(card.title).toEqual(["28px", "36px", "900"]);
+  expect(card.title).toEqual(["28px", "36px", "800"]);
   expect(card.icon).toBe("20px");
   expect(card.width).toBeGreaterThanOrEqual(1270);
   expect(card.width).toBeLessThanOrEqual(1285);

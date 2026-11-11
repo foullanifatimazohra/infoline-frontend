@@ -92,7 +92,7 @@ test.describe("contact form — careers route", () => {
     expect(api.requests).toHaveLength(0);
   });
 
-  test("still submits a GraphQL project_inquiry (pinned: it has no phone or CV for REST /apply)", async ({
+  test("a valid submission shows the unavailable notice and never calls submitInquiry (02c7e66)", async ({
     page,
   }) => {
     const contact = new ContactPage(page);
@@ -101,9 +101,11 @@ test.describe("contact form — careers route", () => {
     await fillCareers(contact);
     await contact.submitButton("careers").click();
 
-    await expect(contact.successHeading("careers")).toBeVisible();
-    expect(api.requests).toHaveLength(1);
-    expect(api.lastInput()?.action).toBe("project_inquiry");
+    await expect(contact.error(en.unavailable)).toBeVisible();
+    await expect(contact.successHeading("careers")).toHaveCount(0);
+    // Neither a project_inquiry nor any other GraphQL submission leaves the browser.
+    expect(await api.fetchCalls()).toBe(0);
+    expect(api.requests).toHaveLength(0);
   });
 });
 
