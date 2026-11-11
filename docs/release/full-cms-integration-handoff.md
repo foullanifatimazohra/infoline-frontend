@@ -1,9 +1,20 @@
 # Full CMS Integration: Consolidated Coverage, QA and Handoff
 
-Branch `feature/home-2-redesign`, HEAD `b80fd3e` (nine local CMS slices). Production CMS `https://cms.infoline.om/graphql`, read-only.
-Audit date 2026-11-11. No deployment, push, merge, CMS write, environment change or source change was made. No form was submitted.
+Branch `feature/home-2-redesign`. Originally audited at `b80fd3e` (nine local CMS slices, report commit `9794602`); refreshed after Frontend Stabilization at `08eb04d`. Production CMS `https://cms.infoline.om/graphql`, read-only.
+Audit date 2026-11-11; refreshed after `08eb04d` (documentation-only update, no new CMS probes). No deployment, push, merge, CMS write, environment change or source change was made. No form was submitted.
 
 How this report was produced: the nine slice handoffs in `docs/backend/`, `docs/release/company-demo-handoff.md`, `docs/qa/preview-open-issues.md` and `BACKEND_INTEGRATION_TODO.md` were re-read; every mounted page component was checked in `app/[locale]/**`; read-only live CMS probes were made (record counts per language, `pages`, `insights`, `posts`, and a CORS header probe on one media file). Prior findings are linked, not repeated; only deltas and consolidation are written out here.
+
+## Summary for the Backend Developer
+
+- Frontend integration is implemented wherever the verified CMS contracts currently support it.
+- **Full CMS integration is not complete.** Several sections cannot become CMS-driven until the missing WordPress contracts below exist.
+- The Content Team will populate final content during or after implementation; missing content is tracked separately (section D) and is not a missing API field.
+- The approved Figma design must not be compromised: contracts should be shaped to the design, and the frontend will not flatten or reinterpret designed structures.
+- Once the missing contracts are implemented, Frontend integration continues in the order given in section J.
+- Start at **Backend Developer — Priority Requirements** (section C).
+- Sensitive access details found in the official CMS documents during the original audit are intentionally not reproduced here or in any repository document. If any were shared outside controlled channels, Backend should decide on rotation or removal; this report records no secrets.
+- Frontend Stabilization (`08eb04d`) resolved FE-01, FE-02 and FE-12 (section E). Backend and Content items are unchanged by it, except that CORS (BE-12) is no longer a launch blocker for the current PNG icons.
 
 Related documents: [home](../backend/home-cms-handoff.md) · [solutions](../backend/solutions-cms-handoff.md) · [industries](../backend/industries-cms-handoff.md) · [case studies](../backend/case-studies-cms-handoff.md) · [about](../backend/about-cms-handoff.md) · [careers](../backend/careers-cms-handoff.md) · [clients](../backend/clients-cms-handoff.md) · [navigation](../backend/navigation-cms-handoff.md) · [forms API](../backend/phase3-forms-api.md) · [Turnstile](../backend/turnstile-activation.md) · [Company Demo handoff](company-demo-handoff.md) · [Preview open issues](../qa/preview-open-issues.md) · [Blog blockers](../../BACKEND_INTEGRATION_TODO.md)
 
@@ -38,12 +49,12 @@ Owner: BE Backend · CT Content Team · FE Frontend · DS Designer · IT IT/DevO
 | 3 | Home | Clients logos | `clients` | CONNECTED, CONTENT_PENDING | order/type: BE-04 | AR no logos, no WPML link, alt text, low-res, duplicates | U, E, L | CT |
 | 4 | Home | Why Trust | none (`HomeV1.whyTrust`) | BACKEND_BLOCKED | BE-03 (scope decision PM-04) | n/a | C | BE |
 | 5 | Home | What we do | `solutions` (title, summary, icon) | PARTIAL, CONTENT_PENDING | section copy: BE-03 ("Eight capabilities" wrong when count is not 8) | identical summaries, AR 3/8 | U, E, L | BE |
-| 6 | Home | Industries rail | `industries` | PARTIAL, FRONTEND_DEFECT (8+ clip, FE-02), CONTENT_PENDING | section copy: BE-03 | duplicate EN record, AR 3/7, AR placeholder images | U, E, L | FE |
+| 6 | Home | Industries rail | `industries` | PARTIAL, CONTENT_PENDING (clip fixed, FE-02 resolved; large-count design review DS-10) | section copy: BE-03 | duplicate EN record, AR 3/7, AR placeholder images | U, E, L | FE |
 | 7 | Home | What changes | none | BACKEND_BLOCKED | BE-03 (PM-04) | n/a | C, E | BE |
 | 8 | Home | Partners marquee | none (static logo files) | BACKEND_BLOCKED | BE-04 | partner logos to classify (CT) | C, U | BE |
 | 9 | Home | Three ways | none | BACKEND_BLOCKED | BE-03 (PM-04) | n/a | C | BE |
 | 10 | Solutions | Hero (index rail + copy) | `solutions` titles; copy in locale | PARTIAL | BE-08 (hero group, family line) | rail secondary line absent | U, E, L | BE |
-| 11 | Solutions | Catalogue cards | `solutions` | PARTIAL, FRONTEND_DEFECT (icons, FE-01), CONTENT_PENDING | BE-08 (headline, summary, order) | pillar copy on 7 EN + 3 AR, same photo/icon, AR no photo, CTA URLs 404 | U, E, L | BE |
+| 11 | Solutions | Catalogue cards | `solutions` | PARTIAL, CONTENT_PENDING (icons fixed for PNG, FE-01 resolved) | BE-08 (headline, summary, order) | pillar copy on 7 EN + 3 AR, same photo/icon, AR no photo, CTA URLs 404 | U, E, L | BE |
 | 12 | Solutions | Managed Branch & Retail page | none (static, EN only) | BACKEND_BLOCKED | BE-08 (ninth record) | no Arabic | C, E | BE |
 | 13 | Solutions | Partner CTA band | none | BACKEND_BLOCKED | BE-11 | AR secondary label placeholder | C | BE |
 | 14 | Solutions | FAQ | none | BACKEND_BLOCKED | BE-11 | n/a | C | BE |
@@ -105,7 +116,7 @@ Computed from the matrix above by primary status (first status in the cell). Row
 | Primary status BACKEND_BLOCKED (no WordPress contract) | 27 | 56 | 48.2% |
 | CONNECTED with no other open issue (status exactly CONNECTED) | 6 | 56 | 10.7% |
 | Sections also flagged CONTENT_PENDING (any primary) | 23 | 56 | 41.1% |
-| Sections also flagged FRONTEND_DEFECT | 3 | 56 | 5.4% |
+| Sections also flagged FRONTEND_DEFECT (only Contact form, FE-05; Home rail and Solutions icons resolved in `08eb04d`) | 1 | 56 | 1.8% |
 
 Per page, sections CONNECTED+PARTIAL / total: Home 3/9 · Solutions 3/6 · Industries 4/6 · Case Studies 3/3 · About 1/10 · Careers 1/6 · Blog/Insights 4/5 · Contact 2/3 (1 is NOT_APPLICABLE) · Header/Footer 3/3 · Legal 2/2 · SEO/Settings 3/4.
 
@@ -130,13 +141,36 @@ Decorative assets (not editable business content, not a gap): hero and band back
 
 ---
 
-## C. Backend Developer action list
+## C. Backend Developer — Priority Requirements
+
+Grouped in the suggested implementation order. IDs and contract detail are those of the detailed table below; original IDs and priorities are unchanged except BE-12 (P1 to P3 conditional, see its row). "Missing" means a WordPress contract is absent; unfilled content is in section D.
+
+| Order | ID | Pri | Affected page / section | Missing field, type or relationship | Required behavior | Current Backend dependency | Expected frontend integration after delivery |
+|---|----|-----|------------------------|-------------------------------------|-------------------|----------------------------|-----------------------------------------------|
+| 1 | BE-01 | P1 | Home hero | Home options page (headline lead/accent, description, image + alt, two CTAs, EN + AR) | readable via GraphQL per locale, no EN fallback | none | `lib/home` loader; `home-1/hero.tsx` reads CMS |
+| 1 | BE-02 | P1 | Home stats rail | ordered company facts `{value, unit?, label}` | 4 entered rows, not computed | Client-verified figures (CT-06) | stats component reads CMS |
+| 1 | BE-03 | P1 | Home section headings; Why Trust / What Changes / Three Ways if PM-04 says CMS-managed | optional eyebrow/title/description per section | per-locale strings | PM-04 scope decision | sections read CMS; "Eight capabilities" no longer hard-coded |
+| 2 | BE-05 | P1 | About (9 sections) | About options model: hero, who-we-are, accountability, scale, credentials, vision, capability, leadership, closing CTA | EN + `*Ar` groups; repeaters per detailed table | board/scale content from Client | one loader, nine components |
+| 3 | BE-06 | P1 | Careers hero, Why join, Traits, closing CTA | page-level `careersSettings`; `benefits[] {benefitTitle, benefitDescription}`; traits | one source per language, not per vacancy | portal destination (PM-02) | five sections read CMS |
+| 4 | BE-04 | P1 | Home Partners; Clients rows | `clientType` (or `partners` type), `displayOrder`, optional `row` | classification never inferred from names | none | Partners band reads CMS; static files removed |
+| 4 | BE-07 | P1 | Clients (AR), Industries, Case Studies, Solutions | confirm WPML `translations` is populated and exposed on every type (empty for all clients) | EN to AR links resolvable | CT-09 (the links) is Content's part | existing AR logo fallback starts working |
+| 5 | BE-08 | P1 | Solutions hero, rail, catalogue, Managed Branch | `serviceFamily`, `serviceHeadline`, `serviceSummary` (or confirm `heroSupportingDescription`), hub hero group, ninth service record with AR | per language | none | rail line, card headline, hero copy, Managed Branch from CMS |
+| 6 | BE-09 | P1 | Industries cards and hero | `industryHeadline`, `sectorIcon`, hub `hubHeadingLead/Accent` | per language | none | cards and H1 read CMS |
+| 7 | BE-10 | P1 | Case Studies hero, chapters | `hubHeadingAccent`, `approachRows[] {label,text}`, `results[].unit` | per language | decision on showing `before` | headline, labelled rows, unit word rendered |
+| 8 | BE-11 | P1 | Solutions Partner CTA + FAQ; Industries FAQ + Differ | reusable `faq[]` and `ctaBand` groups on page options | EN + `*Ar` | none | FAQ/CTA components read CMS |
+| 8 | BE-15 | P2 | Clients, Solutions, Industries, Case Studies | explicit order (`menu_order` exposed or `displayOrder`) | stable manual order | none | CMS order already respected |
+| 8 | BE-14 | P2 | Insights / Blog | reading time, author, WPML proof for `posts`, post lookup limit | per BLK-1/2 | PM-05 scope | cards and article header |
+| 8 | BE-13 | P0 | all forms | Turnstile secret, enforcement, confirmed rejection payload | activate only after the frontend site key is deployed | IT-03, IT-05 | none (frontend ready) |
+| 8 | BE-12 | P3 conditional | Solutions icons | CORS header on uploads, only if SVG icons are used | see detailed row | none today | none for PNG |
+| 8 | BE-16 | P3 | Case Studies | `industrySectors` filter | only if a filter is designed | none | none |
+
+### Detailed contract table
 
 Proposals are labelled **Proposal**. Nothing here is an API that exists today. "Existing" = verified by the slice handoffs or the live probe.
 
 | ID | Pri | Affected page/component | Existing capability | Exact missing capability | Proposed contract (Proposal) | Why required by the approved design | Frontend dependency |
 |----|-----|-------------------------|---------------------|--------------------------|------------------------------|--------------------------------------|---------------------|
-| BE-12 | P1 | Solutions catalogue icon; any `mask-image` use | media served 200 | `Access-Control-Allow-Origin` on `/wp-content/uploads/` (verified absent) | add CORS header for the frontend origins (or confirm FE-01 image approach is accepted) | Icons are CSS masks; masks need CORS, icons are invisible | FE-01 then needs no change if CORS added |
+| BE-12 | P3 | Solutions catalogue icon; any `mask-image` use | media served 200 | `Access-Control-Allow-Origin` on `/wp-content/uploads/` (verified absent). **No longer a launch blocker** for the current PNG icons since `08eb04d` (same-origin Next image URL). Needed only if CMS icons become SVG (Next does not optimize SVG, so `CmsIcon` keeps the original URL and the mask is dropped again) | conditional: add CORS header for the frontend origins before any SVG icon is uploaded (P1 in `9794602`, lowered on evidence) | Icons are CSS masks; masks need CORS unless proxied | none for PNG; SVG icons need this header |
 | BE-01 | P1 | Home hero | none (`pages` = legal + Sample Page; `siteGlobal` = contact/footer only) | Home hero model | ACF options page "Home Settings" (EN group + `*Ar` group): `heroHeadlineLead`, `heroHeadlineAccent`, `heroDescription`, `heroImage`+`heroImageAlt`, `primaryCtaLabel/Url`, `secondaryCtaLabel/Url` | Two-run headline, copy, photo, two CTAs are all in the approved hero | New `lib/home` loader + `home-1/hero.tsx` wiring |
 | BE-02 | P1 | Home stats rail | none | Ordered company facts | repeater (4 rows in design): `value`, `unit?`, `label` (EN/AR) | Four stats are in the approved rail; values are entered, not derived from record counts | stats component wiring |
 | BE-03 | P1 | Home section headings; Why Trust / What Changes / Three Ways (if PM-04 says CMS-managed) | none | Section copy | optional `eyebrow`, `title`, `description` per Clients, What we do, Industries, Why Trust, What Changes, Partners, Three Ways | "Eight capabilities" is hard-coded and wrong when the count differs (AR has 3) | wiring per section |
@@ -185,8 +219,8 @@ Every item below uses an **existing** contract or an existing locale-file string
 
 | ID | Pri | Type | Action | Blocked by |
 |----|-----|------|--------|------------|
-| FE-01 | P1 | Verified defect | Solutions CMS icons are invisible: shared `Icon` uses CSS `mask-image` (`components/ui/icon/index.tsx`) and CMS media has no CORS header (verified). Render CMS icons as images (as the Homepage does) or wait for BE-12 | none (FE can fix now; needs authorization, no source changes were made) |
-| FE-02 | P1 | Verified (Slice 9 measurement, not re-measured here) | Homepage Industries rail clips at 8+ records (open card 488px at 7, below ~440px at 8). Live EN is at 7 only because of duplicate 10020; fix by design decision and rail layout | DS-02 |
+| FE-01 | RESOLVED | Was verified defect | Solutions CMS icons were invisible (CSS mask + no CORS). `08eb04d` adds `CmsIcon`, which resolves the URL through the same-origin `next/image` optimizer; resolved for the PNG icons now in use. **Conditional dependency:** SVG icons are not optimized by Next, keep the original URL and need CORS (BE-12, P3). The fix also relies on the image optimizer working on the target host (see IT-06; the Company Demo optimizer currently returns 400) | resolved |
+| FE-02 | RESOLVED | Was verified defect | Industries rail clipping from 8 records. `08eb04d` narrows closed pills (108 to 56px) to keep the open card at its approved 488px, then scrolls horizontally beyond that; geometry unchanged up to 7 records, no record cap. Resolved for the validated layouts and counts (EN/AR, 1440/390). Designer review of the large-count scrolling is **open (DS-10)**; not labelled design-approved | DS-10 |
 | FE-03 | P1 | Follow-up | Wire each BE-01…BE-11 contract once delivered (sequence in J) | BE |
 | FE-04 | P1 | Potential risk | CMS failure policy: menus, Home sections and listings are omitted on CMS error (no static fallback by design); header/footer vanish during an outage. Decide last-known-good cache or accept | PM |
 | FE-05 | P2 | Verified gap | Contact form service list reads static `Solutions.items`, not the CMS `solutions` records | none |
@@ -195,10 +229,10 @@ Every item below uses an **existing** contract or an existing locale-file string
 | FE-08 | P2 | Potential risk | Reduced motion: ticker wrapped layout and What-changes variant are tested; wrapped presentation awaits Designer | DS-04 |
 | FE-09 | P2 | Deferred | PQA-021: unknown localized routes return HTTP 200 (soft 404) | PM |
 | FE-10 | P3 | Cleanup | Unmounted components (`home-1/proof.tsx`, `home/partners-logos.tsx`, `careers/apply.tsx`, most `components/sections/home/*`) | none |
-| FE-12 | P1 | Verified failing test | E2E `cms-scenarios` many-clients (18 logos) EN @390 sees 2 rows instead of 1. Reproduce, then decide whether the 390px ticker wraps (defect) or the assertion is flaky | none |
+| FE-12 | RESOLVED | Was failing test | The 390px ticker failure was a test measurement flaw (asynchronous per-logo reads across layout shifts), not a layout defect. The test now measures all logos in one synchronous read; the stale `/S/` alt regex in the reduced-motion test was also fixed. Reduced-motion behaviour unchanged | resolved |
 | FE-11 | P3 | Product decision | No detail routes for solution, industry, case study | PM |
 
-Already resolved, not reopened: the Careers test failure and the footer empty-row defect.
+Already resolved, not reopened: the Careers test failure and the footer empty-row defect. Resolved in `08eb04d`: FE-01, FE-02, FE-12 (kept in the table for traceability, excluded from open counts).
 
 ---
 
@@ -217,6 +251,7 @@ Parity classes: **Figma parity verified** (a Figma-diff spec exists in `tests/vi
 | DS-07 | P2 | Scroll-driven animations and responsive behaviour | Home hero, Home partners/clients and About sections have Figma-diff specs (`tests/visual`); the rest not verified |
 | DS-08 | P2 | Slots with no design: Careers `employeeVoices`/`cultureImage`, Case Studies `heroImage`, Industries per-card benefit descriptions | Decision open |
 | DS-09 | P2 | What-changes toggle variant (PQA-011): CTA, motion, RTL dial mirroring | Decision open |
+| DS-10 | P2 | Homepage Industries rail with large CMS counts (8+ records scroll horizontally, closed pills 56px): review and approve, or set a record cap | Visual behaviour tested without Figma reference; not design-approved |
 
 ---
 
@@ -229,7 +264,7 @@ Parity classes: **Figma parity verified** (a Figma-diff spec exists in `tests/vi
 | IT-03 | P0 | Turnstile: obtain keys, approve the domain, follow the activation order (frontend key deployed before backend enforcement) |
 | IT-04 | P0 | Authorize email delivery recipients and confirm delivery |
 | IT-05 | P0 | Authorized end-to-end submission per form (Contact, Service/Project, Vendor); record entry stored and email result. Not done |
-| IT-06 | P1 | Company Demo `/_next/image` returns 400 (root cause unknown; checks listed in the Demo handoff §4); add CORS to CMS media with BE-12 |
+| IT-06 | P1 | Company Demo `/_next/image` returns 400 (root cause unknown; checks listed in the Demo handoff §4); CMS icons now depend on this optimizer (FE-01); CORS on media (BE-12) is needed only for SVG icons |
 | IT-07 | P1 | Canonical domain and `NEXT_PUBLIC_SITE_URL`; `CMS_ISOLATED` unset on Demo/Production |
 | IT-08 | P1 | Keep `NEXT_PUBLIC_DISABLE_FORM_SUBMISSIONS=true` until IT-03..IT-05 complete |
 | IT-09 | P2 | Optional on-demand revalidation webhook from WordPress (currently up to 5 min stale) |
@@ -238,7 +273,7 @@ Parity classes: **Figma parity verified** (a Figma-diff spec exists in `tests/vi
 
 ## H. QA evidence and outstanding tests
 
-### Executed in this audit (HEAD `b80fd3e`, tracked tree clean; untracked files and stash preserved)
+### Historical full-suite run (HEAD `b80fd3e`, before stabilization; tracked tree clean)
 
 | Suite | Command | Result |
 |-------|---------|--------|
@@ -248,16 +283,31 @@ Parity classes: **Figma parity verified** (a Figma-diff spec exists in `tests/vi
 | Build | `npm run build:isolated` (CMS-stub endpoint) | pass |
 | E2E (Playwright, CMS stub, 1 worker) | `PW_WORKERS=1 npx playwright test` with `CMS_ISOLATED=1` and the stub endpoint passed on the command line only; `.env.local` untouched | **767 passed, 1 failed, 11 skipped, 5 did not run** (784 total, 20.0 min) |
 
-**Open E2E failure (not hidden):** `cms-scenarios.spec.ts:992` "home clients scenario many-clients (18 logos) › en @390: more than ten logos stay on one row…" expected 1 row, received 2 (`tops.size`). The same test at 1440 and for AR passed. It was not re-run (a single-test re-run still pulls in the whole `chromium` dependency project) so flake versus real mobile wrapping defect is **undetermined**; tracked as FE-12. The 5 "did not run" are the tests after the failed serial case in that project; the 11 skipped were skipped by the specs themselves and were not individually reviewed.
+**Failure recorded in that run (now resolved):** `cms-scenarios.spec.ts:992` many-clients (18 logos) EN @390 expected 1 row, received 2. Root cause found in `08eb04d`: a test measurement flaw (see FE-12), not a layout defect. The 5 "did not run" followed that failed serial case; the 11 skipped were skipped by the specs. **A subsequent complete suite has not yet been executed**, so the figures above are historical and not a current full-suite PASS.
 
 A first Playwright attempt was refused by the isolation guard (`.env.local` has no isolation settings); this is the guard working, not a test failure.
+
+### Post-stabilization evidence (`08eb04d`, focused runs only)
+
+These are targeted results, **not a new full-suite PASS**.
+
+| Check | Result |
+|-------|--------|
+| Unit (Vitest) | 1314 of 1314 passed |
+| TypeScript | pass |
+| ESLint | 0 errors |
+| Focused tests (icons, rail, ticker) | 19 passed across three consecutive runs |
+| Ticker group | 5 of 5 consecutive runs passed |
+| Solutions and Industries scenarios | 32 of 32 passed |
+| Related Chromium regression tests | 107 of 107 passed |
+
+Still outstanding: a complete Playwright run (chromium + cms-scenarios) on the release SHA, the Figma-diff suite and live Preview QA.
 
 ### Not executed / not available
 
 - Figma-diff visual suite (`npm run test:visual`, `tests/visual/**`): **not executed**; it needs Figma reference caches and was out of the requested scope. Parity statements in section F come from existing designer reports, not from this run.
 - Live CMS Preview QA (deployed Preview/Demo reading the real CMS): **not performed**; nothing is deployed from `b80fd3e`. Kept separate from local QA by design.
 - Real form submissions, real Turnstile widget, email delivery: **not performed** (forbidden by scope; open gates).
-- Browser-level confirmation of the invisible Solutions icons: **not re-done**; supported by code (`mask-image`) plus the verified missing CORS header and the Slice 7/9 browser observation.
 
 ### Local versus live separation
 
@@ -290,7 +340,7 @@ Local implementation QA ran against the CMS stub (`tests/support/cms-stub`, loop
 
 ## J. Recommended implementation sequence after Backend contracts are delivered
 
-1. BE-12 CORS (or FE-01) then verify icons in a browser, EN and AR.
+1. Icons: FE-01 is resolved for PNG. Only if SVG icons are planned, deliver BE-12 CORS first.
 2. BE-04 + BE-07: Client type/order and WPML; wire Partners; remove static partner files; re-run the clients specs.
 3. BE-01/02/03: Home Settings. Wire hero, stats, section copy. Confirm the Industries rail rule (FE-02) first.
 4. BE-08/09/10: add the missing card/hero/approach/unit fields; wire; renumber nothing without BE-15.
@@ -306,7 +356,7 @@ Local implementation QA ran against the CMS stub (`tests/support/cms-stub`, loop
 
 | Dimension | Verdict |
 |-----------|---------|
-| Engineering (existing contracts) | **ENGINEERING PARTIAL**: every available contract is wired and tested; defects FE-01, FE-02, the failing 390px logo-ticker E2E (FE-12) and the static contact service list remain |
+| Engineering (existing contracts) | **ENGINEERING PARTIAL**: every available contract is wired and tested; FE-01, FE-02 and FE-12 are resolved (`08eb04d`); the static contact service list (FE-05) and other open items remain; a new complete suite run is pending |
 | Backend | **BACKEND BLOCKED**: BE-01…BE-11 prevent a majority of designed sections from being CMS-managed |
 | Content | **CONTENT PENDING**: live records are test/placeholder grade and Arabic is incomplete |
 | Deployment | Not deployed; Preview and Demo are behind the local commits |
@@ -331,18 +381,18 @@ Local implementation QA ran against the CMS stub (`tests/support/cms-stub`, loop
 
 ## M. Unresolved issues by owner and priority
 
-Counted from the action tables in sections C to G and L (one row = one issue).
+Open issues only, counted from the detailed tables in sections C to G and L (one row = one issue). Excluded as resolved in `08eb04d`: FE-01, FE-02, FE-12 (73 open before, 71 now). BE-12 moved from P1 to P3 (conditional on SVG icons). New open row: DS-10.
 
 | Owner | P0 | P1 | P2 | P3 | Total |
 |---|---|---|---|---|---|
-| Backend | 1 | 12 | 2 | 1 | 16 |
+| Backend | 1 | 11 | 2 | 2 | 16 |
 | Content Team | 5 | 6 | 6 | 0 | 17 |
-| Frontend | 0 | 5 | 5 | 2 | 12 |
-| Designer | 0 | 1 | 8 | 0 | 9 |
+| Frontend | 0 | 2 | 5 | 2 | 9 |
+| Designer | 0 | 1 | 9 | 0 | 10 |
 | IT/DevOps | 5 | 3 | 1 | 0 | 9 |
 | PM/Client | 2 | 4 | 1 | 0 | 7 |
 | QA | 0 | 2 | 1 | 0 | 3 |
-| **Total** | 13 | 33 | 24 | 3 | 73 |
+| **Total** | 13 | 29 | 25 | 4 | 71 |
 
 ## N. Test-evidence note
 
