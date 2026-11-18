@@ -1,5 +1,7 @@
 # About — CMS handoff (Slice 8)
 
+> **Superseded in part (2026-11-18).** The nine business sections listed below as "Backend-blocked" are now connected to `aboutSettings.aboutPage` / `aboutPageAr`: see [about-page-handoff.md](about-page-handoff.md). This file remains the reference for Company documents.
+
 Verified read-only against `https://cms.infoline.om/graphql` on 2026-11-11. No data was written.
 
 ## What is connected
@@ -19,7 +21,7 @@ Failure or empty response: both rows render disabled with locale copy, and the e
 - `profileEnFile` and `profileArFile` are the **same test file** `Infoline_API_Handover.docx.pdf` (253 KB). **Content Team must replace both with the approved EN/AR company profile PDFs.**
 - `sectionHeading`, `sectionIntro`, `profileEnLabel`, `profileArLabel` and the AR heading/intro are empty, so locale copy is shown.
 
-## Sections that stay static — Backend-blocked
+## Sections that stayed static in Slice 8 — now connected (Slice 11)
 `aboutSettings` contains only `companyProfile` and `companyProfileAr`. No other About content exists in the schema: no About page record (`pages` holds only legal pages and "Sample Page"), no team/leadership, credentials or statistics content type. `siteGlobal` holds contact/footer/social only.
 
 | Section | Status | Contract needed |

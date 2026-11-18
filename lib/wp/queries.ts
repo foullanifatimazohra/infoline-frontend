@@ -648,6 +648,42 @@ export const INSIGHT_TOPIC_INSIGHTS = /* GraphQL */ `
   }
 `;
 
+/* ------------------------------- About page ------------------------------- */
+
+/**
+ * `aboutSettings.aboutPage` (EN) and `aboutSettings.aboutPageAr` (AR; every
+ * group suffixed `Ar`), live 2026-11-18. Verified against introspection; no
+ * field here is assumed. The Arabic groups are never merged with the English.
+ */
+export const ABOUT_PAGE = /* GraphQL */ `
+  query AboutPage {
+    aboutSettings {
+      aboutPage {
+        hero { eyebrow title description poster { node { sourceUrl mediaItemUrl altText mimeType } } video { node { sourceUrl mediaItemUrl altText mimeType } } }
+        whoWeAre { heading body highlights { text } image { node { sourceUrl mediaItemUrl altText mimeType } } }
+        accountability { heading intro items { title description } }
+        scale { heading description items { value label } }
+        credentials { heading description items { title issuer description logo { node { sourceUrl mediaItemUrl altText mimeType } } } }
+        vision { heading statement pillars { title description } }
+        capability { heading intro items { title description } }
+        leadership { heading intro members { name role bio photo { node { sourceUrl mediaItemUrl altText mimeType } } } }
+        closingCta { heading description primaryLabel primaryUrl secondaryLabel secondaryUrl }
+      }
+      aboutPageAr {
+        heroAr { eyebrow title description poster { node { sourceUrl mediaItemUrl altText mimeType } } video { node { sourceUrl mediaItemUrl altText mimeType } } }
+        whoWeAreAr { heading body highlights { text } image { node { sourceUrl mediaItemUrl altText mimeType } } }
+        accountabilityAr { heading intro items { title description } }
+        scaleAr { heading description items { value label } }
+        credentialsAr { heading description items { title issuer description logo { node { sourceUrl mediaItemUrl altText mimeType } } } }
+        visionAr { heading statement pillars { title description } }
+        capabilityAr { heading intro items { title description } }
+        leadershipAr { heading intro members { name role bio photo { node { sourceUrl mediaItemUrl altText mimeType } } } }
+        closingCtaAr { heading description primaryLabel primaryUrl secondaryLabel secondaryUrl }
+      }
+    }
+  }
+`;
+
 /* --------------------- Company profile (About downloads) ------------------ */
 
 /**

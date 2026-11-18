@@ -4,7 +4,8 @@ import { join } from "node:path";
 import type { Browser, Locator, Page } from "@playwright/test";
 import { test, waitForHydration } from "../e2e/support/fixtures";
 import { setMotionPreference } from "../e2e/support/motion";
-import { messages, type Locale } from "../e2e/support/messages";
+import { type Locale } from "../e2e/support/messages";
+import { aboutFixture } from "../e2e/support/about";
 import { compareImages } from "./support/compare";
 import { measureInk, inkGeometryMatches } from "./support/ink";
 import { qaLedger, within } from "./support/qa";
@@ -63,7 +64,7 @@ const near = (tol: number) => (a: string, e: string) =>
   a !== "absent" && a.split(",").length === e.split(",").length && a.split(",").every((v, i) => Math.abs(Number(v) - Number(e.split(",")[i])) <= tol);
 
 async function open(page: Page, locale: Locale, vp: { width: number; height: number }) {
-  const title = messages[locale].AboutPage.vision.title;
+  const title = aboutFixture(locale).vision.heading ?? "";
   await setMotionPreference(page, "reduce");
   await page.setViewportSize(vp);
   await page.goto(`/${locale}/about`);

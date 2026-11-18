@@ -3,7 +3,8 @@ import { join } from "node:path";
 import type { Browser, Locator, Page } from "@playwright/test";
 import { test, waitForHydration } from "../e2e/support/fixtures";
 import { setMotionPreference } from "../e2e/support/motion";
-import { messages, type Locale } from "../e2e/support/messages";
+import { type Locale } from "../e2e/support/messages";
+import { aboutFixture } from "../e2e/support/about";
 import { compareImages } from "./support/compare";
 import { qaLedger, within } from "./support/qa";
 import { loadReferences } from "./support/reference";
@@ -53,7 +54,7 @@ type Rect = { x: number; y: number; width: number; height: number };
 const round = (n: number, d = 1) => Math.round(n * 10 ** d) / 10 ** d;
 
 async function open(page: Page, locale: Locale, vp: { width: number; height: number }) {
-  const copy = messages[locale].AboutPage.accountability;
+  const copy = { title: aboutFixture(locale).accountability.heading ?? "" };
   await setMotionPreference(page, "reduce");
   await page.setViewportSize(vp);
   await page.goto(`/${locale}/about`);

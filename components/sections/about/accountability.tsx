@@ -2,11 +2,15 @@ import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { Eyebrow } from "@/components/sections/home-1/shared";
 import { Reveal, MaskText, Stagger, StaggerItem } from "@/components/ui/motion";
+import type { AboutAccountability } from "@/lib/about-page";
 
-export default function Accountability() {
+/**
+ * Heading, intro and the statement pills come from the CMS
+ * (`aboutPage.accountability`); the eyebrow is the fixed UI label. A pill shows
+ * the item `title`; its `description` has no place in the design (see the handoff).
+ */
+export default function Accountability({ data }: { data: AboutAccountability }) {
   const t = useTranslations("AboutPage");
-  const points = t.raw("accountability.points") as string[];
-  const descriptions = t.raw("accountability.descriptions") as string[];
 
   return (
     <section
@@ -36,43 +40,46 @@ export default function Accountability() {
           <Reveal direction="up" distance={24} duration={0.7}>
             <Eyebrow>{t("accountability.eyebrow")}</Eyebrow>
           </Reveal>
-          <MaskText
-            as="h2"
-            className="mx-auto mt-5 max-w-[619px] text-[32px] leading-[1.1] font-black lg:text-[36px] lg:leading-11 text-slate-900"
-            segments={[{ text: t("accountability.title") }]}
-            amount={0.5}
-            duration={0.85}
-          />
+          {data.heading && (
+            <MaskText
+              as="h2"
+              className="mx-auto mt-5 max-w-[619px] text-[32px] leading-[1.1] font-black lg:text-[36px] lg:leading-11 text-slate-900"
+              segments={[{ text: data.heading }]}
+              amount={0.5}
+              duration={0.85}
+            />
+          )}
 
-          {descriptions.map((description, i) => (
+          {data.intro && (
             <Reveal
               as="p"
-              key={i}
               direction="up"
               distance={28}
               delay={0.1}
               className="mx-auto mt-6 max-w-[655px] text-[16px] leading-6 text-slate-600"
             >
-              {description}
+              {data.intro}
             </Reveal>
-          ))}
+          )}
 
+          {data.items.length > 0 && (
           <Stagger
             as="ul"
             className="mt-11 flex flex-wrap justify-center gap-x-7 gap-y-3.5"
             stagger={0.1}
             amount={0.3}
           >
-            {points.map((point) => (
+            {data.items.map((item, i) => (
               <StaggerItem
                 as="li"
-                key={point}
+                key={`${i}-${item.title}`}
                 className="inline-flex about_chips_border items-center gap-2.5 rounded-full bg-white px-5 py-3"
               >
-                <span className="text-[13px] leading-5 text-slate-700">{point}</span>
+                <span className="text-[13px] leading-5 text-slate-700">{item.title}</span>
               </StaggerItem>
             ))}
           </Stagger>
+          )}
         </div>
       </div>
     </section>

@@ -1,9 +1,10 @@
 import { test, expect, waitForHydration } from "../support/fixtures";
 import { messages, dirFor } from "../support/messages";
+import { aboutFixture } from "../support/about";
 
 /**
- * About › "Built on trust" — eyebrow copy, heading wrap and the four statement
- * pills (one row on desktop, wrapping without overflow below that).
+ * About › "Built on trust" — eyebrow label, CMS heading wrap and the statement
+ * pills (CMS test fixture) (one row on desktop, wrapping without overflow below that).
  */
 const viewports = [
   { name: "desktop", width: 1440, height: 900 },
@@ -12,7 +13,9 @@ const viewports = [
 ];
 
 for (const locale of ["en", "ar"] as const) {
-  const copy = messages[locale].AboutPage.accountability;
+  const label = messages[locale].AboutPage.accountability;
+  const cms = aboutFixture(locale).accountability;
+  const copy = { title: cms.heading, eyebrow: label.eyebrow, points: cms.items.map((i) => i.title) };
 
   for (const vp of viewports) {
     test(`${locale} / ${vp.name}: Built on trust composition, no overflow`, async ({ page }) => {

@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { Eyebrow } from "@/components/sections/home-1/shared";
 import { MaskText, Reveal, Stagger, StaggerItem } from "@/components/ui/motion";
+import type { AboutVision } from "@/lib/about-page";
 
 /**
  * Vision & mission (Figma 406:3558). Two-column: statement copy on the left,
@@ -11,10 +12,14 @@ import { MaskText, Reveal, Stagger, StaggerItem } from "@/components/ui/motion";
  * `--u` is one Figma px: 1px from 1440 up. Below 1440 the composition scales
  * with the section so it keeps its proportions (two columns from lg; stacked
  * and fitted to the column below, where no Figma frame exists).
+ *
+ * Copy comes from the CMS (`aboutPage.vision`): `heading` is the statement beside
+ * the accent rule, `statement` the first paragraph, and each pillar a further
+ * paragraph led by its `title` in brand blue (the design's "Our mission:" line).
+ * The eyebrow is the fixed UI label. All CMS text is rendered as text, never HTML.
  */
-export default function Vision() {
+export default function Vision({ data }: { data: AboutVision }) {
   const t = useTranslations("AboutPage");
-  const paragraphs = t.raw("vision.paragraphs") as string[];
 
   return (
     <section className="relative overflow-hidden bg-brandblue-50 py-24 [container-type:inline-size] [--u:min(1px,calc((100cqw_-_48px)/593.461))] lg:py-32 lg:[--u:min(1px,max(calc(100cqw/1440),0.5px))]">
@@ -31,20 +36,28 @@ export default function Vision() {
               aria-hidden
               className="mt-1.5 w-[11px] flex-none self-stretch bg-brandblue-500 lg:mt-0 lg:h-[129px] lg:self-start"
             />
-            <MaskText
-              as="h2"
-              className="max-w-[611px] text-[32px] leading-[1.1] font-black lg:text-[36px] lg:leading-11 text-slate-900"
-              segments={[{ text: t("vision.title") }]}
-              amount={0.5}
-              duration={0.85}
-            />
+            {data.heading && (
+              <MaskText
+                as="h2"
+                className="max-w-[611px] text-[32px] leading-[1.1] font-black lg:text-[36px] lg:leading-11 text-slate-900"
+                segments={[{ text: data.heading }]}
+                amount={0.5}
+                duration={0.85}
+              />
+            )}
           </div>
-          {paragraphs.map((p, i) => (
-            <p
-              key={i}
-              className="mt-6 max-w-[557px] text-[16px] leading-6 text-slate-600"
-              dangerouslySetInnerHTML={{ __html: p }}
-            />
+          {data.statement && (
+            <p className="mt-6 max-w-[557px] text-[16px] leading-6 text-slate-600">
+              {data.statement}
+            </p>
+          )}
+          {data.pillars.map((pillar, i) => (
+            <p key={`${i}-${pillar.title}`} className="mt-6 max-w-[557px] text-[16px] leading-6 text-slate-600">
+              <span className="text-brandblue-400">
+                {pillar.description ? `${pillar.title.replace(/[:：]\s*$/, "")}:` : pillar.title}
+              </span>
+              {pillar.description ? ` ${pillar.description}` : null}
+            </p>
           ))}
         </Stagger>
 

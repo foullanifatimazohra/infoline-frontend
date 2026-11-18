@@ -7,6 +7,7 @@ import {
   StaggerItem,
   MaskText,
 } from "@/components/ui/motion";
+import type { AboutWhoWeAre } from "@/lib/about-page";
 
 // Three rounded windows from the Figma export, used as a CSS mask source.
 // White = visible, transparent = cut away. Kept as a data URI so it ships with
@@ -29,11 +30,15 @@ const WHO_SLICES = [
   { left: `${(352 / 519) * 100}%`, shift: `${-(352 / 167) * 100}%` },
 ];
 
-export default function WhoWeAre() {
+/**
+ * Heading, body and photo come from the CMS (`aboutPage.whoWeAre`); the eyebrow
+ * is the section's fixed UI label. The design shows no highlights, so the
+ * `highlights` field is not rendered (see the handoff). The heading is one CMS
+ * string, so the Figma accent colour on its middle word is not reproduced.
+ */
+export default function WhoWeAre({ data }: { data: AboutWhoWeAre }) {
   const t = useTranslations("AboutPage");
-  const paragraphs = t.raw("whoWeAre.paragraphs") as string[];
-  const p = paragraphs[0];
-  const titleTail = t("whoWeAre.titleTail").trim();
+  const image = data.image;
 
   return (
     <section className="relative bg-slate-25 pt-20 lg:pt-[90px]">
@@ -43,31 +48,26 @@ export default function WhoWeAre() {
           <StaggerItem direction="start">
             <Eyebrow>{t("whoWeAre.eyebrow")}</Eyebrow>
           </StaggerItem>
-          <MaskText
-            as="h2"
-            className="mt-5 max-w-[622px] text-[32px] leading-[1.1] font-black lg:text-[36px] lg:leading-11 text-slate-900"
-            segments={[
-              { text: t("whoWeAre.titleLead") },
-              {
-                text: t("whoWeAre.titleAccent"),
-                className: "text-brandblue-500",
-              },
-              // Blank in AR (non-empty only for locale parity): AR keeps its approved
-              // lead + accent heading until a verified translation of the new EN
-              // heading is supplied.
-              ...(titleTail ? [{ text: titleTail }] : []),
-            ]}
-            amount={0.5}
-            duration={0.85}
-          />
+          {data.heading && (
+            <MaskText
+              as="h2"
+              className="mt-5 max-w-[622px] text-[32px] leading-[1.1] font-black lg:text-[36px] lg:leading-11 text-slate-900"
+              segments={[{ text: data.heading }]}
+              amount={0.5}
+              duration={0.85}
+            />
+          )}
 
-          <StaggerItem
-            as="p"
-            direction="start"
-            className="mt-6 max-w-[557px] text-[16px] leading-6 text-slate-600"
-          >
-            {p}
-          </StaggerItem>
+          {data.paragraphs.map((p, i) => (
+            <StaggerItem
+              as="p"
+              key={i}
+              direction="start"
+              className="mt-6 max-w-[557px] text-[16px] leading-6 text-slate-600"
+            >
+              {p}
+            </StaggerItem>
+          ))}
         </Stagger>
 
         {/* One photo, divided across three rounded windows by a CSS mask. */}
@@ -85,7 +85,7 @@ export default function WhoWeAre() {
               maskMode: "alpha",
             }}
           >
-            {WHO_SLICES.map((s) => (
+            {image && WHO_SLICES.map((s) => (
               <div
                 key={s.left}
                 className="absolute inset-y-0 overflow-hidden"
@@ -102,7 +102,7 @@ export default function WhoWeAre() {
                   }}
                 >
                   <Image
-                    src="/assets/about/who-full.jpg"
+                    src={image.src}
                     alt=""
                     aria-hidden
                     fill

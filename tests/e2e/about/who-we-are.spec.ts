@@ -1,5 +1,6 @@
 import { test, expect, waitForHydration } from "../support/fixtures";
 import { messages, dirFor } from "../support/messages";
+import { aboutFixture } from "../support/about";
 
 /**
  * About › "Who we are" — copy plus the three-window photo composition
@@ -13,11 +14,9 @@ const viewports = [
 ];
 
 for (const locale of ["en", "ar"] as const) {
-  const copy = messages[locale].AboutPage.whoWeAre;
-  const heading =
-    locale === "en"
-      ? "About Infoline, Journey and Commitment"
-      : [copy.titleLead, copy.titleAccent].join(" ");
+  const cms = aboutFixture(locale).whoWeAre;
+  const copy = { eyebrow: messages[locale].AboutPage.whoWeAre.eyebrow, paragraphs: cms.body.split(/\n\n/) };
+  const heading = cms.heading;
 
   for (const vp of viewports) {
     test(`${locale} / ${vp.name}: Who we are copy, photo composition, no overflow`, async ({ page }) => {
@@ -35,7 +34,7 @@ for (const locale of ["en", "ar"] as const) {
       await expect(section.getByText(copy.paragraphs[0], { exact: true })).toBeVisible();
 
       // Three slices of one photo, left to right in physical order.
-      const imgs = section.locator('img[src*="who-full"]');
+      const imgs = section.locator('img[src*="about-who"]');
       await expect(imgs).toHaveCount(3);
       await imgs.last().scrollIntoViewIfNeeded();
       const slices = await imgs.evaluateAll((els) =>

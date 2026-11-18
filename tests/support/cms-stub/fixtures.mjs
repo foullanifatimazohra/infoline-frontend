@@ -1258,6 +1258,636 @@ function homeSettings(variant) {
   return { homeSettings: { homePage: HOME_SETTINGS_FIXTURE.en, homePageAr: HOME_SETTINGS_FIXTURE.ar } };
 }
 
+/**
+ * About page options group (EN `aboutPage`, AR `aboutPageAr`, every group suffixed
+ * `Ar`). TEST CONTENT ONLY: the live CMS fields are still empty (2026-11-18). The
+ * strings are the copy the About sections used to ship statically, so Figma
+ * comparisons stay meaningful; the media point at repo assets served by the stub
+ * (see server.mjs). Capability items follow the interpretation title = figure,
+ * description = caption. Variants: empty = no options object; null-acf = both groups
+ * null; partial = groups exist but every leaf is null and the repeaters are null.
+ */
+export const ABOUT_PAGE_FIXTURE = {
+  "en": {
+    "hero": {
+      "eyebrow": "About Infoline",
+      "title": "Running customer operations from Oman since 2004",
+      "description": "Part of Omantel Group, based at Knowledge Oasis Muscat.",
+      "poster": {
+        "node": {
+          "sourceUrl": "http://127.0.0.1:3199/stub-media/about-hero-poster.jpg",
+          "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-hero-poster.jpg",
+          "altText": "",
+          "mimeType": "image/jpeg"
+        }
+      },
+      "video": {
+        "node": {
+          "sourceUrl": "http://127.0.0.1:3199/stub-media/about-hero.webm",
+          "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-hero.webm",
+          "altText": "",
+          "mimeType": "video/webm"
+        }
+      }
+    },
+    "whoWeAre": {
+      "heading": "About Infoline, Journey and Commitment",
+      "body": "Since 2004, Infoline has built its role as a trusted operations partner in Oman. Today, we combine local understanding, operational expertise and technology to help organisations deliver with greater confidence and measurable performance.\n\nWe work with government and enterprise organisations across customer operations, CX transformation, quality, training, business intelligence, workforce management, technology services and HR outsourcing.",
+      "highlights": [
+        {
+          "text": "Fixture highlight, not shown in the design"
+        }
+      ],
+      "image": {
+        "node": {
+          "sourceUrl": "http://127.0.0.1:3199/stub-media/about-who.jpg",
+          "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-who.jpg",
+          "altText": "",
+          "mimeType": "image/jpeg"
+        }
+      }
+    },
+    "accountability": {
+      "heading": "Accountability for outcomes, not just capacity",
+      "intro": "Our story is no longer only about outsourced capacity. It is about taking accountability for outcomes, service level, quality, workforce performance, customer feedback and the operating model behind them. We work with government and enterprise organisations across customer operations, CX transformation, quality, training, business intelligence, workforce management, technology services and HR outsourcing.",
+      "items": [
+        {
+          "title": "We operate, not only advise",
+          "description": null
+        },
+        {
+          "title": "We measure performance against agreed numbers",
+          "description": null
+        },
+        {
+          "title": "We connect people, data, and tech in one model.",
+          "description": null
+        },
+        {
+          "title": "We build Omani capability and careers",
+          "description": null
+        }
+      ]
+    },
+    "scale": {
+      "heading": "Scale at a glance",
+      "description": "Test description for the scale section.",
+      "items": [
+        {
+          "value": "1,400+",
+          "label": "Employees across business verticals"
+        },
+        {
+          "value": "68",
+          "label": "Clients across six sectors"
+        },
+        {
+          "value": "6M",
+          "label": "Customer transactions processed annually"
+        },
+        {
+          "value": "400+",
+          "label": "Agents across accounts"
+        },
+        {
+          "value": "250",
+          "label": "Seats at Knowledge Oasis Muscat, with extensibility"
+        },
+        {
+          "value": "4",
+          "label": "Live service languages: Arabic, English, Urdu and Bengali"
+        }
+      ]
+    },
+    "credentials": {
+      "heading": "ISO 9001:2015 quality management, with COPC-certified personnel embedded across operations",
+      "description": "Infoline operates under an ISO 9001:2015 certified quality management system and has COPC-certified personnel embedded across operations. COPC applies to certified personnel, not as a company-wide certification.",
+      "items": [
+        {
+          "title": "ISO 9001:2015",
+          "issuer": "Quality management",
+          "description": null,
+          "logo": {
+            "node": {
+              "sourceUrl": "http://127.0.0.1:3199/stub-media/about-badge1.png",
+              "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-badge1.png",
+              "altText": "ISO 9001:2015",
+              "mimeType": "image/png"
+            }
+          }
+        },
+        {
+          "title": "COPC Certified",
+          "issuer": "COPC certified personnel",
+          "description": null,
+          "logo": {
+            "node": {
+              "sourceUrl": "http://127.0.0.1:3199/stub-media/about-badge2.png",
+              "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-badge2.png",
+              "altText": "COPC Certified",
+              "mimeType": "image/png"
+            }
+          }
+        }
+      ]
+    },
+    "vision": {
+      "heading": "To make customer and business operations more trusted, intelligent and measurable, from Oman",
+      "statement": "For organisations that expect better service and stronger performance",
+      "pillars": [
+        {
+          "title": "Our mission",
+          "description": "we bring together people, process, technology and data to run and improve customer and business operations, building local capability while delivering outcomes organisations can see and measure."
+        }
+      ]
+    },
+    "capability": {
+      "heading": "Building capability in Oman, from entry level to leadership",
+      "intro": "Infoline's people model is built around developing capability locally, from entry-level customer operations through supervisory, quality, training, workforce and management roles.",
+      "items": [
+        {
+          "title": "80%+",
+          "description": "Omanisation"
+        },
+        {
+          "title": "100%",
+          "description": "Omani middle management"
+        },
+        {
+          "title": "45",
+          "description": "Omanis promoted in 2026"
+        }
+      ]
+    },
+    "leadership": {
+      "heading": "Leadership",
+      "intro": "A Board and executive team who set the direction and keep delivery close to clients, people and the market.",
+      "members": [
+        {
+          "name": "Khalifa Al Abri",
+          "role": "Chairman",
+          "bio": null,
+          "photo": {
+            "node": {
+              "sourceUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
+              "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
+              "altText": "Khalifa Al Abri",
+              "mimeType": "image/jpeg"
+            }
+          }
+        },
+        {
+          "name": "Salim Al Hinai",
+          "role": "Board Member",
+          "bio": null,
+          "photo": {
+            "node": {
+              "sourceUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
+              "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
+              "altText": "Salim Al Hinai",
+              "mimeType": "image/jpeg"
+            }
+          }
+        },
+        {
+          "name": "Hamad Al Rawahi",
+          "role": "Board Member",
+          "bio": null,
+          "photo": {
+            "node": {
+              "sourceUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
+              "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
+              "altText": "Hamad Al Rawahi",
+              "mimeType": "image/jpeg"
+            }
+          }
+        },
+        {
+          "name": "Saif Al Amri",
+          "role": "Board Member",
+          "bio": null,
+          "photo": {
+            "node": {
+              "sourceUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
+              "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
+              "altText": "Saif Al Amri",
+              "mimeType": "image/jpeg"
+            }
+          }
+        },
+        {
+          "name": "Bassim Al Kindi",
+          "role": "Board Member",
+          "bio": null,
+          "photo": {
+            "node": {
+              "sourceUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
+              "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
+              "altText": "Bassim Al Kindi",
+              "mimeType": "image/jpeg"
+            }
+          }
+        },
+        {
+          "name": "Yousuf Al Harthy",
+          "role": "Chief Executive Officer",
+          "bio": null,
+          "photo": {
+            "node": {
+              "sourceUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
+              "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
+              "altText": "Yousuf Al Harthy",
+              "mimeType": "image/jpeg"
+            }
+          }
+        },
+        {
+          "name": "Adil Al Maskari",
+          "role": "Finance Director",
+          "bio": null,
+          "photo": {
+            "node": {
+              "sourceUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
+              "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
+              "altText": "Adil Al Maskari",
+              "mimeType": "image/jpeg"
+            }
+          }
+        },
+        {
+          "name": "Kamal Al Balushi",
+          "role": "Operations Director",
+          "bio": null,
+          "photo": {
+            "node": {
+              "sourceUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
+              "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
+              "altText": "Kamal Al Balushi",
+              "mimeType": "image/jpeg"
+            }
+          }
+        },
+        {
+          "name": "Nabil Al Lawati",
+          "role": "VP, Business Development",
+          "bio": null,
+          "photo": {
+            "node": {
+              "sourceUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
+              "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
+              "altText": "Nabil Al Lawati",
+              "mimeType": "image/jpeg"
+            }
+          }
+        },
+        {
+          "name": "Dr. Mohammed El Badri",
+          "role": "Chief Strategist, CEO Office",
+          "bio": null,
+          "photo": {
+            "node": {
+              "sourceUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
+              "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
+              "altText": "Dr. Mohammed El Badri",
+              "mimeType": "image/jpeg"
+            }
+          }
+        }
+      ]
+    },
+    "closingCta": {
+      "heading": "Want to know how we can support your organisation?",
+      "description": "Start with your current operation and the outcome you need.",
+      "primaryLabel": "Talk to Our Team",
+      "primaryUrl": "/contact",
+      "secondaryLabel": "Explore Our Capabilities",
+      "secondaryUrl": "/solutions"
+    }
+  },
+  "ar": {
+    "heroAr": {
+      "eyebrow": "عن إنفولاين",
+      "title": "نشغّل عمليات العملاء من عُمان منذ 2004",
+      "description": "جزء من مجموعة عمانتل، ومقرّها واحدة المعرفة مسقط.",
+      "poster": {
+        "node": {
+          "sourceUrl": "http://127.0.0.1:3199/stub-media/about-hero-poster.jpg",
+          "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-hero-poster.jpg",
+          "altText": "",
+          "mimeType": "image/jpeg"
+        }
+      },
+      "video": {
+        "node": {
+          "sourceUrl": "http://127.0.0.1:3199/stub-media/about-hero.webm",
+          "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-hero.webm",
+          "altText": "",
+          "mimeType": "video/webm"
+        }
+      }
+    },
+    "whoWeAreAr": {
+      "heading": "منذ 2004، بنت إنفولاين دورها كشريك عمليات موثوق في عُمان",
+      "body": "تأسست إنفولاين عام 2004، وأمضت أكثر من عقدين في تشغيل عمليات العملاء والأعمال للمؤسسات في عُمان. واليوم، وكجزء من مجموعة عمانتل، نجمع التسليم التشغيلي وقدرة تجربة العملاء والتقنية من مقرّنا في واحة المعرفة مسقط.\n\nنعمل مع المؤسسات الحكومية وشركات القطاع الخاص في عمليات العملاء، وتحويل تجربة العميل، والجودة، والتدريب، وذكاء الأعمال، وإدارة القوى العاملة، والخدمات التقنية، واستخدام الموارد البشرية.",
+      "highlights": [
+        {
+          "text": "إبراز تجريبي، غير ظاهر في التصميم"
+        }
+      ],
+      "image": {
+        "node": {
+          "sourceUrl": "http://127.0.0.1:3199/stub-media/about-who.jpg",
+          "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-who.jpg",
+          "altText": "",
+          "mimeType": "image/jpeg"
+        }
+      }
+    },
+    "accountabilityAr": {
+      "heading": "المسؤولية عن النتائج، لا عن الطاقة الاستيعابية فقط",
+      "intro": "لم تعد قصتنا تتعلق بالطاقة الاستيعابية المسندة إليها فقط، بل بتحمّل المسؤولية عن النتائج، مستوى الخدمة، الجودة، أداء القوى العاملة، ملاحظات العملاء ونموذج التشغيل الذي يقف خلفها. نعمل مع المؤسسات الحكومية وشركات القطاع الخاص في عمليات العملاء، وتحويل تجربة العميل، والجودة، والتدريب، وذكاء الأعمال، وإدارة القوى العاملة، والخدمات التقنية، واستخدام الموارد البشرية.",
+      "items": [
+        {
+          "title": "نشغّل العمليات، لا نكتفي بتقديم المشورة",
+          "description": null
+        },
+        {
+          "title": "نقيس الأداء وفق أرقام متفق عليها",
+          "description": null
+        },
+        {
+          "title": "نربط الأفراد والبيانات والتقنية في نموذج واحد",
+          "description": null
+        },
+        {
+          "title": "نبني القدرات والمسارات المهنية العُمانية",
+          "description": null
+        }
+      ]
+    },
+    "scaleAr": {
+      "heading": "الحجم في لمحة",
+      "description": "نص تجريبي لوصف قسم الحجم.",
+      "items": [
+        {
+          "value": "1,400+",
+          "label": "موظفاً عبر الأقسام التشغيلية"
+        },
+        {
+          "value": "68",
+          "label": "عميلاً عبر ستة قطاعات"
+        },
+        {
+          "value": "6M",
+          "label": "معاملة عملاء تُعالج سنوياً"
+        },
+        {
+          "value": "400+",
+          "label": "موظف مركز اتصال عبر الحسابات"
+        },
+        {
+          "value": "250",
+          "label": "مقعداً في واحدة المعرفة مسقط، مع قابلية للتوسع"
+        },
+        {
+          "value": "4",
+          "label": "لغات خدمة مباشرة: العربية والإنجليزية والأردية والبنغالية"
+        }
+      ]
+    },
+    "credentialsAr": {
+      "heading": "ISO 9001:2015 لإدارة الجودة، مع أفراد معتمدين وفق COPC مدمجين عبر العمليات",
+      "description": "تعمل إنفولاين وفق نظام إدارة جودة معتمد وفق ISO 9001:2015، ولديها أفراد معتمدون وفق COPC مدمجون عبر العمليات. ينطبق COPC على الأفراد المعتمدين، وليس كاعتماد على مستوى الشركة بأكملها.",
+      "items": [
+        {
+          "title": "ISO 9001:2015",
+          "issuer": "إدارة الجودة",
+          "description": null,
+          "logo": {
+            "node": {
+              "sourceUrl": "http://127.0.0.1:3199/stub-media/about-badge1.png",
+              "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-badge1.png",
+              "altText": "ISO 9001:2015",
+              "mimeType": "image/png"
+            }
+          }
+        },
+        {
+          "title": "معتمد COPC",
+          "issuer": "أفراد معتمدون من COPC",
+          "description": null,
+          "logo": {
+            "node": {
+              "sourceUrl": "http://127.0.0.1:3199/stub-media/about-badge2.png",
+              "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-badge2.png",
+              "altText": "معتمد COPC",
+              "mimeType": "image/png"
+            }
+          }
+        }
+      ]
+    },
+    "visionAr": {
+      "heading": "أن نجعل عمليات العملاء والأعمال أكثر ثقة وذكاءً وقابلية للقياس، من عُمان",
+      "statement": "للمؤسسات التي تتوقع خدمة أفضل وأداءً أقوى",
+      "pillars": [
+        {
+          "title": "رسالتنا",
+          "description": "نجمع الأفراد والعمليات والتقنية والبيانات لتشغيل وتحسين عمليات العملاء والأعمال، فنبني القدرة المحلية بينما نقدّم نتائج تراها المؤسسات وتقيسها."
+        }
+      ]
+    },
+    "capabilityAr": {
+      "heading": "بناء القدرات في عُمان، من المستوى المبتدئ إلى القيادة",
+      "intro": "يقوم نموذج الأفراد في إنفولاين على تنمية القدرات محلياً، من عمليات العملاء عند المستوى المبتدئ مروراً بوظائف الإشراف والجودة والتدريب والقوى العاملة والإدارة.",
+      "items": [
+        {
+          "title": "80%+",
+          "description": "العُمنة"
+        },
+        {
+          "title": "100%",
+          "description": "الإدارة الوسطى العُمانية"
+        },
+        {
+          "title": "45",
+          "description": "عُمانياً تمت ترقيتهم في 2026"
+        }
+      ]
+    },
+    "leadershipAr": {
+      "heading": "القيادة",
+      "intro": "مجلس إدارة وفريق تنفيذي يحددون الاتجاه ويبقون التسليم قريباً من العملاء والأفراد والسوق.",
+      "members": [
+        {
+          "name": "خليفة العبري",
+          "role": "رئيس مجلس الإدارة",
+          "bio": null,
+          "photo": {
+            "node": {
+              "sourceUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
+              "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
+              "altText": "خليفة العبري",
+              "mimeType": "image/jpeg"
+            }
+          }
+        },
+        {
+          "name": "سالم الهنائي",
+          "role": "عضو مجلس الإدارة",
+          "bio": null,
+          "photo": {
+            "node": {
+              "sourceUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
+              "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
+              "altText": "سالم الهنائي",
+              "mimeType": "image/jpeg"
+            }
+          }
+        },
+        {
+          "name": "حمد الرواحي",
+          "role": "عضو مجلس الإدارة",
+          "bio": null,
+          "photo": {
+            "node": {
+              "sourceUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
+              "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
+              "altText": "حمد الرواحي",
+              "mimeType": "image/jpeg"
+            }
+          }
+        },
+        {
+          "name": "سيف العامري",
+          "role": "عضو مجلس الإدارة",
+          "bio": null,
+          "photo": {
+            "node": {
+              "sourceUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
+              "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
+              "altText": "سيف العامري",
+              "mimeType": "image/jpeg"
+            }
+          }
+        },
+        {
+          "name": "باسم الكندي",
+          "role": "عضو مجلس الإدارة",
+          "bio": null,
+          "photo": {
+            "node": {
+              "sourceUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
+              "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
+              "altText": "باسم الكندي",
+              "mimeType": "image/jpeg"
+            }
+          }
+        },
+        {
+          "name": "يوسف الحارثي",
+          "role": "الرئيس التنفيذي",
+          "bio": null,
+          "photo": {
+            "node": {
+              "sourceUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
+              "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
+              "altText": "يوسف الحارثي",
+              "mimeType": "image/jpeg"
+            }
+          }
+        },
+        {
+          "name": "عادل المسكري",
+          "role": "المدير المالي",
+          "bio": null,
+          "photo": {
+            "node": {
+              "sourceUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
+              "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
+              "altText": "عادل المسكري",
+              "mimeType": "image/jpeg"
+            }
+          }
+        },
+        {
+          "name": "كمال البلوشي",
+          "role": "مدير العمليات",
+          "bio": null,
+          "photo": {
+            "node": {
+              "sourceUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
+              "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
+              "altText": "كمال البلوشي",
+              "mimeType": "image/jpeg"
+            }
+          }
+        },
+        {
+          "name": "نبيل اللواتي",
+          "role": "نائب الرئيس لتطوير الأعمال",
+          "bio": null,
+          "photo": {
+            "node": {
+              "sourceUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
+              "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
+              "altText": "نبيل اللواتي",
+              "mimeType": "image/jpeg"
+            }
+          }
+        },
+        {
+          "name": "د. محمد البدري",
+          "role": "الاستراتيجي الرئيسي، مكتب الرئيس التنفيذي",
+          "bio": null,
+          "photo": {
+            "node": {
+              "sourceUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
+              "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
+              "altText": "د. محمد البدري",
+              "mimeType": "image/jpeg"
+            }
+          }
+        }
+      ]
+    },
+    "closingCtaAr": {
+      "heading": "تريد معرفة كيف يمكننا دعم مؤسستك؟",
+      "description": "نردّ خلال يوم عمل واحد.",
+      "primaryLabel": "تحدّث مع فريقنا",
+      "primaryUrl": "/contact",
+      "secondaryLabel": "Explore Our Capabilities",
+      "secondaryUrl": "/solutions"
+    }
+  }
+};
+
+const ABOUT_PARTIAL = {
+  hero: { eyebrow: null, title: null, description: null, poster: null, video: null },
+  whoWeAre: { heading: null, body: null, highlights: null, image: null },
+  accountability: { heading: null, intro: null, items: null },
+  scale: { heading: null, description: null, items: null },
+  credentials: { heading: null, description: null, items: null },
+  vision: { heading: null, statement: null, pillars: null },
+  capability: { heading: null, intro: null, items: null },
+  leadership: { heading: null, intro: null, members: null },
+  closingCta: { heading: null, description: null, primaryLabel: null, primaryUrl: null, secondaryLabel: null, secondaryUrl: null },
+};
+
+function aboutPage(variant) {
+  if (variant === "empty") return { aboutSettings: null };
+  if (variant === "null-acf") return { aboutSettings: { aboutPage: null, aboutPageAr: null } };
+  if (variant === "partial") {
+    return {
+      aboutSettings: {
+        aboutPage: ABOUT_PARTIAL,
+        aboutPageAr: Object.fromEntries(Object.entries(ABOUT_PARTIAL).map(([k, v]) => [`${k}Ar`, v])),
+      },
+    };
+  }
+  return { aboutSettings: { aboutPage: ABOUT_PAGE_FIXTURE.en, aboutPageAr: ABOUT_PAGE_FIXTURE.ar } };
+}
+
 /* ------------------------------- Resolution -------------------------------- */
 
 export const VARIANTS = ["full", "empty", "null-acf", "partial"];
@@ -1313,6 +1943,7 @@ const OPERATIONS = {
   }),
   Hubs: (_v, variant) => hubs("en", variant),
   HomeSettings: (_v, variant) => homeSettings(variant),
+  AboutPage: (_v, variant) => aboutPage(variant),
   Careers: (v, variant) => ({
     careers: list(variant === "empty" ? [] : [career(localeOfLanguage(v), variant)]),
   }),

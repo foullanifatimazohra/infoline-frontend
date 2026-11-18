@@ -20,6 +20,7 @@ export const ALLOWED_CMS_OPERATIONS: readonly string[] = [
   "DefaultSocialImage", // root metadata: default Open Graph / Twitter image
   "LegalPageByUri", // /[locale]/privacy-policy and /[locale]/terms-and-conditions
   "NavigationMenu", // layout header, footer and legal menus (one request per menu)
+  "AboutPage", // /[locale]/about business sections (hero, who we are, accountability, scale, credentials, vision, capability, leadership, closing CTA)
   "CompanyProfile", // /[locale]/about company documents (EN/AR profile files, heading, intro)
 ];
 

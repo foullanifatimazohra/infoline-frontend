@@ -2,12 +2,21 @@ import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { Eyebrow } from "@/components/sections/home-1/shared";
 import { MaskText, Reveal, Stagger, StaggerItem } from "@/components/ui/motion";
+import type { AboutCredentials } from "@/lib/about-page";
 
-type Badge = { src: string; alt: string; label: string; caption: string };
-
-export default function Credentials() {
+/**
+ * Heading, description and badge artwork come from the CMS
+ * (`aboutPage.credentials`); the eyebrow is the fixed UI label. The design draws
+ * each credential as one badge image (title and issuer are part of the artwork),
+ * so only `logo` is rendered; title/issuer feed its alt text. The heading is one
+ * CMS string, so the Figma accent colour on its key phrases is not reproduced
+ * (see the handoff).
+ */
+export default function Credentials({ data }: { data: AboutCredentials }) {
   const t = useTranslations("AboutPage");
-  const badges = t.raw("credentials.badges") as Badge[];
+  const badges = data.items.flatMap((item) =>
+    item.logo ? [{ src: item.logo.src, alt: item.logo.alt || [item.title, item.issuer].filter(Boolean).join(" — ") }] : [],
+  );
 
   return (
     <section className="bg-white py-24 text-ink lg:py-32">
@@ -18,38 +27,31 @@ export default function Credentials() {
               {t("credentials.eyebrow")}
             </Eyebrow>
           </Reveal>
-          <MaskText
-            as="h2"
-            className="mt-5 max-w-[708px] text-[32px] leading-[1.1] font-black lg:text-[36px] lg:leading-11 text-slate-900"
-            segments={[
-              {
-                text: t("credentials.titleLead"),
-                className: "text-brandblue-500",
-              },
-              { text: t("credentials.titleMid") },
-              {
-                text: t("credentials.titleAccent"),
-                className: "text-brandblue-500",
-              },
-              { text: t("credentials.titleTail") },
-            ]}
-            amount={0.5}
-            duration={0.85}
-          />
-          <Reveal
-            as="p"
-            direction="start"
-            distance={28}
-            delay={0.1}
-            className="mt-6 max-w-[637px] text-[16px] leading-6 text-slate-600"
-          >
-            {t("credentials.description")}
-          </Reveal>
+          {data.heading && (
+            <MaskText
+              as="h2"
+              className="mt-5 max-w-[708px] text-[32px] leading-[1.1] font-black lg:text-[36px] lg:leading-11 text-slate-900"
+              segments={[{ text: data.heading }]}
+              amount={0.5}
+              duration={0.85}
+            />
+          )}
+          {data.description && (
+            <Reveal
+              as="p"
+              direction="start"
+              distance={28}
+              delay={0.1}
+              className="mt-6 max-w-[637px] text-[16px] leading-6 text-slate-600"
+            >
+              {data.description}
+            </Reveal>
+          )}
         </div>
 
         <Stagger as="div" className="grid grid-cols-2 gap-4" stagger={0.12}>
-          {badges.map((badge) => (
-            <StaggerItem key={badge.label}>
+          {badges.map((badge, i) => (
+            <StaggerItem key={`${i}-${badge.src}`}>
               <Image
                 src={badge.src}
                 alt={badge.alt}

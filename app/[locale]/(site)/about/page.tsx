@@ -12,36 +12,46 @@ import Documents from "@/components/sections/about/documents";
 import Cta from "@/components/sections/about/cta";
 import { localeAlternates } from "@/lib/site";
 import { getAboutDocuments } from "@/lib/about-documents";
+import { getAboutPageSafe } from "@/lib/about-page";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [t, locale] = await Promise.all([
     getTranslations("AboutPage"),
     getLocale(),
   ]);
+  const { content } = await getAboutPageSafe(locale === "ar" ? "ar" : "en");
+  const { eyebrow, title, description } = content.hero;
 
+  // Title and description come from the CMS hero; the page name is the only
+  // locale string, used when the CMS has no title yet. No CMS description means
+  // no description tag (the root layout's default applies).
   return {
-    title: `${t("hero.eyebrow")} — ${t("hero.titleLead")} ${t("hero.titleAccent")}`,
-    description: t("hero.description"),
+    title: title ? (eyebrow ? `${eyebrow} — ${title}` : title) : (eyebrow ?? t("meta.title")),
+    ...(description ? { description } : {}),
     alternates: await localeAlternates(locale, "/about"),
   };
 }
 
 export default async function AboutPage() {
   const locale = await getLocale();
-  const documents = await getAboutDocuments(locale === "ar" ? "ar" : "en");
+  const lang = locale === "ar" ? "ar" : "en";
+  const [{ status, content }, documents] = await Promise.all([
+    getAboutPageSafe(lang),
+    getAboutDocuments(lang),
+  ]);
 
   return (
-    <main className="overflow-x-clip">
-      <Hero />
-      <WhoWeAre />
-      <Accountability />
-      <Scale />
-      <Credentials />
-      <Vision />
-      <Capability />
-      <Leadership />
+    <main data-about-page={status} className="overflow-x-clip">
+      <Hero data={content.hero} />
+      <WhoWeAre data={content.whoWeAre} />
+      <Accountability data={content.accountability} />
+      <Scale data={content.scale} />
+      <Credentials data={content.credentials} />
+      <Vision data={content.vision} />
+      <Capability data={content.capability} />
+      <Leadership data={content.leadership} />
       <Documents data={documents} />
-      <Cta />
+      <Cta data={content.closingCta} />
     </main>
   );
 }

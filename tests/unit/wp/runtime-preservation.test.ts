@@ -83,6 +83,18 @@ const WIRED_ROUTE_FILES = [
   "lib/about-documents.ts",
   "app/[locale]/(site)/about/page.tsx",
   "components/sections/about/documents.tsx",
+  // About page sections: one loader (aboutSettings.aboutPage), one route; sections take its types.
+  "lib/about-page.ts",
+  "components/sections/about/hero.tsx",
+  "components/sections/about/hero-video.tsx",
+  "components/sections/about/who-we-are.tsx",
+  "components/sections/about/accountability.tsx",
+  "components/sections/about/scale.tsx",
+  "components/sections/about/credentials.tsx",
+  "components/sections/about/vision.tsx",
+  "components/sections/about/capability.tsx",
+  "components/sections/about/leadership.tsx",
+  "components/sections/about/cta.tsx",
   // Home: one loader reusing the Solutions/Industries loaders; two async sections.
   "lib/home.ts",
   "components/sections/home-1/what-we-do.tsx",
@@ -238,6 +250,16 @@ describe("WordPress infrastructure is reachable only from the wired route", () =
         "components/sections/solutions/managed-branch.tsx",
         "app/[locale]/(site)/about/page.tsx",
         "components/sections/about/documents.tsx", // type-only import of the loader
+        "components/sections/about/hero.tsx", // type-only import of lib/about-page
+        "components/sections/about/hero-video.tsx", // type-only import of lib/about-page
+        "components/sections/about/who-we-are.tsx", // type-only import of lib/about-page
+        "components/sections/about/accountability.tsx", // type-only import of lib/about-page
+        "components/sections/about/scale.tsx", // type-only import of lib/about-page
+        "components/sections/about/credentials.tsx", // type-only import of lib/about-page
+        "components/sections/about/vision.tsx", // type-only import of lib/about-page
+        "components/sections/about/capability.tsx", // type-only import of lib/about-page
+        "components/sections/about/leadership.tsx", // type-only import of lib/about-page
+        "components/sections/about/cta.tsx", // type-only import of lib/about-page
         "components/sections/home-1/what-we-do.tsx", // through lib/home
         "components/sections/home-1/industries.tsx",
         "components/sections/home-1/hero.tsx", // through lib/home-settings

@@ -13,6 +13,20 @@ describe("approved statistics content", () => {
     expect(JSON.stringify(msgs.HomeV1)).not.toContain('"stats"');
   });
 
+  // About page copy moved to the CMS (slice 11): the locale files keep only the fixed UI labels,
+  // never a second static copy of company figures, credentials, people or CTA wording.
+  it.each([
+    ["en", en],
+    ["ar", ar],
+  ])("About page business copy is not shipped as static locale content (%s)", (_l, msgs) => {
+    const about = msgs.AboutPage as Record<string, unknown>;
+    expect(Object.keys(about).sort()).toEqual(["accountability", "capability", "credentials", "documents", "leadership", "meta", "scale", "vision", "whoWeAre"]);
+    for (const section of ["whoWeAre", "accountability", "scale", "credentials", "vision", "capability", "leadership"]) {
+      expect(Object.keys(about[section] as object)).toEqual(["eyebrow"]);
+    }
+    expect(JSON.stringify(about)).not.toMatch(/"(stats|badges|board|ceo|executives|paragraphs|points)"/);
+  });
+
   it("About Omanisation promotions year is 2026 in EN and AR, matching Careers", () => {
     expect(JSON.stringify(en)).toContain("Omanis promoted in 2026");
     expect(JSON.stringify(en)).not.toContain("Omanis promoted in 2024");

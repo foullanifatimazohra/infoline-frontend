@@ -7,12 +7,17 @@ import {
   StaggerItem,
   CountUp,
 } from "@/components/ui/motion";
+import type { AboutCapability } from "@/lib/about-page";
 
-type Stat = { value: string; label: string };
-
-export default function Capability() {
+/**
+ * Heading, intro and figures come from the CMS (`aboutPage.capability`); the
+ * eyebrow is the fixed UI label. The contract's repeater is `{title, description}`
+ * while the design shows a big figure over a caption, so `title` is the figure
+ * and `description` its caption (see the handoff).
+ */
+export default function Capability({ data }: { data: AboutCapability }) {
   const t = useTranslations("AboutPage");
-  const stats = t.raw("capability.stats") as Stat[];
+  const stats = data.items;
 
   return (
     <section className="py-24 text-ink lg:py-32">
@@ -26,27 +31,32 @@ export default function Capability() {
           <div className="grid grid-cols-1 items-center justify-between gap-12 lg:grid-cols-[1.1fr_.9fr] lg:gap-16">
             <div>
               <Eyebrow>{t("capability.eyebrow")}</Eyebrow>
-              <MaskText
-                as="h2"
-                className="mt-5 max-w-[530px] text-[32px] leading-[1.1] font-black lg:text-[36px] lg:leading-11 text-slate-900"
-                segments={[{ text: t("capability.title") }]}
-                amount={0.5}
-                duration={0.85}
-              />
-              <p className="mt-6 max-w-[530px] text-[16px] leading-6 text-slate-600">
-                {t("capability.description")}
-              </p>
+              {data.heading && (
+                <MaskText
+                  as="h2"
+                  className="mt-5 max-w-[530px] text-[32px] leading-[1.1] font-black lg:text-[36px] lg:leading-11 text-slate-900"
+                  segments={[{ text: data.heading }]}
+                  amount={0.5}
+                  duration={0.85}
+                />
+              )}
+              {data.intro && (
+                <p className="mt-6 max-w-[530px] text-[16px] leading-6 text-slate-600">
+                  {data.intro}
+                </p>
+              )}
             </div>
 
+            {stats.length > 0 && (
             <Stagger
               as="dl"
               className="grid grid-cols-3 gap-3"
               stagger={0.12}
               amount={0.4}
             >
-              {stats.map((stat) => (
+              {stats.map((stat, i) => (
                 <StaggerItem
-                  key={stat.label}
+                  key={`${i}-${stat.label}`}
                   className="flex flex-col-reverse justify-end border-s-2 border-brandblue-500 px-4 py-3"
                 >
                   <dt className="mt-3 text-[13px] leading-5 text-slate-400">
@@ -58,6 +68,7 @@ export default function Capability() {
                 </StaggerItem>
               ))}
             </Stagger>
+            )}
           </div>
         </Reveal>
       </div>

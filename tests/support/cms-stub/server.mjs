@@ -24,6 +24,18 @@ import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { BURIED_ARABIC, KNOWN_OPERATIONS, MANY_ARTICLES, MANY_CLIENTS, MANY_INDUSTRIES, MANY_SOLUTIONS, NO_ARABIC_INSIGHTS, VARIANTS, resolve } from "./fixtures.mjs";
 
+/** Stub media path -> [repo asset under public/assets, content type]. */
+const ABOUT_MEDIA = {
+  "/stub-media/about-hero-poster.jpg": ["about/hero-muscat.jpg", "image/jpeg"],
+  "/stub-media/about-hero.webm": ["flying-birds.webm", "video/webm"],
+  "/stub-media/about-who.jpg": ["about/who-full.jpg", "image/jpeg"],
+  "/stub-media/about-leader.jpg": ["about/who-full.jpg", "image/jpeg"],
+  // Raster copies of the approved badge art: next/image would serve an .svg straight from the CMS
+  // origin (unoptimized), which the e2e network guard blocks, so the stub serves a PNG like a real upload.
+  "/stub-media/about-badge1.png": ["about/badge1.svg", "image/png", "png"],
+  "/stub-media/about-badge2.png": ["about/badge2.svg", "image/png", "png"],
+};
+
 export const LOOPBACK_HOSTS = ["127.0.0.1", "localhost", "[::1]", "::1"];
 
 export const SCENARIOS = [
@@ -180,6 +192,21 @@ export async function createCmsStub({ host = "127.0.0.1", port = 0, logFile } = 
       // The Home hero fixture points at the real repo photo so visual runs keep its proportions.
       if (pathname === "/stub-media/home-hero.webp") {
         return send(res, 200, readFileSync(new URL("../../../public/assets/home-1/hero.webp", import.meta.url)), { "content-type": "image/webp" });
+      }
+      // About fixture media are repo assets, so visual runs keep the approved proportions.
+      const aboutMedia = ABOUT_MEDIA[pathname];
+      if (aboutMedia) {
+        const file = readFileSync(new URL(`../../../public/assets/${aboutMedia[0]}`, import.meta.url));
+        if (aboutMedia[2] === "png") {
+          try {
+            const sharp = (await import("sharp")).default;
+            const png = await sharp(file).resize(230, 260, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer();
+            return send(res, 200, png, { "content-type": "image/png" });
+          } catch {
+            return send(res, 200, PIXEL, { "content-type": "image/gif" });
+          }
+        }
+        return send(res, 200, file, { "content-type": aboutMedia[1] });
       }
       return send(res, 200, PIXEL, { "content-type": "image/gif" });
     }

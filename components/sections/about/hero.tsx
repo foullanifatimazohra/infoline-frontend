@@ -1,4 +1,3 @@
-import { useTranslations } from "next-intl";
 import Image from "next/image";
 import {
   Stagger,
@@ -7,10 +6,14 @@ import {
   Parallax,
 } from "@/components/ui/motion";
 import HeroVideo from "./hero-video";
+import type { AboutHero } from "@/lib/about-page";
 
-export default function Hero() {
-  const t = useTranslations("AboutPage");
-
+/**
+ * Eyebrow, title, description, video and poster come from the CMS
+ * (`aboutPage.hero`). Each element whose field is empty is omitted; the frame,
+ * glow and skyline (decoration) always render.
+ */
+export default function Hero({ data }: { data: AboutHero }) {
   return (
     <section
       // Figma 406:3444 "Hero section": 1440×755, #0d161b, clips its children.
@@ -23,7 +26,7 @@ export default function Hero() {
     >
       {/* Layer 1+2 — Video-BG 406:3445: footage at 100% under ONE rgba(13,22,27,.9)
           Color Burn overlay (no other gradient). See hero-video.tsx. */}
-      <HeroVideo />
+      <HeroVideo video={data.video} poster={data.poster} />
 
       {/* Layer 3 — Glow 406:3446: 618px, blur 12px, top -103, centred;
           radial rgba(28,151,212,.3) → 0 at 68% of the 437px gradient radius. */}
@@ -68,33 +71,36 @@ export default function Hero() {
           delayChildren={0.05}
           amount={0.3}
         >
-          <StaggerItem
-            className="mb-5 flex items-start gap-3.5"
-            distance={40}
-          >
-            <span className="text-[13px] uppercase leading-4 tracking-[1.5px] text-lightblue-300">
-              {t("hero.eyebrow")}
-            </span>
-          </StaggerItem>
+          {data.eyebrow && (
+            <StaggerItem
+              className="mb-5 flex items-start gap-3.5"
+              distance={40}
+            >
+              <span className="text-[13px] uppercase leading-4 tracking-[1.5px] text-lightblue-300">
+                {data.eyebrow}
+              </span>
+            </StaggerItem>
+          )}
 
-          <MaskText
-            as="h1"
-            className="max-w-[808px] text-center text-[40px] font-black leading-[1.17] text-white lg:text-[48px] lg:leading-14"
-            segments={[
-              { text: t("hero.titleLead") },
-              { text: t("hero.titleAccent") },
-            ]}
-            orchestrated
-            stagger={0.08}
-            duration={0.95}
-          />
+          {data.title && (
+            <MaskText
+              as="h1"
+              className="max-w-[808px] text-center text-[40px] font-black leading-[1.17] text-white lg:text-[48px] lg:leading-14"
+              segments={[{ text: data.title }]}
+              orchestrated
+              stagger={0.08}
+              duration={0.95}
+            />
+          )}
 
-          <StaggerItem
-            as="p"
-            className="mt-5 max-w-[641px] text-center text-[16px] leading-6 text-slate-200"
-          >
-            {t("hero.description")}
-          </StaggerItem>
+          {data.description && (
+            <StaggerItem
+              as="p"
+              className="mt-5 max-w-[641px] text-center text-[16px] leading-6 text-slate-200"
+            >
+              {data.description}
+            </StaggerItem>
+          )}
         </Stagger>
       </div>
     </section>

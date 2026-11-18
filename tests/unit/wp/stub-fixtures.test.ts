@@ -21,6 +21,7 @@ const FETCHERS: Record<string, (locale: api.WpLocale) => Promise<unknown>> = {
   getClients: (l) => api.getClients(l),
   getHubs: () => api.getHubs(),
   getHomeSettings: () => api.getHomeSettings(),
+  getAboutPage: () => api.getAboutPage(),
   getCareers: (l) => api.getCareers(l),
   getPosts: (l) => api.getPosts(l),
   getPost: (l) => api.getPost(uris(l).postSlug),

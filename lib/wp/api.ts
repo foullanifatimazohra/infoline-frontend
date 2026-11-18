@@ -9,6 +9,7 @@ import {
   CLIENTS,
   HUBS,
   HOME_SETTINGS,
+  ABOUT_PAGE,
   CAREERS,
   POSTS,
   POST_BY_SLUG,
@@ -577,6 +578,80 @@ export async function getHomeSettings(): Promise<RawHomeSettings> {
           industriesSection: ar.industriesSectionAr,
           partnersSection: ar.partnersSectionAr,
         }
+      : null,
+  };
+}
+
+/* ------------------------------- About page ------------------------------- */
+
+export type RawAboutMedia = {
+  node?: {
+    sourceUrl?: string | null;
+    mediaItemUrl?: string | null;
+    altText?: string | null;
+    mimeType?: string | null;
+  } | null;
+} | null;
+export type RawAboutLanguage = {
+  hero?: { eyebrow?: string | null; title?: string | null; description?: string | null; poster?: RawAboutMedia; video?: RawAboutMedia } | null;
+  whoWeAre?: { heading?: string | null; body?: string | null; highlights?: { text?: string | null }[] | null; image?: RawAboutMedia } | null;
+  accountability?: { heading?: string | null; intro?: string | null; items?: { title?: string | null; description?: string | null }[] | null } | null;
+  scale?: { heading?: string | null; description?: string | null; items?: { value?: string | null; label?: string | null }[] | null } | null;
+  credentials?: {
+    heading?: string | null;
+    description?: string | null;
+    items?: { title?: string | null; issuer?: string | null; description?: string | null; logo?: RawAboutMedia }[] | null;
+  } | null;
+  vision?: { heading?: string | null; statement?: string | null; pillars?: { title?: string | null; description?: string | null }[] | null } | null;
+  capability?: { heading?: string | null; intro?: string | null; items?: { title?: string | null; description?: string | null }[] | null } | null;
+  leadership?: {
+    heading?: string | null;
+    intro?: string | null;
+    members?: { name?: string | null; role?: string | null; bio?: string | null; photo?: RawAboutMedia }[] | null;
+  } | null;
+  closingCta?: {
+    heading?: string | null;
+    description?: string | null;
+    primaryLabel?: string | null;
+    primaryUrl?: string | null;
+    secondaryLabel?: string | null;
+    secondaryUrl?: string | null;
+  } | null;
+};
+export type RawAboutPage = { en: RawAboutLanguage | null; ar: RawAboutLanguage | null };
+
+const AR_GROUPS = [
+  "hero",
+  "whoWeAre",
+  "accountability",
+  "scale",
+  "credentials",
+  "vision",
+  "capability",
+  "leadership",
+  "closingCta",
+] as const;
+
+/**
+ * Raw About page for both languages (`aboutSettings.aboutPage` / `aboutPageAr`),
+ * with the Arabic `…Ar` groups renamed to the English group names so one mapper
+ * serves both. No merging: each language keeps only its own values. Rejects when
+ * the CMS fails; a missing `aboutSettings` resolves with both languages `null`.
+ */
+export async function getAboutPage(): Promise<RawAboutPage> {
+  const data = await wpFetch<{
+    aboutSettings: {
+      aboutPage: RawAboutLanguage | null;
+      aboutPageAr: Record<string, unknown> | null;
+    } | null;
+  }>(ABOUT_PAGE, {}, undefined, { roots: ["aboutSettings"] });
+
+  const root = data.aboutSettings;
+  const ar = root?.aboutPageAr;
+  return {
+    en: root?.aboutPage ?? null,
+    ar: ar
+      ? (Object.fromEntries(AR_GROUPS.map((g) => [g, ar[`${g}Ar`] ?? null])) as RawAboutLanguage)
       : null,
   };
 }

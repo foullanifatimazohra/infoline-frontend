@@ -52,7 +52,8 @@ async function rectIn(section: Locator, el: Locator) {
 async function open(page: Page, locale: Locale, viewport: { width: number; height: number }, motion: "reduce" | "no-preference" = "reduce", video = false) {
   // The e2e network guard aborts every .webm/.mp4 (see tests/e2e/support/network.ts);
   // a page-level route wins over the context-level one, so video tests opt back in.
-  if (video) await page.route(/flying-birds\.webm(\?.*)?$/, (route) => route.continue());
+  // The footage is CMS media now (the stub serves the approved clip as about-hero.webm).
+  if (video) await page.route(/about-hero\.webm(\?.*)?$/, (route) => route.continue());
   await setMotionPreference(page, motion);
   await page.setViewportSize(viewport);
   await page.goto(`/${locale}/about`);

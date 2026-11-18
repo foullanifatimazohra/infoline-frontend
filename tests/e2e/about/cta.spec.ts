@@ -1,5 +1,7 @@
 import { test, expect, waitForHydration } from "../support/fixtures";
-import { messages, dirFor } from "../support/messages";
+import { dirFor } from "../support/messages";
+import { aboutFixture } from "../support/about";
+import { waitForStableStyle } from "../support/motion";
 
 /**
  * About › closing CTA — copy, the two buttons and their locale-aware routes,
@@ -12,7 +14,13 @@ const viewports = [
 ];
 
 for (const locale of ["en", "ar"] as const) {
-  const copy = messages[locale].AboutPage.cta;
+  const cms = aboutFixture(locale).closingCta;
+  const copy = {
+    title: cms.heading,
+    description: cms.description,
+    button: { label: cms.primaryLabel, href: cms.primaryUrl },
+    secondaryButton: { label: cms.secondaryLabel, href: cms.secondaryUrl },
+  };
 
   for (const vp of viewports) {
     for (const reducedMotion of ["no-preference", "reduce"] as const) {
@@ -39,6 +47,8 @@ for (const locale of ["en", "ar"] as const) {
         await expect(primary).toHaveAttribute("href", `/${locale}${copy.button.href}`);
         await expect(secondary).toHaveAttribute("href", `/${locale}${copy.secondaryButton.href}`);
 
+        // Measure only once the band's entrance (Reveal) has settled, so a mid-flight transform cannot skew the row check.
+        await waitForStableStyle(section.locator("div.relative.overflow-hidden").first());
         const [p, s, h] = await Promise.all([primary.boundingBox(), secondary.boundingBox(), heading.boundingBox()]);
         for (const b of [p!, s!]) {
           expect(b.x).toBeGreaterThanOrEqual(0);

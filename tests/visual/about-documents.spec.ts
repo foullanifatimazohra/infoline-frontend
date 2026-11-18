@@ -4,6 +4,7 @@ import type { Browser, Locator, Page } from "@playwright/test";
 import { test, waitForHydration } from "../e2e/support/fixtures";
 import { setMotionPreference } from "../e2e/support/motion";
 import { messages, type Locale } from "../e2e/support/messages";
+import { aboutFixture } from "../e2e/support/about";
 import { compareImages } from "./support/compare";
 import { measureInk, inkGeometryMatches } from "./support/ink";
 import { qaLedger, within } from "./support/qa";
@@ -57,7 +58,7 @@ async function open(page: Page, locale: Locale, vp: { width: number; height: num
   await page.goto(`/${locale}/about`);
   await waitForHydration(page);
   const docs = page.locator("main > section", { has: page.getByRole("heading", { level: 2, name: STUB_HEADING[locale] }) });
-  const band = page.locator("main > section", { has: page.getByRole("heading", { level: 3, name: messages[locale].AboutPage.cta.title }) });
+  const band = page.locator("main > section", { has: page.getByRole("heading", { level: 3, name: aboutFixture(locale).closingCta.heading ?? "" }) });
   await docs.scrollIntoViewIfNeeded();
   await settle(page, docs);
   await band.scrollIntoViewIfNeeded();
@@ -218,7 +219,8 @@ test.describe("Gate A — closing band vs Figma 406:3713", () => {
         `panel ${round(box.height)} (Figma ${BAND.height}); section ${round(sec.width)}×${round(sec.height)}`);
 
       // Both buttons keep their locale-aware targets.
-      const copy = messages[locale].AboutPage.cta;
+      const cms = aboutFixture(locale).closingCta;
+      const copy = { button: { label: cms.primaryLabel ?? "", href: cms.primaryUrl ?? "" }, secondaryButton: { label: cms.secondaryLabel ?? "", href: cms.secondaryUrl ?? "" } };
       const hrefs = await band.locator("a").evaluateAll((els) => els.map((e) => e.getAttribute("href")));
       qa.match({ id: "DB6", title: "Both CTA buttons keep their localised routes", category: "layout" },
         hrefs.join("|"), `/${locale}${copy.button.href}|/${locale}${copy.secondaryButton.href}`);
@@ -322,7 +324,8 @@ test.describe("Responsive and RTL", () => {
             await p.card.evaluate((el) => [...el.querySelectorAll("span")].every((s) => s.scrollWidth <= s.clientWidth + 1 || getComputedStyle(s).display === "inline")), true);
         }
         qa.match({ id: "DR.7", title: "Closing band section has no background of its own", category: "colour" }, await css(band, "background-color"), "rgba(0, 0, 0, 0)");
-        const copy = messages[locale].AboutPage.cta;
+        const cms = aboutFixture(locale).closingCta;
+      const copy = { button: { label: cms.primaryLabel ?? "", href: cms.primaryUrl ?? "" }, secondaryButton: { label: cms.secondaryLabel ?? "", href: cms.secondaryUrl ?? "" } };
         const links = [band.getByRole("link", { name: copy.button.label }), band.getByRole("link", { name: copy.secondaryButton.label })];
         qa.match({ id: "DR.8", title: "Both CTA buttons visible and inside the viewport", category: "responsive" },
           (await Promise.all(links.map(async (l) => { const r = await docRect(l); return (await l.isVisible()) && r.x >= 0 && r.x + r.width <= vp.width + 0.5; }))).every(Boolean), true);

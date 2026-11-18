@@ -6,6 +6,7 @@ import { isCmsRequest, trackRequests } from "../support/cms";
 import { formatsSection, INSIGHT_PATH, INSIGHT_TITLES } from "../support/insights";
 import { h1Text, rendersElementText, robotsMeta } from "../support/html";
 import { dirFor, locales, messages } from "../support/messages";
+import { aboutFixture } from "../support/about";
 import { scrollElementTo } from "../support/motion";
 
 /**
@@ -1420,3 +1421,72 @@ homeSettingsScenario("partial", "empty");
 homeSettingsScenario("graphql-error", "error");
 homeSettingsScenario("malformed-shape", "error");
 homeSettingsScenario("http-error", "error");
+
+/**
+ * About page (nine business sections) against each CMS state, on its own server
+ * and a cold data cache. `<main>` reports what it got in `data-about-page`:
+ * `ok` (content), `empty` (the CMS answered with none) or `error` (the CMS
+ * failed). In every state the page still renders its frames and decoration,
+ * nothing static replaces the missing CMS fields, and Company documents (their
+ * own read) are untouched by this loader.
+ */
+function aboutPageScenario(name: string, expected: "ok" | "empty" | "error") {
+  test.describe(`about page, scenario ${name}`, () => {
+    test.describe.configure({ mode: "serial" });
+    test.beforeAll(async () => {
+      await useScenario(name);
+      await startServer();
+    });
+    test.afterAll(async () => {
+      await stopServer();
+      await stubAdmin("/__reset", {});
+    });
+
+    for (const locale of locales) {
+      test(`${locale}: about page is ${expected}, one fresh CMS read, no static content, no client refetch`, async ({ page, request, consoleErrors }) => {
+        const fixture = aboutFixture(locale);
+        const res = await request.get(`/${locale}/about`, { timeout: 45_000 });
+        expect(res.status()).toBe(200);
+        const html = await res.text();
+        const asks = await stubOps("AboutPage");
+        expect(asks.length).toBeGreaterThan(0);
+        for (const ask of asks) expect(ask.scenario).toBe(name);
+        if (expected === "ok") expect(asks).toHaveLength(1); // metadata and sections share one read
+
+        expect(html).toMatch(new RegExp(`<main[^>]*data-about-page="${expected}"`));
+        const cmsStrings = [fixture.hero.title!, fixture.hero.description!, fixture.whoWeAre.heading!, fixture.credentials.heading!, fixture.leadership.members![0].name!];
+        if (expected === "ok") {
+          expect(h1Text(html)).toBe(fixture.hero.title);
+          for (const text of cmsStrings) expect(html).toContain(text.replace(/&/g, "&amp;"));
+        } else {
+          // Frames and decoration stay; no headline, copy, figure, badge, member or CTA text.
+          expect(html).toContain('data-testid="about-hero-overlay"');
+          expect(html).not.toMatch(/<h1[\s>]/);
+          expect(html).not.toMatch(/<h3[\s>]/);
+          // Only strings unique to this page (the layout footer carries its own copy, e.g. "Part of Omantel Group").
+          for (const text of [...cmsStrings, "Khalifa Al Abri", "Yousuf Al Harthy"]) {
+            expect(html).not.toContain(text);
+          }
+          // The fixed UI labels are still there (they are not CMS fields).
+          expect(html).toContain(messages[locale].AboutPage.whoWeAre.eyebrow);
+        }
+
+        const cmsRequests = trackRequests(page, isCmsRequest);
+        await page.goto(`/${locale}/about`, { timeout: 45_000 });
+        await waitForHydration(page);
+        await expect(page.locator("main")).toHaveAttribute("data-about-page", expected);
+        expect(consoleErrors).toEqual([]);
+        // No GraphQL read from the browser. (The hero video is CMS-hosted media the browser may fetch itself.)
+        expect(cmsRequests.filter((url) => !url.includes("/stub-media/"))).toEqual([]);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+      });
+    }
+  });
+}
+aboutPageScenario("ok", "ok");
+aboutPageScenario("empty", "empty");
+aboutPageScenario("null-acf", "empty");
+aboutPageScenario("partial", "empty");
+aboutPageScenario("graphql-error", "error");
+aboutPageScenario("malformed-shape", "error");
+aboutPageScenario("http-error", "error");
