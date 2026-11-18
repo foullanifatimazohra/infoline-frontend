@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useLocale } from "next-intl";
 import {
   motion,
@@ -9,7 +8,9 @@ import {
   useTransform,
 } from "framer-motion";
 import { useRef } from "react";
+import CmsIcon from "@/components/ui/cms-icon";
 import { useMediaQuery } from "@/hooks/use-media-query";
+import type { CareersBenefit } from "@/lib/careers-page";
 
 /** Pin line in px — Tailwind `top-28`, clear of the 85px header. */
 const PIN = 112;
@@ -33,10 +34,11 @@ const FAN = [
  * share the list as their containing block and release together when it ends.
  * Progress is scroll-linked, so scrolling back unwinds the stack.
  *
- * Below `lg` and under `prefers-reduced-motion` the cards are a plain column.
+ * The cards are the CMS benefits, so the pile is as tall as the list and the fan
+ * poses repeat every four cards. Below `lg` and under `prefers-reduced-motion` the cards are a plain column.
  * RTL mirrors the horizontal offsets and tilts.
  */
-export default function WhyJoinStack({ chips }: { chips: string[] }) {
+export default function WhyJoinStack({ benefits }: { benefits: CareersBenefit[] }) {
   const reduce = useReducedMotion();
   const isDesktop = useMediaQuery("(min-width: 1024px)");
   const isRtl = useLocale() === "ar";
@@ -46,10 +48,10 @@ export default function WhyJoinStack({ chips }: { chips: string[] }) {
   // box) lets the last card pin too, holding the finished pile for one gap.
   return (
     <ul className="mt-9 flex w-full max-w-[265px] flex-col gap-9 lg:motion-safe:gap-[120px] lg:motion-safe:after:content-['']">
-      {chips.map((chip, i) => (
+      {benefits.map((benefit, i) => (
         <StackCard
-          key={chip}
-          chip={chip}
+          key={`${i}-${benefit.title}`}
+          benefit={benefit}
           index={i}
           enabled={enabled}
           dir={isRtl ? -1 : 1}
@@ -60,12 +62,12 @@ export default function WhyJoinStack({ chips }: { chips: string[] }) {
 }
 
 function StackCard({
-  chip,
+  benefit,
   index,
   enabled,
   dir,
 }: {
-  chip: string;
+  benefit: CareersBenefit;
   index: number;
   enabled: boolean;
   dir: 1 | -1;
@@ -92,15 +94,11 @@ function StackCard({
             : "bg-[#d7eaf4] text-brandblue-600"
         }`}
       >
-        <Image
-          src={`/assets/careers/learn/${index + 1}.svg`}
-          alt=""
-          aria-hidden
-          width={36}
-          height={36}
-          className="size-9 flex-none"
-        />
-        <p className="text-[28px] leading-8 font-medium">{chip}</p>
+        {/* The CMS icon follows the card's text colour; without one the card simply has no glyph. */}
+        {benefit.icon && (
+          <CmsIcon src={benefit.icon.src} aria-hidden className="size-9 flex-none" />
+        )}
+        <p className="text-[28px] leading-8 font-medium">{benefit.title}</p>
       </motion.div>
     </li>
   );

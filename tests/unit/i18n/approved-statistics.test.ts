@@ -27,11 +27,22 @@ describe("approved statistics content", () => {
     expect(JSON.stringify(about)).not.toMatch(/"(stats|badges|board|ceo|executives|paragraphs|points)"/);
   });
 
-  it("About Omanisation promotions year is 2026 in EN and AR, matching Careers", () => {
-    expect(JSON.stringify(en)).toContain("Omanis promoted in 2026");
-    expect(JSON.stringify(en)).not.toContain("Omanis promoted in 2024");
-    expect(JSON.stringify(ar)).not.toContain("تمت ترقيتهم في 2024");
-    expect(JSON.stringify(ar)).toContain("تمت ترقيتهم في 2026");
+  // Careers page copy moved to the CMS (slice 12): the locale files keep only the fixed UI labels
+  // (eyebrows, the hero button, the talent-network block, the vacancies table and the apply UI),
+  // never a second static copy of the headline, figures, benefits, traits or closing CTA.
+  it.each([
+    ["en", en],
+    ["ar", ar],
+  ])("Careers page business copy is not shipped as static locale content (%s)", (_l, msgs) => {
+    const careers = msgs.CareersPage as Record<string, unknown>;
+    expect(Object.keys(careers).sort()).toEqual(["apply", "capability", "hero", "learn", "meta", "traits", "vacancies"]);
+    expect(Object.keys(careers.hero as object)).toEqual(["cta"]);
+    expect(Object.keys(careers.capability as object)).toEqual(["eyebrow"]);
+    expect(Object.keys(careers.traits as object)).toEqual(["eyebrow"]);
+    expect(Object.keys(careers.learn as object).sort()).toEqual(["cta", "eyebrow"]);
+    expect(JSON.stringify(careers)).not.toMatch(/"(stats|chips|items)"/);
+    // The year-stamped promotion figure is CMS content now, not a locale string.
+    expect(JSON.stringify(msgs)).not.toContain("promoted in 2026");
   });
 
   // Designer review of 2026-11-05 (#7) supersedes the older Figma 406:3795 year.

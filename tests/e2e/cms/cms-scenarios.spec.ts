@@ -7,6 +7,7 @@ import { formatsSection, INSIGHT_PATH, INSIGHT_TITLES } from "../support/insight
 import { h1Text, rendersElementText, robotsMeta } from "../support/html";
 import { dirFor, locales, messages } from "../support/messages";
 import { aboutFixture } from "../support/about";
+import { careersFixture } from "../support/careers";
 import { scrollElementTo } from "../support/motion";
 
 /**
@@ -1490,3 +1491,84 @@ aboutPageScenario("partial", "empty");
 aboutPageScenario("graphql-error", "error");
 aboutPageScenario("malformed-shape", "error");
 aboutPageScenario("http-error", "error");
+
+/**
+ * Careers page editorial sections against each CMS state, on their own server and
+ * a cold data cache. `<main>` reports what it got in `data-careers-page`: `ok`
+ * (content), `empty` (the CMS answered with none) or `error` (the CMS failed). In
+ * every state the page still renders its frames and decoration, nothing static
+ * replaces the missing CMS fields, and the vacancies table (its own read) is a
+ * separate concern.
+ */
+const h3Texts = (html: string) =>
+  [...html.matchAll(/<h3[^>]*>([^<]*)<\/h3>/g)].map((m) => m[1].replace(/&#x27;|&#39;/g, "'").replace(/&amp;/g, "&"));
+
+function careersPageScenario(name: string, expected: "ok" | "empty" | "error") {
+  test.describe(`careers page, scenario ${name}`, () => {
+    test.describe.configure({ mode: "serial" });
+    test.beforeAll(async () => {
+      await useScenario(name);
+      await startServer();
+    });
+    test.afterAll(async () => {
+      await stopServer();
+      await stubAdmin("/__reset", {});
+    });
+
+    for (const locale of locales) {
+      test(`${locale}: careers page is ${expected}, one fresh CMS read, no static content, no client refetch`, async ({ page, request, consoleErrors }) => {
+        const fixture = careersFixture(locale);
+        const res = await request.get(`/${locale}/careers`, { timeout: 45_000 });
+        expect(res.status()).toBe(200);
+        const html = await res.text();
+        const asks = await stubOps("CareersPage");
+        expect(asks.length).toBeGreaterThan(0);
+        for (const ask of asks) expect(ask.scenario).toBe(name);
+        if (expected === "ok") expect(asks).toHaveLength(1); // metadata and sections share one read
+
+        expect(html).toMatch(new RegExp(`<main[^>]*data-careers-page="${expected}"`));
+        const cmsStrings = [
+          fixture.hero.title,
+          fixture.hero.description,
+          fixture.capability.heading,
+          fixture.whyJoin.heading,
+          fixture.whyJoin.benefits[0].benefitTitle,
+          fixture.traits.heading,
+          fixture.traits.items[0].title,
+        ];
+        if (expected === "ok") {
+          expect(h1Text(html)).toBe(fixture.hero.title);
+          for (const text of cmsStrings) expect(html).toContain(text.replace(/&/g, "&amp;"));
+          expect(h3Texts(html)).toContain(fixture.closingCta.heading);
+        } else {
+          // Frames and decoration stay; no headline, copy, figure, card, pill or CTA text.
+          // (The closing band's heading is checked as an <h3>: the vacancies note carries similar fixed wording.)
+          expect(h3Texts(html)).not.toContain(fixture.closingCta.heading);
+          expect(html).toContain('data-testid="careers-hero-image"');
+          expect(html).not.toMatch(/<h1[\s>]/);
+          // Only strings unique to this page (the layout footer carries its own copy).
+          for (const text of cmsStrings) expect(html).not.toContain(text.replace(/&/g, "&amp;"));
+          // The fixed UI labels are still there (they are not CMS fields).
+          expect(html).toContain(messages[locale].CareersPage.capability.eyebrow);
+          expect(html).toContain(messages[locale].CareersPage.hero.cta.label);
+        }
+
+        const cmsRequests = trackRequests(page, isCmsRequest);
+        await page.goto(`/${locale}/careers`, { timeout: 45_000 });
+        await waitForHydration(page);
+        await expect(page.locator("main")).toHaveAttribute("data-careers-page", expected);
+        expect(consoleErrors).toEqual([]);
+        // No GraphQL read from the browser. (CMS-hosted media the browser may fetch itself.)
+        expect(cmsRequests.filter((url) => !url.includes("/stub-media/"))).toEqual([]);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+      });
+    }
+  });
+}
+careersPageScenario("ok", "ok");
+careersPageScenario("empty", "empty");
+careersPageScenario("null-acf", "empty");
+careersPageScenario("partial", "empty");
+careersPageScenario("graphql-error", "error");
+careersPageScenario("malformed-shape", "error");
+careersPageScenario("http-error", "error");

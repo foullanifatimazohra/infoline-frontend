@@ -11,6 +11,7 @@ import {
   HOME_SETTINGS,
   ABOUT_PAGE,
   CAREERS,
+  CAREERS_PAGE,
   POSTS,
   POST_BY_SLUG,
   COMPANY_PROFILE,
@@ -652,6 +653,55 @@ export async function getAboutPage(): Promise<RawAboutPage> {
     en: root?.aboutPage ?? null,
     ar: ar
       ? (Object.fromEntries(AR_GROUPS.map((g) => [g, ar[`${g}Ar`] ?? null])) as RawAboutLanguage)
+      : null,
+  };
+}
+
+/* ------------------------------ Careers page ------------------------------ */
+
+export type RawCareersTitled = { title?: string | null; description?: string | null };
+export type RawCareersLanguage = {
+  hero?: { eyebrow?: string | null; title?: string | null; description?: string | null; image?: RawAboutMedia } | null;
+  capability?: { heading?: string | null; intro?: string | null; items?: RawCareersTitled[] | null } | null;
+  whyJoin?: {
+    heading?: string | null;
+    intro?: string | null;
+    benefits?: { benefitTitle?: string | null; benefitDescription?: string | null; icon?: RawAboutMedia }[] | null;
+  } | null;
+  traits?: { heading?: string | null; intro?: string | null; items?: RawCareersTitled[] | null } | null;
+  closingCta?: {
+    heading?: string | null;
+    description?: string | null;
+    primaryLabel?: string | null;
+    primaryUrl?: string | null;
+    secondaryLabel?: string | null;
+    secondaryUrl?: string | null;
+  } | null;
+};
+export type RawCareersPage = { en: RawCareersLanguage | null; ar: RawCareersLanguage | null };
+
+const CAREERS_AR_GROUPS = ["hero", "capability", "whyJoin", "traits", "closingCta"] as const;
+
+/**
+ * Raw Careers page for both languages (`careersSettings.careersPage` /
+ * `careersPageAr`), with the Arabic `…Ar` groups renamed to the English group
+ * names so one mapper serves both. No merging. Rejects when the CMS fails; a
+ * missing `careersSettings` resolves with both languages `null`.
+ */
+export async function getCareersPage(): Promise<RawCareersPage> {
+  const data = await wpFetch<{
+    careersSettings: {
+      careersPage: RawCareersLanguage | null;
+      careersPageAr: Record<string, unknown> | null;
+    } | null;
+  }>(CAREERS_PAGE, {}, undefined, { roots: ["careersSettings"] });
+
+  const root = data.careersSettings;
+  const ar = root?.careersPageAr;
+  return {
+    en: root?.careersPage ?? null,
+    ar: ar
+      ? (Object.fromEntries(CAREERS_AR_GROUPS.map((g) => [g, ar[`${g}Ar`] ?? null])) as RawCareersLanguage)
       : null,
   };
 }

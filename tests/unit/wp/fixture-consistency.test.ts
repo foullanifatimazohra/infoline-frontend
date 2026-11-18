@@ -43,8 +43,8 @@ const ARABIC = /[؀-ۿ]/;
 
 describe("EN/AR fixture consistency", () => {
   it("covers every operation the stub knows", () => {
-    // 14 original operations + 6 Insight operations + SiteSettings + DefaultSocialImage + LegalPageByUri + NavigationMenu + HomeSettings + AboutPage.
-    expect(KNOWN_OPERATIONS).toHaveLength(26);
+    // 14 original operations + 6 Insight operations + SiteSettings + DefaultSocialImage + LegalPageByUri + NavigationMenu + HomeSettings + AboutPage + CareersPage.
+    expect(KNOWN_OPERATIONS).toHaveLength(27);
   });
 
   describe.each(KNOWN_OPERATIONS)("%s", (operation) => {

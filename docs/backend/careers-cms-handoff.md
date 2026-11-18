@@ -1,11 +1,13 @@
 # Careers — CMS handoff (Slice 8)
 
+> **Update 2026-11-18 (Slice 12):** the Backend delivered `careersSettings` (EN `careersPage`, AR `careersPageAr`). Gaps 1 and 2 below are resolved and the page body is connected; the remaining open items (vacancy `portalUrl`, `employeeVoices` / `cultureImage` with no design slot, vacancy records) are unchanged. See `careers-page-handoff.md`.
+
 Verified read-only against `https://cms.infoline.om/graphql` on 2026-11-11 (schema introspection + live queries). No data was written.
 
 ## What is connected
 - **Vacancies table** (`/[locale]/careers`): `careers` listing → `location`, `discipline`, `jobType`, `title` (Slice 1, unchanged).
 - **Apply controls**: stay disabled. No CV upload API, form or Turnstile is activated.
-- **Page body** (hero, "Why join" cards, traits, closing CTA): **not CMS-driven — Backend-blocked** (below). Copy stays in the locale files (the approved design copy); it is not a fallback for missing CMS data.
+- **Page body** (hero, capability, "Why join" cards, traits, closing CTA): **superseded by Slice 12** — now CMS-driven from `careersSettings`; see `careers-page-handoff.md`. The "Why the page body is not wired" section below is kept as history only.
 
 ## Verified `careersCoreContent` fields
 `headline`, `cultureStatement`, `cultureImage` (media), `employeeVoices[] {name, role, quote, employeePhoto}`, `benefits[] {benefit}`,

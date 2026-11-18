@@ -634,44 +634,20 @@
     }
   },
   "CareersPage": {
+    "meta": {
+      "title": "Careers"
+    },
     "hero": {
-      "eyebrow": "Careers",
-      "title": "Build your career with a trusted team",
-      "description": "At Infoline, trust starts with our people. Join teams that run real customer operations, solve real service challenges and grow through learning, responsibility and progression.",
       "cta": {
         "label": "View open roles",
         "href": "#vacancies"
       }
     },
     "capability": {
-      "eyebrow": "Omani capability",
-      "title": "Capability built locally, and promoted from within",
-      "description": "The current catalogue states that 80%+ of the workforce is Omani, that middle-management supervisory and specialist roles are held by Omanis, and that 45 Omanis had been promoted in 2026 at the time of the catalogue.",
-      "stats": [
-        {
-          "value": "80%+",
-          "label": "Of the workforce is Omani"
-        },
-        {
-          "value": "100%",
-          "label": "Middle-management supervisory and specialist roles held by Omanis"
-        },
-        {
-          "value": "45",
-          "label": "Omanis promoted in 2026"
-        }
-      ]
+      "eyebrow": "Omani capability"
     },
     "learn": {
       "eyebrow": "A career built through operations",
-      "title": "Learn customer operations by doing the work",
-      "body": "Infoline is a place to learn customer operations by doing the work: serving customers, understanding performance, improving quality, building knowledge and growing into specialist and leadership roles.",
-      "chips": [
-        "Real operational responsibility",
-        "Learning tied to the job",
-        "Paths into quality, training, workforce",
-        "A workplace building Omani capability"
-      ],
       "cta": {
         "title": "Ready for your next role?",
         "description": "Explore current opportunities and find where you can contribute.",
@@ -685,36 +661,7 @@
       }
     },
     "traits": {
-      "eyebrow": "What we look for",
-      "title": "Service mindset, and the ability to work to measurable standards",
-      "items": [
-        {
-          "icon": "/assets/careers/services/1.svg",
-          "label": "Service mindset"
-        },
-        {
-          "icon": "/assets/careers/services/2.svg",
-          "label": "Language & communication"
-        },
-        {
-          "icon": "/assets/careers/services/3.svg",
-          "label": "Learning agility"
-        },
-        {
-          "icon": "/assets/careers/services/4.svg",
-          "height": 16,
-          "width": 16,
-          "label": "Resilience"
-        },
-        {
-          "icon": "/assets/careers/services/5.svg",
-          "label": "Accuracy"
-        },
-        {
-          "icon": "/assets/careers/services/6.svg",
-          "label": "Digital confidence"
-        }
-      ]
+      "eyebrow": "What we look for"
     },
     "vacancies": {
       "eyebrow": "Vacancies",
@@ -753,14 +700,6 @@
           "location": "Muscat, Oman"
         }
       ]
-    },
-    "cta": {
-      "title": "Don't see your fit?",
-      "description": "Reach out anyway, tell us what you do and where you'd like to grow.",
-      "button": {
-        "label": "Send a general application",
-        "href": "/contact"
-      }
     },
     "apply": {
       "title": "Apply for this role",

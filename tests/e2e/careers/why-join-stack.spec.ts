@@ -1,5 +1,6 @@
 import { test, expect, waitForHydration } from "../support/fixtures";
 import { messages } from "../support/messages";
+import { careersFixture } from "../support/careers";
 import { scrollElementTo, setMotionPreference, type MotionPreference } from "../support/motion";
 
 /**
@@ -47,7 +48,7 @@ for (const preference of ["no-preference", "reduce"] as MotionPreference[]) {
     await page.goto("/en/careers");
     await waitForHydration(page);
 
-    const cards = page.locator("section ul > li", { hasText: messages.en.CareersPage.learn.chips[0] }).locator("xpath=..").locator("> li");
+    const cards = page.locator("section ul > li", { hasText: careersFixture("en").whyJoin.benefits[0].benefitTitle }).locator("xpath=..").locator("> li");
     await expect(cards).toHaveCount(4);
     const position = (i: number) => cards.nth(i).evaluate((el) => getComputedStyle(el).position);
     const top = (i: number) => cards.nth(i).evaluate((el) => Math.round(el.getBoundingClientRect().top));

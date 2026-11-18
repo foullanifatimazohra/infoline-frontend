@@ -684,6 +684,35 @@ export const ABOUT_PAGE = /* GraphQL */ `
   }
 `;
 
+/* ------------------------------- Careers page ------------------------------ */
+
+/**
+ * `careersSettings.careersPage` (EN) and `careersSettings.careersPageAr` (AR; every
+ * group suffixed `Ar`), live 2026-11-18. Verified against introspection; no field
+ * here is assumed. The Arabic groups are never merged with the English. The
+ * vacancies table keeps its own query (`CAREERS`).
+ */
+export const CAREERS_PAGE = /* GraphQL */ `
+  query CareersPage {
+    careersSettings {
+      careersPage {
+        hero { eyebrow title description image { node { sourceUrl mediaItemUrl altText mimeType } } }
+        capability { heading intro items { title description } }
+        whyJoin { heading intro benefits { benefitTitle benefitDescription icon { node { sourceUrl mediaItemUrl altText mimeType } } } }
+        traits { heading intro items { title description } }
+        closingCta { heading description primaryLabel primaryUrl secondaryLabel secondaryUrl }
+      }
+      careersPageAr {
+        heroAr { eyebrow title description image { node { sourceUrl mediaItemUrl altText mimeType } } }
+        capabilityAr { heading intro items { title description } }
+        whyJoinAr { heading intro benefits { benefitTitle benefitDescription icon { node { sourceUrl mediaItemUrl altText mimeType } } } }
+        traitsAr { heading intro items { title description } }
+        closingCtaAr { heading description primaryLabel primaryUrl secondaryLabel secondaryUrl }
+      }
+    }
+  }
+`;
+
 /* --------------------- Company profile (About downloads) ------------------ */
 
 /**

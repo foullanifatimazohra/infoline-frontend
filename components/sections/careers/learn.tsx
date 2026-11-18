@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import Button from "@/components/ui/button";
 import { Reveal, MaskText } from "@/components/ui/motion";
 import WhyJoinStack from "@/components/sections/careers/why-join-stack";
+import type { CareersWhyJoin } from "@/lib/careers-page";
 
 /**
  * "Why join" — dark panel with a centred header and the four proof points as a
@@ -12,10 +13,14 @@ import WhyJoinStack from "@/components/sections/careers/why-join-stack";
  * The cards follow the Scroll Stack pattern (see `WhyJoinStack`): on desktop
  * each one pins and fans into a layered pile as it arrives. Below the stack
  * sits the "Ready for your next role?" glass CTA.
+ *
+ * Heading, intro and the cards (`benefitTitle`, `icon`) come from the CMS
+ * (`careersPage.whyJoin`); the eyebrow is the fixed UI label. The glass CTA has no
+ * slot in the contract (the CMS closing CTA feeds the band at the foot of the
+ * page), so it stays a fixed block with its talent-network button disabled.
  */
-export default function Learn() {
+export default function Learn({ data }: { data: CareersWhyJoin }) {
   const t = useTranslations("CareersPage");
-  const chips = t.raw("learn.chips") as string[];
 
   return (
     <section className="bg-white pt-20 pb-28">
@@ -42,19 +47,23 @@ export default function Learn() {
           <div className="relative z-10 flex flex-col items-center px-6 py-10 text-center lg:px-11 lg:pb-16">
             <Eyebrow tone="dark">{t("learn.eyebrow")}</Eyebrow>
 
-            <MaskText
-              as="h2"
-              className="mt-6 max-w-[551px] text-[32px] leading-[1.1] font-black text-white lg:text-[36px] lg:leading-11"
-              segments={[{ text: t("learn.title") }]}
-              stagger={0.05}
-              duration={0.85}
-            />
+            {data.heading && (
+              <MaskText
+                as="h2"
+                className="mt-6 max-w-[551px] text-[32px] leading-[1.1] font-black text-white lg:text-[36px] lg:leading-11"
+                segments={[{ text: data.heading }]}
+                stagger={0.05}
+                duration={0.85}
+              />
+            )}
 
-            <p className="mt-6 max-w-[643px] text-[16px] leading-6 text-[#CFD8DC]">
-              {t("learn.body")}
-            </p>
+            {data.intro && (
+              <p className="mt-6 max-w-[643px] text-[16px] leading-6 text-[#CFD8DC]">
+                {data.intro}
+              </p>
+            )}
 
-            <WhyJoinStack chips={chips} />
+            {data.benefits.length > 0 && <WhyJoinStack benefits={data.benefits} />}
 
             <div className="mt-14 flex w-full max-w-[1162px] flex-col gap-6 rounded-[20px] border border-brandblue-500/60 bg-[rgba(29,38,43,0.6)] p-6 text-start shadow-[0_24px_40px_0_rgba(62,193,240,0.12)] backdrop-blur-[6px] lg:flex-row lg:items-center lg:justify-between lg:gap-4 lg:p-8">
               <div className="flex max-w-[687px] flex-col gap-3">

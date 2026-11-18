@@ -3,6 +3,7 @@ import { test, expect, waitForHydration } from "../support/fixtures";
 import { ContactPage, applicant } from "../support/contact";
 import { inquiry, mockApply, mockSubmitInquiry, reply } from "../support/network";
 import { messages } from "../support/messages";
+import { careersFixture } from "../support/careers";
 
 /**
  * Careers applications: the Careers page hosts the on-page application form
@@ -56,10 +57,10 @@ async function fillApplication(page: Page, file: typeof cv = cv) {
 
 test.describe("careers page", () => {
   test("the general-application CTA opens the contact page (service route)", async ({ page }) => {
-    const cta = messages.en.CareersPage.cta.button;
+    const cta = careersFixture("en").closingCta;
     await page.goto("/en/careers");
-    const link = page.locator("main").getByRole("link", { name: cta.label });
-    await expect(link).toHaveAttribute("href", `/en${cta.href}`);
+    const link = page.locator("main").getByRole("link", { name: cta.primaryLabel! });
+    await expect(link).toHaveAttribute("href", `/en${cta.primaryUrl}`);
 
     await link.click();
     await expect(page).toHaveURL(/\/en\/contact$/);

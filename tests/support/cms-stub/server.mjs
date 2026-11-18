@@ -34,6 +34,12 @@ const ABOUT_MEDIA = {
   // origin (unoptimized), which the e2e network guard blocks, so the stub serves a PNG like a real upload.
   "/stub-media/about-badge1.png": ["about/badge1.svg", "image/png", "png"],
   "/stub-media/about-badge2.png": ["about/badge2.svg", "image/png", "png"],
+  // Careers fixture media (repo assets): the hero photo and the four "Why join" card icons (raster, 96 px).
+  "/stub-media/careers-hero.jpg": ["careers/team.jpg", "image/jpeg"],
+  "/stub-media/careers-icon-1.png": ["careers/learn/1.svg", "image/png", "png", 96, 96],
+  "/stub-media/careers-icon-2.png": ["careers/learn/2.svg", "image/png", "png", 96, 96],
+  "/stub-media/careers-icon-3.png": ["careers/learn/3.svg", "image/png", "png", 96, 96],
+  "/stub-media/careers-icon-4.png": ["careers/learn/4.svg", "image/png", "png", 96, 96],
 };
 
 export const LOOPBACK_HOSTS = ["127.0.0.1", "localhost", "[::1]", "::1"];
@@ -200,7 +206,7 @@ export async function createCmsStub({ host = "127.0.0.1", port = 0, logFile } = 
         if (aboutMedia[2] === "png") {
           try {
             const sharp = (await import("sharp")).default;
-            const png = await sharp(file).resize(230, 260, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer();
+            const png = await sharp(file, aboutMedia[3] ? { density: 300 } : {}).resize(aboutMedia[3] ?? 230, aboutMedia[4] ?? 260, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer();
             return send(res, 200, png, { "content-type": "image/png" });
           } catch {
             return send(res, 200, PIXEL, { "content-type": "image/gif" });

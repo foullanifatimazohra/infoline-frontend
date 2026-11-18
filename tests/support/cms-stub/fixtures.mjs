@@ -1888,6 +1888,291 @@ function aboutPage(variant) {
   return { aboutSettings: { aboutPage: ABOUT_PAGE_FIXTURE.en, aboutPageAr: ABOUT_PAGE_FIXTURE.ar } };
 }
 
+/**
+ * Careers page options group (EN `careersPage`, AR `careersPageAr`, every group
+ * suffixed `Ar`). TEST CONTENT ONLY: the live CMS fields are still empty
+ * (2026-11-18). The strings are the copy the Careers sections used to ship
+ * statically, so Figma comparisons stay meaningful; the media point at repo assets
+ * served by the stub (see server.mjs). Capability items follow the interpretation
+ * title = figure, description = caption. Variants: empty = no options object;
+ * null-acf = both groups null; partial = groups exist but every leaf is null and
+ * the repeaters are null.
+ */
+export const CAREERS_PAGE_FIXTURE = {
+  "en": {
+    "hero": {
+      "eyebrow": "Careers",
+      "title": "Build your career with a trusted team",
+      "description": "At Infoline, trust starts with our people. Join teams that run real customer operations, solve real service challenges and grow through learning, responsibility and progression.",
+      "image": {
+        "node": {
+          "sourceUrl": "http://127.0.0.1:3199/stub-media/careers-hero.jpg",
+          "mediaItemUrl": "http://127.0.0.1:3199/stub-media/careers-hero.jpg",
+          "altText": "",
+          "mimeType": "image/jpeg"
+        }
+      }
+    },
+    "capability": {
+      "heading": "Capability built locally, and promoted from within",
+      "intro": "The current catalogue states that 80%+ of the workforce is Omani, that middle-management supervisory and specialist roles are held by Omanis, and that 45 Omanis had been promoted in 2026 at the time of the catalogue.",
+      "items": [
+        {
+          "title": "80%+",
+          "description": "Of the workforce is Omani"
+        },
+        {
+          "title": "100%",
+          "description": "Middle-management supervisory and specialist roles held by Omanis"
+        },
+        {
+          "title": "45",
+          "description": "Omanis promoted in 2026"
+        }
+      ]
+    },
+    "whyJoin": {
+      "heading": "Learn customer operations by doing the work",
+      "intro": "Infoline is a place to learn customer operations by doing the work: serving customers, understanding performance, improving quality, building knowledge and growing into specialist and leadership roles.",
+      "benefits": [
+        {
+          "benefitTitle": "Real operational responsibility",
+          "benefitDescription": "Test description 1",
+          "icon": {
+            "node": {
+              "sourceUrl": "http://127.0.0.1:3199/stub-media/careers-icon-1.png",
+              "mediaItemUrl": "http://127.0.0.1:3199/stub-media/careers-icon-1.png",
+              "altText": "",
+              "mimeType": "image/png"
+            }
+          }
+        },
+        {
+          "benefitTitle": "Learning tied to the job",
+          "benefitDescription": "Test description 2",
+          "icon": {
+            "node": {
+              "sourceUrl": "http://127.0.0.1:3199/stub-media/careers-icon-2.png",
+              "mediaItemUrl": "http://127.0.0.1:3199/stub-media/careers-icon-2.png",
+              "altText": "",
+              "mimeType": "image/png"
+            }
+          }
+        },
+        {
+          "benefitTitle": "Paths into quality, training, workforce",
+          "benefitDescription": "Test description 3",
+          "icon": {
+            "node": {
+              "sourceUrl": "http://127.0.0.1:3199/stub-media/careers-icon-3.png",
+              "mediaItemUrl": "http://127.0.0.1:3199/stub-media/careers-icon-3.png",
+              "altText": "",
+              "mimeType": "image/png"
+            }
+          }
+        },
+        {
+          "benefitTitle": "A workplace building Omani capability",
+          "benefitDescription": "Test description 4",
+          "icon": {
+            "node": {
+              "sourceUrl": "http://127.0.0.1:3199/stub-media/careers-icon-4.png",
+              "mediaItemUrl": "http://127.0.0.1:3199/stub-media/careers-icon-4.png",
+              "altText": "",
+              "mimeType": "image/png"
+            }
+          }
+        }
+      ]
+    },
+    "traits": {
+      "heading": "Service mindset, and the ability to work to measurable standards",
+      "intro": null,
+      "items": [
+        {
+          "title": "Service mindset",
+          "description": null
+        },
+        {
+          "title": "Language & communication",
+          "description": null
+        },
+        {
+          "title": "Learning agility",
+          "description": null
+        },
+        {
+          "title": "Resilience",
+          "description": null
+        },
+        {
+          "title": "Accuracy",
+          "description": null
+        },
+        {
+          "title": "Digital confidence",
+          "description": null
+        }
+      ]
+    },
+    "closingCta": {
+      "heading": "Don't see your fit?",
+      "description": "Reach out anyway, tell us what you do and where you'd like to grow.",
+      "primaryLabel": "Send a general application",
+      "primaryUrl": "/contact",
+      "secondaryLabel": "View open roles",
+      "secondaryUrl": "#vacancies"
+    }
+  },
+  "ar": {
+    "heroAr": {
+      "eyebrow": "الوظائف",
+      "title": "ابنِ مسيرتك المهنية مع فريق موثوق",
+      "description": "في إنفولاين، الثقة تبدأ من كوادرنا. انضم إلى فرق تُدير عمليات حقيقية لخدمة العملاء، وتعالج تحديات خدمة حقيقية، وتنمو من خلال التعلّم والمسؤولية والترقّي.",
+      "image": {
+        "node": {
+          "sourceUrl": "http://127.0.0.1:3199/stub-media/careers-hero.jpg",
+          "mediaItemUrl": "http://127.0.0.1:3199/stub-media/careers-hero.jpg",
+          "altText": "",
+          "mimeType": "image/jpeg"
+        }
+      }
+    },
+    "capabilityAr": {
+      "heading": "قدرات تُبنى محليًا وتُرقّى من الداخل",
+      "intro": "يفيد الكتالوج الحالي بأن أكثر من 80% من القوى العاملة عُمانيون، وأن الأدوار الإشرافية الإدارية الوسطى والأدوار التخصصية يشغلها عُمانيون، وأن 45 عُمانيًا تمت ترقيتهم في 2026 وقت إعداد الكتالوج.",
+      "items": [
+        {
+          "title": "80%+",
+          "description": "من القوى العاملة عُمانيون"
+        },
+        {
+          "title": "100%",
+          "description": "الأدوار الإشرافية الإدارية الوسطى والتخصصية يشغلها عُمانيون"
+        },
+        {
+          "title": "45",
+          "description": "عُمانيًا تمت ترقيتهم في 2026"
+        }
+      ]
+    },
+    "whyJoinAr": {
+      "heading": "تعلّم عمليات خدمة العملاء من خلال العمل الفعلي",
+      "intro": "إنفولاين مكانٌ لتتعلّم عمليات خدمة العملاء من خلال العمل الفعلي: خدمة العملاء، وفهم الأداء، وتحسين الجودة، وبناء المعرفة، والنمو نحو الأدوار التخصصية والقيادية.",
+      "benefits": [
+        {
+          "benefitTitle": "مسؤولية تشغيلية حقيقية",
+          "benefitDescription": null,
+          "icon": {
+            "node": {
+              "sourceUrl": "http://127.0.0.1:3199/stub-media/careers-icon-1.png",
+              "mediaItemUrl": "http://127.0.0.1:3199/stub-media/careers-icon-1.png",
+              "altText": "",
+              "mimeType": "image/png"
+            }
+          }
+        },
+        {
+          "benefitTitle": "تعلّم مرتبط بالعمل",
+          "benefitDescription": null,
+          "icon": {
+            "node": {
+              "sourceUrl": "http://127.0.0.1:3199/stub-media/careers-icon-2.png",
+              "mediaItemUrl": "http://127.0.0.1:3199/stub-media/careers-icon-2.png",
+              "altText": "",
+              "mimeType": "image/png"
+            }
+          }
+        },
+        {
+          "benefitTitle": "مسارات نحو الجودة والتدريب وإدارة القوى العاملة",
+          "benefitDescription": null,
+          "icon": {
+            "node": {
+              "sourceUrl": "http://127.0.0.1:3199/stub-media/careers-icon-3.png",
+              "mediaItemUrl": "http://127.0.0.1:3199/stub-media/careers-icon-3.png",
+              "altText": "",
+              "mimeType": "image/png"
+            }
+          }
+        },
+        {
+          "benefitTitle": "بيئة عمل تركّز على بناء القدرات العُمانية",
+          "benefitDescription": null,
+          "icon": {
+            "node": {
+              "sourceUrl": "http://127.0.0.1:3199/stub-media/careers-icon-4.png",
+              "mediaItemUrl": "http://127.0.0.1:3199/stub-media/careers-icon-4.png",
+              "altText": "",
+              "mimeType": "image/png"
+            }
+          }
+        }
+      ]
+    },
+    "traitsAr": {
+      "heading": "عقلية الخدمة، والقدرة على العمل وفق معايير قابلة للقياس",
+      "intro": null,
+      "items": [
+        {
+          "title": "عقلية الخدمة",
+          "description": null
+        },
+        {
+          "title": "اللغة والتواصل",
+          "description": null
+        },
+        {
+          "title": "سرعة التعلّم",
+          "description": null
+        },
+        {
+          "title": "الصمود",
+          "description": null
+        },
+        {
+          "title": "الدقة",
+          "description": null
+        },
+        {
+          "title": "الثقة الرقمية",
+          "description": null
+        }
+      ]
+    },
+    "closingCtaAr": {
+      "heading": "لم تجد الوظيفة المناسبة؟",
+      "description": "تواصل معنا على أي حال، وأخبرنا بما تفعله وأين تودّ أن تنمو.",
+      "primaryLabel": "أرسل طلبًا عامًا",
+      "primaryUrl": "/contact",
+      "secondaryLabel": "استعرض الوظائف المتاحة",
+      "secondaryUrl": "#vacancies"
+    }
+  }
+};
+
+const CAREERS_PARTIAL = {
+  hero: { eyebrow: null, title: null, description: null, image: null },
+  capability: { heading: null, intro: null, items: null },
+  whyJoin: { heading: null, intro: null, benefits: null },
+  traits: { heading: null, intro: null, items: null },
+  closingCta: { heading: null, description: null, primaryLabel: null, primaryUrl: null, secondaryLabel: null, secondaryUrl: null },
+};
+
+function careersPage(variant) {
+  if (variant === "empty") return { careersSettings: null };
+  if (variant === "null-acf") return { careersSettings: { careersPage: null, careersPageAr: null } };
+  if (variant === "partial") {
+    return {
+      careersSettings: {
+        careersPage: CAREERS_PARTIAL,
+        careersPageAr: Object.fromEntries(Object.entries(CAREERS_PARTIAL).map(([k, v]) => [`${k}Ar`, v])),
+      },
+    };
+  }
+  return { careersSettings: { careersPage: CAREERS_PAGE_FIXTURE.en, careersPageAr: CAREERS_PAGE_FIXTURE.ar } };
+}
+
 /* ------------------------------- Resolution -------------------------------- */
 
 export const VARIANTS = ["full", "empty", "null-acf", "partial"];
@@ -1944,6 +2229,7 @@ const OPERATIONS = {
   Hubs: (_v, variant) => hubs("en", variant),
   HomeSettings: (_v, variant) => homeSettings(variant),
   AboutPage: (_v, variant) => aboutPage(variant),
+  CareersPage: (_v, variant) => careersPage(variant),
   Careers: (v, variant) => ({
     careers: list(variant === "empty" ? [] : [career(localeOfLanguage(v), variant)]),
   }),

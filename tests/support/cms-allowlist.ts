@@ -21,6 +21,7 @@ export const ALLOWED_CMS_OPERATIONS: readonly string[] = [
   "LegalPageByUri", // /[locale]/privacy-policy and /[locale]/terms-and-conditions
   "NavigationMenu", // layout header, footer and legal menus (one request per menu)
   "AboutPage", // /[locale]/about business sections (hero, who we are, accountability, scale, credentials, vision, capability, leadership, closing CTA)
+  "CareersPage", // /[locale]/careers editorial sections (hero, capability, why join, traits, closing CTA); the vacancies table keeps "Careers"
   "CompanyProfile", // /[locale]/about company documents (EN/AR profile files, heading, intro)
 ];
 

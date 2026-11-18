@@ -62,6 +62,14 @@ const WIRED_ROUTE_FILES = [
   "lib/careers-vacancies.ts",
   "app/[locale]/(site)/careers/page.tsx",
   "components/sections/careers/vacancies.tsx",
+  // Careers page sections: one loader (careersSettings.careersPage), the same route; sections take its types.
+  "lib/careers-page.ts",
+  "components/sections/careers/hero.tsx",
+  "components/sections/careers/capability.tsx",
+  "components/sections/careers/learn.tsx",
+  "components/sections/careers/traits.tsx",
+  "components/sections/careers/cta.tsx",
+  "components/sections/careers/why-join-stack.tsx",
   // Case Studies: one loader (case studies + Hub), one route; sections take its types.
   "lib/case-studies.ts",
   "app/[locale]/(site)/case-studies/page.tsx",
@@ -237,6 +245,12 @@ describe("WordPress infrastructure is reachable only from the wired route", () =
         "components/sections/industries/clients.tsx",
         "components/sections/solutions/clients.tsx",
         "components/sections/careers/vacancies.tsx", // type-only import of the loader
+        "components/sections/careers/hero.tsx", // type-only import of lib/careers-page
+        "components/sections/careers/capability.tsx", // type-only import of lib/careers-page
+        "components/sections/careers/learn.tsx", // type-only import of lib/careers-page
+        "components/sections/careers/traits.tsx", // type-only import of lib/careers-page
+        "components/sections/careers/cta.tsx", // type-only import of lib/careers-page
+        "components/sections/careers/why-join-stack.tsx", // type-only import of lib/careers-page
         "app/[locale]/(site)/case-studies/page.tsx",
         "components/sections/case-studies/hero.tsx", // type-only imports of the loader
         "components/sections/case-studies/chapters.tsx",

@@ -1,6 +1,6 @@
 import type { Locator } from "@playwright/test";
 import { test, expect, waitForHydration } from "../support/fixtures";
-import { messages } from "../support/messages";
+import { careersFixture } from "../support/careers";
 import { scrollToY, setMotionPreference, type MotionPreference } from "../support/motion";
 
 /**
@@ -30,7 +30,7 @@ for (const preference of ["reduce", "no-preference"] as MotionPreference[]) {
     await setMotionPreference(page, preference);
     await page.goto("/en/careers");
     await waitForHydration(page);
-    const description = page.getByText(messages.en.CareersPage.hero.description, { exact: true });
+    const description = page.getByText(careersFixture("en").hero.description, { exact: true });
     await description.scrollIntoViewIfNeeded();
     await expect.poll(() => settled(description)).toEqual(SETTLED);
   });

@@ -1,5 +1,6 @@
 import { test, expect, waitForHydration } from "../support/fixtures";
 import { messages } from "../support/messages";
+import { careersFixture } from "../support/careers";
 
 /**
  * Careers page composition — Figma 406:4538: no embedded application form,
@@ -8,6 +9,7 @@ import { messages } from "../support/messages";
  */
 for (const locale of ["en", "ar"] as const) {
   const t = messages[locale].CareersPage;
+  const cms = careersFixture(locale);
 
   test(`${locale}: approved section order, no application form`, async ({ page }) => {
     await page.goto(`/${locale}/careers`);
@@ -16,7 +18,7 @@ for (const locale of ["en", "ar"] as const) {
     await expect(page.locator("#apply")).toHaveCount(0);
     await expect(page.locator("main form")).toHaveCount(0);
 
-    const order = [t.learn.title, t.vacancies.title, t.cta.title].filter(Boolean);
+    const order = [cms.whyJoin.heading!, t.vacancies.title, cms.closingCta.heading!].filter(Boolean);
     const tops: number[] = [];
     for (const text of order) {
       const h = page.getByRole("heading", { name: text }).first();
