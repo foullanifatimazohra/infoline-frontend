@@ -24,7 +24,7 @@ replaced by static copy. Failure and "no records" show a status line, never stat
 | **Hero headline** (h1) | hub `hubHeadingLead` + `hubHeadingAccent` (AR: `hubHeadingLeadAr` / `hubHeadingAccentAr`) | two typographic segments, each dropped alone when empty; no h1 while both are empty; `<title>` uses the same values |
 | Hero paragraph | hub `hubIntro` | omitted when empty; also the meta description |
 | Sectors section title | hub `hubHeading` | unchanged (not the lead/accent pair) |
-| **"How does CX differ by industry?"** | hub `differ`: `heading`, `description`, `items[{title, description}]` (AR: `differAr`) | block omitted when all three are empty; each part alone is dropped when empty; item rows need both title and description |
+| **"How does CX differ by industry?"** | hub `differ`: `heading`, `description` (rendered); `items[{title, description}]` (mapped, **not rendered**, no approved slot) (AR: `differAr`) | block omitted when heading and description are both empty; each part alone is dropped when empty; item rows need both title and description |
 | **FAQ** | hub `faq`: `heading`, `items[{question, answer}]` (AR: `faqAr`) | section omitted without a complete pair |
 | Closing CTA band | hub `ctaHeading` / `ctaDescription` / `ctaLabel` / `ctaUrl` | band omitted without a heading; button without label + valid URL |
 | Clients ticker | existing `clients` integration (unchanged) | |
@@ -33,7 +33,7 @@ Anchor ids are the CMS slug (`#sec-<slug>`), decoded for Arabic. Eyebrows ("CX /
 
 ### Design decisions to confirm with the designer
 - **Lead/accent = hero h1.** The contract names the pair `hubHeadingLead/Accent` next to `hubHeading`. Slice 6 recorded that the hero h1 is the two-segment headline and `hubHeading` is the "Sectors" section title, so the pair feeds the h1. Confirm.
-- **Differ items.** The approved Figma frame for "How does CX differ" has a heading and a paragraph only. `differ.items` has no slot in it, so when the CMS supplies items they render as a minimal responsive list below the paragraph (inside the same dark panel, existing tokens). If the designer does not want a list, leave `items` empty. This is not in the approved frame.
+- **Differ items — decision (Slice 15, 2026-11-18): not rendered.** The approved Figma frame for "How does CX differ" has a heading and a paragraph only. `differ.items` (and `differAr.items`) are still fetched and mapped (`toDiffer`), but `components/sections/industries/differ.tsx` renders only the approved heading and description. The earlier minimal list was removed because it was not in the approved frame. A Differ whose CMS value has items but no heading and no description renders nothing (no empty panel). **Designer approval required** to add a list slot; once approved, only the render step needs adding (the data is ready).
 
 ## Live state (2026-11-18)
 - EN 7 published industries (incl. the duplicate), AR 3. **`menuOrder` is null on every record**, so the served order is whatever WordPress returns for equal values.
@@ -46,7 +46,7 @@ Anchor ids are the CMS slug (`#sec-<slug>`), decoded for Arabic. Eyebrows ("CX /
 2. **Hero primary CTA** ("Talk to an expert" → /contact): site chrome, no field.
 3. **Proof metrics** (`proofMetric`/`proofPoint`), `sectorServices` and `procurementItems.itemDescription`: exist but have no slot in the approved cards; unused. `securityFaqs` is a per-industry FAQ, not the page FAQ.
 4. **Industry detail route**: the CMS `uri` is `/industry/<slug>/`; the frontend has no such page, so cards link through `ctaUrl` only.
-5. **Differ items design**: see "Design decisions" above.
+5. **Differ items design**: items are fetched but hidden until the Designer approves a list slot (see "Design decisions").
 
 Resolved in Slice 14: card headline, sector icon, lead/accent heading, "How does CX differ", FAQ, explicit order.
 

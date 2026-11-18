@@ -282,14 +282,22 @@ describe("Industries 'How does CX differ' (hub differ group)", () => {
     expect(render(<Differ differ={null} />).container.innerHTML).toBe("");
   });
 
-  it("renders heading, description and the items from the CMS", () => {
+  it("renders heading and description from the CMS but never the items (no approved list slot)", () => {
     const { container } = render(
       <Differ differ={{ heading: "How it differs", description: "Same disciplines.", items: [{ title: "Telecom", description: "Volume" }, { title: "Government", description: "Trust" }] }} />,
     );
     expect(container.querySelector("h2")!.textContent).toBe("How it differs");
     expect(screen.getByText("Same disciplines.")).toBeTruthy();
-    expect([...container.querySelectorAll("li h3")].map((n) => n.textContent)).toEqual(["Telecom", "Government"]);
+    // Items are fetched and mapped, but the approved Figma frame has no list: nothing of them reaches the page.
+    expect(container.querySelector("ul")).toBeNull();
+    expect(container.querySelector("li")).toBeNull();
+    expect(container.textContent).not.toContain("Telecom");
+    expect(container.textContent).not.toContain("Volume");
     noStaticTokens(container, ["differ.title", "differ.description"]);
+  });
+
+  it("items alone do not render an empty panel", () => {
+    expect(render(<Differ differ={{ heading: null, description: null, items: [{ title: "Telecom", description: "Volume" }] }} />).container.innerHTML).toBe("");
   });
 
   it("any single part keeps the frame, the others are simply absent", () => {

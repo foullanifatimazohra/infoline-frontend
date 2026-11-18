@@ -83,11 +83,16 @@ export type CaseStudyHeroMetric = { metric: string; measure: string };
  * caseStudyCoreContent.results — { measure, before, after }.
  * Deliberately NOT the same type as ServiceResult (handover §3).
  */
-export type CaseStudyResult = { measure: string; before: string; after: string };
+export type CaseStudyResult = { measure: string; before: string; after: string; unit: string };
+
+/** `approachRows` repeater: a labelled step of the approach. */
+export type CaseStudyApproachRow = { label: string; text: string };
 
 export type CaseStudy = {
   title: string;
   uri: string;
+  /** WordPress `menuOrder` (the CMS ordering); null when the CMS sends none. */
+  menuOrder: number | null;
   industrySectors: Term[];
   featuredResult: string | null;
   resultMetric: string | null;
@@ -98,6 +103,8 @@ export type CaseStudy = {
   image: ImageField | null;
   challenge: string | null;
   approach: string | null;
+  /** Structured approach (repeater); empty when the CMS only has the `approach` text. */
+  approachRows: CaseStudyApproachRow[];
   results: CaseStudyResult[];
   quote: {
     text: string | null;
@@ -220,7 +227,10 @@ export type HubFaq = {
 
 export type Hubs = {
   caseStudies: {
+    /** Hero h1 lead run (`hubHeading` / `hubHeadingAr`). */
     heading: string;
+    /** Hero h1 accent run (`hubHeadingAccent` / `hubHeadingAccentAr`). */
+    headingAccent: string | null;
     intro: string;
     ctaHeading: string | null;
   } & CtaBand;

@@ -3,7 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import Hero from "@/components/sections/case-studies/hero";
 import Chapters from "@/components/sections/case-studies/chapters";
 import Cta from "@/components/sections/case-studies/cta";
-import { getCaseStudiesIntro, getCaseStudiesPageData } from "@/lib/case-studies";
+import { getCaseStudiesMeta, getCaseStudiesPageData } from "@/lib/case-studies";
 import { localeAlternates } from "@/lib/site";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -11,11 +11,11 @@ export async function generateMetadata(): Promise<Metadata> {
     getTranslations("CaseStudiesPage"),
     getLocale(),
   ]);
-  // Description is the CMS hub intro; absent (not invented) when the hub has none.
-  const description = await getCaseStudiesIntro(locale === "ar" ? "ar" : "en");
+  // Headline and description are the CMS hub values; absent (not invented) when the hub has none.
+  const { headline, intro: description } = await getCaseStudiesMeta(locale === "ar" ? "ar" : "en");
 
   return {
-    title: `${t("hero.eyebrow")} — ${t("hero.titleLead")} ${t("hero.titleAccent")}`,
+    title: headline ? `${t("hero.eyebrow")} — ${headline}` : t("hero.eyebrow"),
     ...(description ? { description } : {}),
     alternates: await localeAlternates(locale, "/case-studies"),
   };
@@ -27,7 +27,7 @@ export default async function CaseStudiesPage() {
 
   return (
     <main className="overflow-x-clip">
-      <Hero intro={data.intro} movement={data.movement} />
+      <Hero headingLead={data.headingLead} headingAccent={data.headingAccent} intro={data.intro} movement={data.movement} />
       <Chapters status={data.status} chapters={data.chapters} />
       <Cta cta={data.cta} />
     </main>

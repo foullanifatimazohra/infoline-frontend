@@ -33,6 +33,11 @@ const T = {
     post: "How to staff a seasonal peak",
     cta: "Talk to an expert",
     hub: "Case studies",
+    hubAccent: "that moved the numbers",
+    rowPeople: "People",
+    rowPeopleText: "Coached every team lead.",
+    rowProcessText: "Rebuilt the routing rules.",
+    unit: "Points",
     // Additional case studies (list fixtures only; by-URI keeps the first).
     more: [
       {
@@ -64,6 +69,11 @@ const T = {
     post: "كيف تُجهّز فريقك لموسم الذروة",
     cta: "تحدث إلى خبير",
     hub: "دراسات الحالة",
+    hubAccent: "غيّرت الأرقام",
+    rowPeople: "الأفراد",
+    rowPeopleText: "دربنا كل قائد فريق.",
+    rowProcessText: "أعدنا بناء قواعد التوجيه.",
+    unit: "نقاط",
     more: [
       {
         title: "رفع الحل من أول اتصال",
@@ -188,11 +198,12 @@ function caseStudy(locale, variant, n = 0) {
     uri: extra ? `${prefix(locale)}/case-studies/${extra.slug}/` : u.caseStudy,
   };
   if (variant === "null-acf") {
-    return { ...base, industrySectors: null, caseStudyCoreContent: null };
+    return { ...base, menuOrder: null, industrySectors: null, caseStudyCoreContent: null };
   }
   if (variant === "partial") {
     return {
       ...base,
+      menuOrder: null,
       industrySectors: { nodes: [] },
       caseStudyCoreContent: {
         featuredResult: null,
@@ -204,6 +215,7 @@ function caseStudy(locale, variant, n = 0) {
         heroImage: null,
         challenge: null,
         approach: null,
+        approachRows: null,
         results: null,
         clientQuote: null,
         quoteName: null,
@@ -219,6 +231,8 @@ function caseStudy(locale, variant, n = 0) {
   }
   return {
     ...base,
+    // CMS order: the list below is returned reversed on purpose; `menuOrder` decides.
+    menuOrder: n + 1,
     industrySectors: terms([t.industry, "government"]),
     caseStudyCoreContent: {
       // The last extra record carries unfilled template placeholders, as the live CMS does today.
@@ -231,9 +245,11 @@ function caseStudy(locale, variant, n = 0) {
       heroImage: n === 0 ? img("case-study", t.caseStudy) : null,
       challenge: "Peaks overwhelmed the team.",
       approach: extra ? extra.approach : "Re-baselined staffing and routing.",
+      // Structured approach: only the first record carries rows; the others keep the plain text.
+      approachRows: n === 0 ? [{ label: t.rowPeople, text: t.rowPeopleText }, { label: null, text: t.rowProcessText }, { label: "[LABEL]", text: "" }] : null,
       results: extra
-        ? extra.results.map((measure, i) => ({ measure, before: i === 0 ? "40%" : null, after: `${(i + 1) * 12}%` }))
-        : [{ measure: "AHT", before: "9m", after: "6m" }],
+        ? extra.results.map((measure, i) => ({ measure, before: i === 0 ? "40%" : null, after: `${(i + 1) * 12}%`, unit: i === 0 ? t.unit : null }))
+        : [{ measure: "AHT", before: "9m", after: "6m", unit: t.unit }],
       clientQuote: n === 0 ? "They gave us our evenings back." : n === 2 ? "[Client Quote]" : null,
       quoteName: n === 0 ? "A. Example" : null,
       quoteTitle: n === 0 ? "Director" : "[JOB TITLE]",
@@ -249,7 +265,7 @@ function caseStudy(locale, variant, n = 0) {
 
 /** The listing selects the same fields as the detail query. */
 const caseStudyList = (locale, variant) =>
-  variant === "full" ? [0, 1, 2].map((n) => caseStudy(locale, variant, n)) : [caseStudy(locale, variant)];
+  variant === "full" ? [2, 1, 0].map((n) => caseStudy(locale, variant, n)) : [caseStudy(locale, variant)];
 
 /* ---------------------------- Solution / pillar --------------------------- */
 
@@ -661,6 +677,7 @@ function hubs(locale, variant) {
       caseStudiesSettings: {
         caseStudiesHub: {
           hubHeading: null,
+          hubHeadingAccent: null,
           hubIntro: null,
           ctaHeading: null,
           ctaDescription: null,
@@ -669,6 +686,7 @@ function hubs(locale, variant) {
         },
         caseStudiesHubAr: {
           hubHeadingAr: "   ",
+          hubHeadingAccentAr: "",
           hubIntroAr: null,
           ctaHeadingAr: "",
           ctaDescriptionAr: null,
@@ -725,6 +743,7 @@ function hubs(locale, variant) {
     caseStudiesSettings: {
       caseStudiesHubAr: {
         hubHeadingAr: ar.hub,
+        hubHeadingAccentAr: ar.hubAccent,
         hubIntroAr: "الإثبات لا الوعود.",
         ctaHeadingAr: ar.cta,
         ctaDescriptionAr: "ابدأ محادثة.",
@@ -733,6 +752,7 @@ function hubs(locale, variant) {
       },
       caseStudiesHub: {
         hubHeading: t.hub,
+        hubHeadingAccent: t.hubAccent,
         hubIntro: "Proof, not promises.",
         ctaHeading: t.cta,
         ctaDescription: "Start a conversation.",

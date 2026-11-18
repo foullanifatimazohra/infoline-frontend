@@ -20,6 +20,8 @@ Related documents: [home](../backend/home-cms-handoff.md) · [solutions](../back
 
 **Slice 14 update (2026-11-18):** the Backend contract of 2026-11-15 (BE-08, BE-09, BE-11 and the `menuOrder` ordering) is integrated for Solutions and Industries; Partners row handling and the Partners reduced-motion layout were corrected. Rows #10-11, #13-14, #16-18 and #20 below changed status accordingly (the live CMS fields are still empty, hence CONTENT_PENDING). Details and Content Team requirements: [solutions](../backend/solutions-cms-handoff.md), [industries](../backend/industries-cms-handoff.md), [clients & partners](../backend/clients-partners-handoff.md). Summary counts further down predate this update.
 
+**Slice 15 update (2026-11-18):** the remaining 2026-11-15 contract (BE-10 and `menuOrder` for Case Studies) is integrated: hub `hubHeading` + `hubHeadingAccent` (EN/AR) as the hero headline, `approachRows` (labelled rows), `results[].unit`, and CMS `menuOrder` ordering. Rows #22-#23 changed status accordingly; the Case Studies hero headline is no longer a static source. The Industries `differ.items` list is fetched but **not rendered** until the Designer approves a list slot (row #17). All newly delivered contracts are now integrated; what remains is Content Team entry and Designer decisions. Details: [case studies](../backend/case-studies-cms-handoff.md), [industries](../backend/industries-cms-handoff.md).
+
 ---
 
 ## A. Executive summary
@@ -62,13 +64,13 @@ Owner: BE Backend · CT Content Team · FE Frontend · DS Designer · IT IT/DevO
 | 14 | Solutions | FAQ | hub `faq` | CONNECTED, CONTENT_PENDING (Slice 14) | BE-11 delivered | empty EN and AR; section hidden | U, E, L | CT |
 | 15 | Solutions | Clients | `clients` | CONNECTED, CONTENT_PENDING | BE-04 | same as #3 | U, E, L | CT |
 | 16 | Industries | Hero | `industries` + hub `hubIntro`, `hubHeadingLead/Accent` | CONNECTED, CONTENT_PENDING (Slice 14) | BE-09 delivered | headline pair and `hubIntro` empty EN and AR | U, E, L | CT |
-| 17 | Industries | "How does CX differ" block | hub `differ` | CONNECTED, CONTENT_PENDING (Slice 14; items list not in the approved frame, designer review) | BE-11 delivered | empty EN and AR; block hidden | U, E, L | CT |
+| 17 | Industries | "How does CX differ" block | hub `differ` | CONNECTED, CONTENT_PENDING (Slice 14; Slice 15: `items` mapped but not rendered, no approved list slot, Designer approval required) | BE-11 delivered | empty EN and AR; block hidden | U, E, L | CT |
 | 18 | Industries | Sectors (cards) | `industries` (`industryHeadline`, `sectorIcon`, `menuOrder`) + hub heading | CONNECTED, CONTENT_PENDING (Slice 14) | BE-09 delivered | headline/icon empty, `menuOrder` unset, `BBB` heading, duplicate record, 10 CTA URLs on CMS host, AR 3/7, WPML mismatch | U, E, L | CT |
 | 19 | Industries | Closing CTA band | hub `cta*` | CONNECTED, CONTENT_PENDING | none | all hub CTA fields empty, band hidden | U, E, L | CT |
 | 20 | Industries | FAQ | hub `faq` | CONNECTED, CONTENT_PENDING (Slice 14) | BE-11 delivered | empty EN and AR; section hidden | U, E, L | CT |
 | 21 | Industries | Clients | `clients` | CONNECTED, CONTENT_PENDING | BE-04 | same as #3 | U, E, L | CT |
-| 22 | Case Studies | Hero (intro + movement rows) | hub intro + `caseStudies` | PARTIAL, CONTENT_PENDING | BE-10 (headline accent) | hub intro empty; rows need real `featuredResult` + `resultMetric` | U, E, L | CT |
-| 23 | Case Studies | Chapters | `caseStudies` | PARTIAL, CONTENT_PENDING | BE-10 (approach rows, unit) | templates `[...]`, duplicates, AR English/templates, WPML mismatch | U, E, L | BE |
+| 22 | Case Studies | Hero (headline + intro + movement rows) | hub `hubHeading` + `hubHeadingAccent`, hub intro, `caseStudies` | CONNECTED, CONTENT_PENDING (Slice 15) | BE-10 delivered | headline accent, hub intro empty; `hubHeading` is still the test value "AAA"; rows need real `featuredResult` + `resultMetric` | U, E, L | CT |
+| 23 | Case Studies | Chapters | `caseStudies` (`approachRows`, `results[].unit`, `menuOrder`) | CONNECTED, CONTENT_PENDING (Slice 15) | BE-10 and `menuOrder` delivered | `approachRows`, `unit` and `menuOrder` empty on every record; templates `[...]`, duplicates, AR English/templates, WPML mismatch | U, E, L | CT |
 | 24 | Case Studies | Closing CTA band | hub `cta*` | CONNECTED, CONTENT_PENDING | none | hub CTA fields empty, `hubHeading` = "AAA" | U, E, L | CT |
 | 25 | About | Hero | none | BACKEND_BLOCKED | BE-05 | n/a | C, E | BE |
 | 26 | About | Who we are | none | BACKEND_BLOCKED | BE-05 | n/a | C | BE |
@@ -134,7 +136,7 @@ These percentages measure *wiring coverage*, not content readiness. Only the "ex
 | Careers page body (5 sections) | `locales/*.json` `CareersPage.*` | C | BE-06 |
 | Managed Branch & Retail page body | `locales` `SolutionsPage.managedBranch.*` | C | BE-08 |
 | Page eyebrows, index labels, status lines, hero "Talk to an expert" button (UI labels, not editorial) | `locales` `SolutionsPage.*`, `IndustriesPage.*` | n/a | none |
-| Case Studies hero headline | `locales` `CaseStudiesPage.hero.*` | C | BE-10 |
+| ~~Case Studies hero headline~~ | resolved in Slice 15 (hub `hubHeading` + `hubHeadingAccent`). The old `CaseStudiesPage.hero.titleLead/titleAccent` locale keys are no longer used by this page; the Insights "proof" block still reuses the Arabic copy | C | none |
 | Insights page editorial sections, Blog static posts | `locales` `Insights.*`, `Blog.posts` | C | PM-04; static posts have inconsistent dates (PQA-009) |
 | Contact form service dropdown | `Solutions.items` in `locales` | C | FE-05 |
 | Per-page meta titles and descriptions | locale files via `generateMetadata` | C | PM-04 |

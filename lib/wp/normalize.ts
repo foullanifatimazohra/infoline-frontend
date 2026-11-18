@@ -104,6 +104,7 @@ import type { CaseStudy } from "./types";
 type RawCaseStudy = {
   title: string | null;
   uri: string | null;
+  menuOrder?: number | null;
   industrySectors: { nodes: { name: string | null; slug: string | null }[] } | null;
   caseStudyCoreContent: {
     featuredResult: string | null;
@@ -115,7 +116,10 @@ type RawCaseStudy = {
     heroImage: Parameters<typeof normalizeImage>[0];
     challenge: string | null;
     approach: string | null;
-    results: { measure: string | null; before: string | null; after: string | null }[] | null;
+    approachRows?: { label: string | null; text: string | null }[] | null;
+    results:
+      | { measure: string | null; before: string | null; after: string | null; unit?: string | null }[]
+      | null;
     clientQuote: string | null;
     quoteName: string | null;
     quoteTitle: string | null;
@@ -135,6 +139,7 @@ export function normalizeCaseStudy(raw: RawCaseStudy | null): CaseStudy | null {
   return {
     title: raw.title ?? "",
     uri: raw.uri,
+    menuOrder: typeof raw.menuOrder === "number" ? raw.menuOrder : null,
     industrySectors: (raw.industrySectors?.nodes ?? []) as Term[],
     featuredResult: core?.featuredResult ?? null,
     resultMetric: core?.resultMetric ?? null,
@@ -147,11 +152,14 @@ export function normalizeCaseStudy(raw: RawCaseStudy | null): CaseStudy | null {
     image: normalizeImage(core?.heroImage),
     challenge: core?.challenge ?? null,
     approach: core?.approach ?? null,
-    // NOTE: these are caseStudyCoreContent.results → { measure, before, after }.
+    approachRows: (core?.approachRows ?? []).flatMap((r) =>
+      r?.label || r?.text ? [{ label: r.label ?? "", text: r.text ?? "" }] : [],
+    ),
+    // NOTE: these are caseStudyCoreContent.results → { measure, before, after, unit }.
     // Do not share a card component with serviceProof.results (different type).
     results: (core?.results ?? []).flatMap((r) =>
-      r.measure || r.before || r.after
-        ? [{ measure: r.measure ?? "", before: r.before ?? "", after: r.after ?? "" }]
+      r.measure || r.before || r.after || r.unit
+        ? [{ measure: r.measure ?? "", before: r.before ?? "", after: r.after ?? "", unit: r.unit ?? "" }]
         : [],
     ),
     quote: {

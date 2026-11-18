@@ -189,6 +189,25 @@ describe("content, EN and AR (verified against fixtures)", () => {
     expect(last().variables).toEqual({ first: 50, language: "EN" });
   });
 
+  it("case studies: queries the new contract fields and returns CMS (menuOrder) order", async () => {
+    for (const locale of ["en", "ar"] as const) {
+      const { items } = await api.getCaseStudies(locale);
+      expect(last().query).toMatch(/menuOrder/);
+      expect(last().query).toMatch(/approachRows\s*\{\s*label\s+text\s*\}/);
+      expect(last().query).toMatch(/results\s*\{[^}]*unit/);
+      // The stub returns the records reversed (menuOrder 3, 2, 1): the listing is sorted ascending.
+      expect(items.map((i) => i.menuOrder)).toEqual([1, 2, 3]);
+      const byOrder = items.find((i) => i.menuOrder === 1)!;
+      expect(byOrder.approachRows).toHaveLength(3); // normalisation keeps any row with a label or text; the page layer drops unusable ones
+      expect(byOrder.results[0].unit).not.toBe("");
+      expect(items.find((i) => i.menuOrder === 2)!.approachRows).toEqual([]);
+    }
+    const detail = await api.getCaseStudy(uris("en").caseStudy, "en");
+    expect(last().query).toMatch(/approachRows/);
+    expect(detail?.menuOrder).toBe(1);
+    expect(detail?.results[0].unit).toBe("Points");
+  });
+
   it("returns hubs and the company profile, with both file size encodings", async () => {
     const hubs = await api.getHubs();
     expect(hubs.caseStudies.heading).toBe("Case studies"); // from the CMS field `hubHeading`
@@ -207,6 +226,9 @@ describe("content, EN and AR (verified against fixtures)", () => {
     expect(en.industries).toMatchObject({ heading: "Government", intro: "Sector-specific delivery.", label: "Talk to an expert" });
     expect(ar.caseStudies).toMatchObject({ heading: "دراسات الحالة", intro: "الإثبات لا الوعود.", url: "/contact" });
     expect(ar.industries.heading).toBe("القطاع الحكومي");
+    // Case Studies hero headline: lead + accent per language, never mixed.
+    expect(en.caseStudies).toMatchObject({ heading: "Case studies", headingAccent: "that moved the numbers" });
+    expect(ar.caseStudies).toMatchObject({ heading: "دراسات الحالة", headingAccent: "غيّرت الأرقام" });
     expect(ar.solutions).toMatchObject({ heading: "تجربة العملاء", intro: "أربع ركائز." });
     expect(en.solutions.heading).toBe("Customer Experience");
   });
@@ -308,13 +330,13 @@ describe("missing content (verified)", () => {
     stub.setScenario("empty");
     for (const l of ["en", "ar"] as const) {
       expect(await api.getHubs(l)).toEqual({
-        caseStudies: { heading: "", intro: "", ctaHeading: null, description: null, label: null, url: null },
+        caseStudies: { heading: "", headingAccent: null, intro: "", ctaHeading: null, description: null, label: null, url: null },
         industries: EMPTY_INDUSTRIES_HUB,
         solutions: EMPTY_SOLUTIONS_HUB,
       });
     }
     expect(await api.getHubs()).toEqual({
-      caseStudies: { heading: "", intro: "", ctaHeading: null, description: null, label: null, url: null },
+      caseStudies: { heading: "", headingAccent: null, intro: "", ctaHeading: null, description: null, label: null, url: null },
       industries: EMPTY_INDUSTRIES_HUB,
       solutions: EMPTY_SOLUTIONS_HUB,
     });
@@ -361,6 +383,8 @@ describe("null and partial ACF (verified)", () => {
       heroMetrics: [],
       image: null,
       results: [],
+      approachRows: [],
+      menuOrder: null,
       quote: { text: null, name: null, title: null, organisation: null },
       cta: { heading: null, description: null, label: null, url: null },
       relatedServices: [],
@@ -394,6 +418,9 @@ describe("null and partial ACF (verified)", () => {
       featuredResult: null,
       heroMetrics: [],
       image: null,
+      approachRows: [],
+      results: [],
+      menuOrder: null,
     });
     expect((await api.getIndustries("en")).items[0]).toMatchObject({ intro: null, image: null, featuredImage: null, procurementTitles: [] });
     expect((await api.getCareers("en"))[0]).toMatchObject({ location: null, discipline: null, jobType: null });
@@ -408,6 +435,7 @@ describe("null and partial ACF (verified)", () => {
     // blank / null Arabic fields stay empty; English is never substituted
     expect((await api.getHubs("ar")).caseStudies).toEqual({
       heading: "",
+      headingAccent: null,
       intro: "",
       ctaHeading: null,
       description: null,

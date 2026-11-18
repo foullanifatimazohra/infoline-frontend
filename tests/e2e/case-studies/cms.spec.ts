@@ -46,10 +46,47 @@ for (const locale of locales) {
           await expect(rows.nth(i)).toContainText(m.value);
           await expect(rows.nth(i)).toContainText(m.title);
         }
-        // The page headline keeps its designed lead + accent structure.
+        // The page headline is the hub lead + accent (two typographic runs), not locale copy.
+        await expect(page.locator("main h1")).toContainText(exp.headline[0]);
+        await expect(page.locator("main h1")).toContainText(exp.headline[1]);
         const t = messages[locale].CaseStudiesPage.hero;
-        await expect(page.locator("main h1")).toContainText(t.titleLead);
-        await expect(page.locator("main h1")).toContainText(t.titleAccent);
+        await expect(page.locator("main h1")).not.toContainText(t.titleLead);
+      });
+
+      test("chapters follow the CMS menuOrder", async ({ page }) => {
+        const exp = expectedCaseStudies(locale);
+        await expect(articles(page).locator("h2")).toHaveText(exp.titles);
+        // The stub returns its records reversed (menuOrder 3, 2, 1): the page puts menuOrder 1 first.
+        await expect(articles(page).nth(0).locator("h2")).toHaveText(
+          /^(Stabilising a 200-seat operation|تثبيت تشغيل مركز من ٢٠٠ مقعد)$/,
+        );
+      });
+
+      test("approach rows: bold label + text replace the plain lines; others keep the CMS text", async ({ page }) => {
+        const exp = expectedCaseStudies(locale);
+        for (const [i, rows] of exp.approachRows.entries()) {
+          if (!rows.length) continue;
+          const block = articles(page).nth(i).locator("h3").nth(1).locator("xpath=..");
+          await expect(block.locator("p")).toHaveCount(rows.length);
+          for (const [j, row] of rows.entries()) {
+            const p = block.locator("p").nth(j);
+            await expect(p).toContainText(row.text);
+            await expect(p.locator("strong")).toHaveCount(row.label ? 1 : 0);
+            if (row.label) await expect(p.locator("strong")).toContainText(row.label);
+          }
+        }
+      });
+
+      test("result units render beside the figure only where the CMS has one", async ({ page }) => {
+        const exp = expectedCaseStudies(locale);
+        for (const [i, units] of exp.resultUnits.entries()) {
+          const cards = articles(page).nth(i).locator("ul > li");
+          for (const [j, unit] of units.entries()) {
+            const spans = cards.nth(j).locator("div > span");
+            await expect(spans).toHaveCount(unit ? 2 : 1);
+            if (unit) await expect(spans.nth(1)).toHaveText(unit);
+          }
+        }
       });
 
       test("results: one card per CMS result, 4-up grid only from four results", async ({ page }) => {
@@ -126,7 +163,7 @@ test.describe("motion", () => {
     const second = articles(page).nth(1);
     await scrollElementTo(page, second.locator("h2"), 300);
     await expect(second.locator("h2")).toHaveCSS("opacity", "1");
-    const firstFigure = second.locator("ul > li > div > span").first();
+    const firstFigure = second.locator("ul > li > div > div > span:first-child").first();
     await scrollElementTo(page, firstFigure, 300);
     await expect(firstFigure).toHaveText(exp.resultValues[exp.resultsPerChapter[0]]);
   });

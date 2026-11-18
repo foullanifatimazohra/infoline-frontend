@@ -71,7 +71,7 @@ describe("repeater filtering", () => {
       },
     } as never);
     expect(cs?.heroMetrics).toEqual([{ metric: "9", measure: "" }]);
-    expect(cs?.results).toEqual([{ measure: "AHT", before: "", after: "6m" }]);
+    expect(cs?.results).toEqual([{ measure: "AHT", before: "", after: "6m", unit: "" }]);
   });
 
   it("industry drops empty procurement items; sector services without uris are dropped", () => {

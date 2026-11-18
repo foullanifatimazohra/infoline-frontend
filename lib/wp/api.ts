@@ -158,6 +158,17 @@ export async function getServices(
 
 /* ------------------------------- Case study ------------------------------- */
 
+/**
+ * CMS order: `menuOrder` ascending (null = 0, the WordPress default); equal
+ * values keep the CMS response order (stable). Same rule as `lib/clients.ts`.
+ */
+export function sortByMenuOrder<T extends { menuOrder: number | null }>(items: T[]): T[] {
+  return items
+    .map((item, index) => ({ item, index }))
+    .sort((a, b) => (a.item.menuOrder ?? 0) - (b.item.menuOrder ?? 0) || a.index - b.index)
+    .map(({ item }) => item);
+}
+
 export async function getCaseStudy(
   uri: string,
   locale: WpLocale = "en",
@@ -195,6 +206,7 @@ export async function getCaseStudies(
           nodes {
             title
             uri
+            menuOrder
             industrySectors {
               nodes {
                 name
@@ -219,10 +231,15 @@ export async function getCaseStudies(
               }
               challenge
               approach
+              approachRows {
+                label
+                text
+              }
               results {
                 measure
                 before
                 after
+                unit
               }
               clientQuote
               quoteName
@@ -250,8 +267,8 @@ export async function getCaseStudies(
     { roots: ["caseStudies"] },
   );
 
-  const items = wpNodes(data.caseStudies, "caseStudies").flatMap(
-    (n) => normalizeCaseStudy(n) ?? [],
+  const items = sortByMenuOrder(
+    wpNodes(data.caseStudies, "caseStudies").flatMap((n) => normalizeCaseStudy(n) ?? []),
   );
 
   // Client-side sector filter until the backend exposes the where-arg.
@@ -589,11 +606,18 @@ export async function getHubs(locale: WpLocale = "en"): Promise<Hubs> {
   const partnerCta = isAr ? solAr?.partnerCtaAr : sol?.partnerCta;
 
   return {
-    caseStudies: ctaHub(
-      data.caseStudiesSettings?.caseStudiesHub,
-      data.caseStudiesSettings?.caseStudiesHubAr,
-      locale,
-    ),
+    caseStudies: {
+      ...ctaHub(
+        data.caseStudiesSettings?.caseStudiesHub,
+        data.caseStudiesSettings?.caseStudiesHubAr,
+        locale,
+      ),
+      headingAccent: pickText(
+        isAr
+          ? data.caseStudiesSettings?.caseStudiesHubAr?.hubHeadingAccentAr
+          : data.caseStudiesSettings?.caseStudiesHub?.hubHeadingAccent,
+      ),
+    },
     industries: industriesHub(
       data.industriesHubSettings?.industriesHub,
       data.industriesHubSettings?.industriesHubAr,

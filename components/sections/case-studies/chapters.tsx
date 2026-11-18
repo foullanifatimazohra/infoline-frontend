@@ -141,8 +141,8 @@ export default function Chapters({
                     </Stagger>
                   ) : null}
 
-                  {/* Approach — one paragraph per CMS line */}
-                  {c.approach.length ? (
+                  {/* Approach — labelled rows when the CMS has them, else one paragraph per CMS line */}
+                  {c.approachRows.length || c.approach.length ? (
                     <Stagger
                       as="div"
                       className={`mt-8 ${shown ? "border-t border-grey-300 pt-8" : ""}`}
@@ -161,9 +161,18 @@ export default function Chapters({
                         className="mt-4 flex flex-col gap-2 text-[14px] leading-5 text-slate-700"
                         distance={28}
                       >
-                        {c.approach.map((line, i) => (
-                          <p key={i}>{line}</p>
-                        ))}
+                        {c.approachRows.length
+                          ? c.approachRows.map((row, i) => (
+                              <p key={i}>
+                                {row.label ? (
+                                  <strong className="font-bold text-slate-900">{row.label} </strong>
+                                ) : null}
+                                {row.text}
+                              </p>
+                            ))
+                          : c.approach.map((line, i) => (
+                              <p key={i}>{line}</p>
+                            ))}
                       </StaggerItem>
                     </Stagger>
                   ) : null}
@@ -203,10 +212,17 @@ export default function Chapters({
                             blur={false}
                           >
                             <div className="flex h-full flex-col px-6 py-3">
-                              <CountUp
-                                value={r.value}
-                                className="w-fit text-[40px] font-extrabold leading-[1.17] text-brandblue-500 rtl:font-bold [direction:ltr] lg:text-[48px] lg:leading-14"
-                              />
+                              <div className="flex items-baseline gap-2">
+                                <CountUp
+                                  value={r.value}
+                                  className="w-fit text-[40px] font-extrabold leading-[1.17] text-brandblue-500 rtl:font-bold [direction:ltr] lg:text-[48px] lg:leading-14"
+                                />
+                                {r.unit ? (
+                                  <span className="text-[14px] leading-5 font-bold text-brandblue-500">
+                                    {r.unit}
+                                  </span>
+                                ) : null}
+                              </div>
                               <p className="pt-3 text-[14px] leading-5 text-slate-500">
                                 {r.text}
                               </p>

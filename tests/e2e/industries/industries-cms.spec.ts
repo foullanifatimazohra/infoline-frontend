@@ -74,9 +74,10 @@ for (const locale of locales) {
         const exp = expectedIndustries(locale);
         const differ = page.locator("main section", { has: page.locator("h2", { hasText: exp.differ.heading }) }).first();
         await expect(differ.getByText(exp.differ.description, { exact: true })).toBeVisible();
+        // Items are mapped but hidden until the Designer approves a list slot.
         for (const item of exp.differ.items) {
-          await expect(differ.getByRole("heading", { name: item.title })).toBeVisible();
-          await expect(differ.getByText(item.description, { exact: true })).toBeVisible();
+          await expect(differ.getByText(item.title, { exact: true })).toHaveCount(0);
+          await expect(differ.getByText(item.description, { exact: true })).toHaveCount(0);
         }
         await expect(page.locator("main h2", { hasText: exp.faq.heading })).toBeVisible();
         for (const item of exp.faq.items) await expect(page.getByRole("button", { name: item.question })).toBeVisible();

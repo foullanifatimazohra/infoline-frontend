@@ -10,7 +10,15 @@ import type { CaseStudy, Hubs } from "@/lib/wp/types";
  * cannot express is listed in docs/backend/case-studies-cms-handoff.md.
  */
 
-export type CaseStudyResult = { value: string; text: string };
+export type CaseStudyResult = {
+  value: string;
+  text: string;
+  /** The design's blue unit word ("Points", "Months"); null when the CMS has none. */
+  unit: string | null;
+};
+
+/** A labelled step of the approach (`approachRows`). */
+export type CaseStudyApproachRow = { label: string | null; text: string };
 
 export type CaseStudyChapter = {
   /** Position in CMS order, zero-padded ("01"). Not a CMS field. */
@@ -21,8 +29,10 @@ export type CaseStudyChapter = {
   client: string | null;
   scale: string | null;
   challenge: string | null;
-  /** One entry per non-empty line of the CMS `approach` text. */
+  /** One entry per non-empty line of the CMS `approach` text (used when there are no rows). */
   approach: string[];
+  /** Structured approach rows; they replace the plain `approach` lines when present. */
+  approachRows: CaseStudyApproachRow[];
   results: CaseStudyResult[];
   quote: { text: string; attribution: string | null } | null;
 };
@@ -40,6 +50,9 @@ export type CaseStudiesPageData = {
   /** `cms`: at least one case study. `empty`: CMS answered with none. `error`: CMS failed. */
   status: "cms" | "empty" | "error";
   chapters: CaseStudyChapter[];
+  /** Hero h1 runs (hub `hubHeading` + `hubHeadingAccent`); each dropped alone when empty. */
+  headingLead: string | null;
+  headingAccent: string | null;
   /** Headline-movement rows for the hero panel (design shows three). */
   movement: HeroMovement[];
   /** Hub intro paragraph; null when the hub has none (or the hub request failed). */
@@ -104,12 +117,16 @@ function toChapter(cs: CaseStudy, index: number): CaseStudyChapter {
       .split(/\r?\n/)
       .map((line) => line.trim())
       .filter(Boolean),
-    // A result is a headline number (`after`) with its description (`measure`).
-    // `before` has no slot in the design and is not shown.
+    approachRows: cs.approachRows.flatMap((row) => {
+      const text = cleanText(row.text);
+      return text ? [{ label: cleanText(row.label), text }] : [];
+    }),
+    // A result is a headline number (`after`) with its description (`measure`) and an
+    // optional unit word. `before` has no slot in the design and is not shown.
     results: cs.results.flatMap((r) => {
       const value = cleanText(r.after);
       const text = cleanText(r.measure);
-      return value && text ? [{ value, text }] : [];
+      return value && text ? [{ value, text, unit: cleanText(r.unit) }] : [];
     }),
     quote: quoteText ? { text: quoteText, attribution: attribution || null } : null,
   };
@@ -163,7 +180,12 @@ export async function getCaseStudiesPageData(
   // Independent requests: a Hub failure must not hide case studies and vice versa.
   const [list, hubs] = await Promise.allSettled([deps.caseStudies(locale), deps.hubs(locale)]);
   const hub = hubs.status === "fulfilled" ? hubs.value.caseStudies : null;
-  const base = { intro: cleanText(hub?.intro), cta: toCta(hub) };
+  const base = {
+    headingLead: cleanText(hub?.heading),
+    headingAccent: cleanText(hub?.headingAccent),
+    intro: cleanText(hub?.intro),
+    cta: toCta(hub),
+  };
 
   if (list.status === "rejected") {
     return { status: "error", chapters: [], movement: [], ...base };
@@ -178,11 +200,22 @@ export async function getCaseStudiesPageData(
   };
 }
 
-/** Hub intro for `<meta name="description">`; null when the hub has none or the CMS fails. */
-export async function getCaseStudiesIntro(locale: WpLocale = "en"): Promise<string | null> {
+/** The hero headline as one string (title / metadata); null when both runs are empty. */
+export function caseStudiesHeadline(data: Pick<CaseStudiesPageData, "headingLead" | "headingAccent">): string | null {
+  return [data.headingLead, data.headingAccent].filter(Boolean).join(" ") || null;
+}
+
+/** Hub headline and intro for the page metadata; nulls when the hub has none or the CMS fails. */
+export async function getCaseStudiesMeta(
+  locale: WpLocale = "en",
+): Promise<{ headline: string | null; intro: string | null }> {
   try {
-    return cleanText((await getHubs(locale)).caseStudies.intro);
+    const hub = (await getHubs(locale)).caseStudies;
+    return {
+      headline: caseStudiesHeadline({ headingLead: cleanText(hub.heading), headingAccent: cleanText(hub.headingAccent) }),
+      intro: cleanText(hub.intro),
+    };
   } catch {
-    return null;
+    return { headline: null, intro: null };
   }
 }

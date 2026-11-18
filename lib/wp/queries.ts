@@ -125,6 +125,7 @@ export const CASE_STUDY_BY_URI = /* GraphQL */ `
     caseStudy(id: $uri, idType: URI) {
       title
       uri
+      menuOrder
       industrySectors {
         nodes {
           name
@@ -149,10 +150,15 @@ export const CASE_STUDY_BY_URI = /* GraphQL */ `
         }
         challenge
         approach
+        approachRows {
+          label
+          text
+        }
         results {
           measure
           before
           after
+          unit
         }
         clientQuote
         quoteName
@@ -302,6 +308,7 @@ export const HUBS = /* GraphQL */ `
     caseStudiesSettings {
       caseStudiesHub {
         hubHeading
+        hubHeadingAccent
         hubIntro
         ctaHeading
         ctaDescription
@@ -310,6 +317,7 @@ export const HUBS = /* GraphQL */ `
       }
       caseStudiesHubAr {
         hubHeadingAr
+        hubHeadingAccentAr
         hubIntroAr
         ctaHeadingAr
         ctaDescriptionAr

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  caseStudiesHeadline,
   cleanText,
   getCaseStudiesPageData,
   resolveCtaHref,
@@ -8,6 +9,7 @@ import {
   toHeroMovement,
 } from "@/lib/case-studies";
 import { normalizeCaseStudy } from "@/lib/wp/normalize";
+import { sortByMenuOrder } from "@/lib/wp/api";
 import type { CaseStudy } from "@/lib/wp/types";
 import type { getCaseStudies, getHubs } from "@/lib/wp/api";
 
@@ -82,6 +84,7 @@ const live = (raw: typeof LIVE_EN | typeof LIVE_AR) => normalizeCaseStudy(raw as
 const full = (over: Partial<CaseStudy> = {}): CaseStudy => ({
   title: "Stabilising a 200-seat operation",
   uri: "/case-studies/stabilising/",
+  menuOrder: null,
   industrySectors: [],
   featuredResult: "-32%",
   resultMetric: "Handle time",
@@ -92,7 +95,8 @@ const full = (over: Partial<CaseStudy> = {}): CaseStudy => ({
   image: null,
   challenge: "Peaks overwhelmed the team.",
   approach: "Re-baselined staffing.",
-  results: [{ measure: "Handle time", before: "9m", after: "6m" }],
+  approachRows: [],
+  results: [{ measure: "Handle time", before: "9m", after: "6m", unit: "" }],
   quote: { text: "They gave us our evenings back.", name: "A. Example", title: "Director", organisation: "Example Ministry" },
   cta: { heading: null, description: null, label: null, url: null },
   relatedServices: [{ title: "Contact Centre", uri: "/services/contact-centre/" }],
@@ -133,10 +137,12 @@ describe("toChapters — real CMS response mapping", () => {
         "Process Remove repeat-contact drivers at source.",
         "Technology Improve routing and knowledge.",
       ],
+      // The live record has no approachRows yet (contract delivered 2026-11-15, content pending).
+      approachRows: [],
       // The all-null result row never reaches the page; `after` is the headline number.
       results: [
-        { value: "71%", text: "Points of First Contact Resolution, 74% to 77%" },
-        { value: "85%", text: "Months sustained above the 85% target" },
+        { value: "71%", text: "Points of First Contact Resolution, 74% to 77%", unit: null },
+        { value: "85%", text: "Months sustained above the 85% target", unit: null },
       ],
       // No quote text -> no quote block, even though placeholder attribution fields exist.
       quote: null,
@@ -171,13 +177,98 @@ describe("toChapters — real CMS response mapping", () => {
     const [c] = toChapters([
       full({
         results: [
-          { measure: "Only text", before: "", after: "" },
-          { measure: "", before: "", after: "9" },
-          { measure: "Both", before: "", after: "9" },
+          { measure: "Only text", before: "", after: "", unit: "" },
+          { measure: "", before: "", after: "9", unit: "Points" },
+          { measure: "Both", before: "", after: "9", unit: "" },
         ],
       }),
     ]);
-    expect(c.results).toEqual([{ value: "9", text: "Both" }]);
+    expect(c.results).toEqual([{ value: "9", text: "Both", unit: null }]);
+  });
+
+  it("carries the result unit; blank and template units are empty", () => {
+    const [c] = toChapters([
+      full({
+        results: [
+          { measure: "Service level", before: "68%", after: "26", unit: " Points " },
+          { measure: "Handle time", before: "", after: "9", unit: "[UNIT]" },
+          { measure: "Calls", before: "", after: "50%", unit: "" },
+        ],
+      }),
+    ]);
+    expect(c.results.map((r) => r.unit)).toEqual(["Points", null, null]);
+  });
+
+  it("maps approach rows: labelled rows kept, label optional, empty text dropped", () => {
+    const [c] = toChapters([
+      full({
+        approach: "Plain text that the rows replace.",
+        approachRows: [
+          { label: "People", text: "Weekly coaching." },
+          { label: "", text: "Process text without a label." },
+          { label: "Technology", text: "   " },
+          { label: "[LABEL]", text: "Real text under a template label." },
+        ],
+      }),
+    ]);
+    expect(c.approachRows).toEqual([
+      { label: "People", text: "Weekly coaching." },
+      { label: null, text: "Process text without a label." },
+      { label: null, text: "Real text under a template label." },
+    ]);
+    // The plain text stays available for records with no rows.
+    expect(c.approach).toEqual(["Plain text that the rows replace."]);
+  });
+
+  it("normalises the contract fields from a raw CMS response (null repeaters, missing unit)", () => {
+    const raw = {
+      ...LIVE_EN,
+      menuOrder: 4,
+      caseStudyCoreContent: {
+        ...LIVE_EN.caseStudyCoreContent,
+        approachRows: [{ label: "People", text: "Coaching." }, { label: null, text: null }],
+        results: [{ measure: "m", before: null, after: "1", unit: "Months" }, { measure: "n", before: null, after: "2" }],
+      },
+    };
+    const cs = normalizeCaseStudy(raw as never)!;
+    expect(cs.menuOrder).toBe(4);
+    expect(cs.approachRows).toEqual([{ label: "People", text: "Coaching." }]);
+    expect(cs.results.map((r) => r.unit)).toEqual(["Months", ""]);
+    const empty = normalizeCaseStudy({ ...LIVE_EN, caseStudyCoreContent: { ...LIVE_EN.caseStudyCoreContent, approachRows: null } } as never)!;
+    expect(empty.approachRows).toEqual([]);
+    expect(empty.menuOrder).toBeNull();
+  });
+});
+
+describe("sortByMenuOrder (CMS ordering)", () => {
+  const o = (id: string, menuOrder: number | null) => ({ id, menuOrder });
+  it("sorts ascending by menuOrder", () => {
+    expect(sortByMenuOrder([o("c", 3), o("a", 1), o("b", 2)]).map((x) => x.id)).toEqual(["a", "b", "c"]);
+  });
+  it("keeps CMS order for equal values and treats null as the WordPress default 0", () => {
+    expect(sortByMenuOrder([o("x", null), o("y", 0), o("z", null)]).map((i) => i.id)).toEqual(["x", "y", "z"]);
+    expect(sortByMenuOrder([o("late", 5), o("n1", null), o("n2", null), o("early", -1)]).map((i) => i.id)).toEqual(["early", "n1", "n2", "late"]);
+  });
+  it("does not mutate its input and survives an empty list", () => {
+    const input = [o("b", 2), o("a", 1)];
+    sortByMenuOrder(input);
+    expect(input.map((i) => i.id)).toEqual(["b", "a"]);
+    expect(sortByMenuOrder([])).toEqual([]);
+  });
+  it("the page keeps the loader's (CMS) order for numbering", async () => {
+    const data = await getCaseStudiesPageData("en", {
+      caseStudies: vi.fn(async () => ({ items: [full({ title: "First", uri: "/a/" }), full({ title: "Second", uri: "/b/" })], nextPage: null })) as unknown as typeof getCaseStudies,
+      hubs: vi.fn(async () => ({ caseStudies: { heading: "", headingAccent: null, intro: "", ctaHeading: null, description: null, label: null, url: null } })) as unknown as typeof getHubs,
+    });
+    expect(data.chapters.map((c) => [c.number, c.title])).toEqual([["01", "First"], ["02", "Second"]]);
+  });
+});
+
+describe("hero headline (hub lead + accent)", () => {
+  it("joins the non-empty runs; null when both are empty", () => {
+    expect(caseStudiesHeadline({ headingLead: "Lead", headingAccent: "accent" })).toBe("Lead accent");
+    expect(caseStudiesHeadline({ headingLead: null, headingAccent: "accent" })).toBe("accent");
+    expect(caseStudiesHeadline({ headingLead: null, headingAccent: null })).toBeNull();
   });
 });
 
@@ -215,7 +306,7 @@ describe("CTA destination safety", () => {
     (raw) => expect(resolveCtaHref(raw as never)).toBeNull(),
   );
 
-  const hub: NonNullable<Parameters<typeof toCta>[0]> = { heading: "H", intro: "I", ctaHeading: "Talk", description: "Desc", label: "Go", url: "/contact" };
+  const hub: NonNullable<Parameters<typeof toCta>[0]> = { heading: "H", headingAccent: null, intro: "I", ctaHeading: "Talk", description: "Desc", label: "Go", url: "/contact" };
   it("builds the band with its button", () => {
     expect(toCta(hub)).toEqual({ heading: "Talk", description: "Desc", button: { label: "Go", href: "/contact" } });
   });
@@ -230,7 +321,7 @@ describe("CTA destination safety", () => {
 describe("getCaseStudiesPageData", () => {
   const hubs = (caseStudies: Partial<Awaited<ReturnType<typeof getHubs>>["caseStudies"]> = {}) =>
     vi.fn(async () => ({
-      caseStudies: { heading: "", intro: "", ctaHeading: null, description: null, label: null, url: null, ...caseStudies },
+      caseStudies: { heading: "", headingAccent: null, intro: "", ctaHeading: null, description: null, label: null, url: null, ...caseStudies },
     })) as unknown as typeof getHubs;
   const list = (items: CaseStudy[]) =>
     vi.fn(async () => ({ items, nextPage: null })) as unknown as typeof getCaseStudies;
@@ -255,6 +346,17 @@ describe("getCaseStudiesPageData", () => {
     expect(data.cta?.button).toEqual({ label: "Go", href: "/contact" });
   });
 
+  it("headline: lead and accent come from the hub; template or blank runs are dropped alone", async () => {
+    const run = (caseStudies: Parameters<typeof hubs>[0]) =>
+      getCaseStudiesPageData("en", { caseStudies: list([full()]), hubs: hubs(caseStudies) });
+    expect(await run({ heading: "Three operations, three", headingAccent: "numbers that moved" })).toMatchObject({
+      headingLead: "Three operations, three",
+      headingAccent: "numbers that moved",
+    });
+    expect(await run({ heading: "[HEADING]", headingAccent: "  " })).toMatchObject({ headingLead: null, headingAccent: null });
+    expect(await run({ heading: "", headingAccent: "Only accent" })).toMatchObject({ headingLead: null, headingAccent: "Only accent" });
+  });
+
   it("empty: the CMS answered with no usable case study (a valid state, not an error)", async () => {
     expect((await getCaseStudiesPageData("ar", { caseStudies: list([]), hubs: hubs() })).status).toBe("empty");
     expect(
@@ -268,6 +370,7 @@ describe("getCaseStudiesPageData", () => {
     }) as unknown as typeof getCaseStudies;
     const data = await getCaseStudiesPageData("en", { caseStudies: failing, hubs: hubs({ intro: "Hub still works" }) });
     expect(data).toMatchObject({ status: "error", chapters: [], movement: [], intro: "Hub still works" });
+    expect(data.status).not.toBe("empty"); // an API failure is never an empty-looking state
   });
 
   it("a failed Hub request does not hide case studies", async () => {
@@ -275,7 +378,7 @@ describe("getCaseStudiesPageData", () => {
       throw new Error("hub down");
     }) as unknown as typeof getHubs;
     const data = await getCaseStudiesPageData("en", { caseStudies: list([full()]), hubs: failing });
-    expect(data).toMatchObject({ status: "cms", intro: null, cta: null });
+    expect(data).toMatchObject({ status: "cms", intro: null, cta: null, headingLead: null, headingAccent: null });
     expect(data.chapters).toHaveLength(1);
   });
 

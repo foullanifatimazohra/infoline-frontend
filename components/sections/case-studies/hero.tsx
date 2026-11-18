@@ -13,19 +13,26 @@ import type { HeroMovement } from "@/lib/case-studies";
  * three case studies below are about to prove, so the page's argument is stated
  * before the reader scrolls.
  *
- * CMS-driven: the intro paragraph comes from the Case Studies hub and the
- * movement rows from each case study's featured result. Either is omitted when
- * the CMS has no value. The headline's lead/accent split is typographic
- * structure the hub contract cannot express yet (one `hubHeading` string), so
- * it stays in the locale files — see docs/backend/case-studies-cms-handoff.md.
+ * CMS-driven: the headline is the Case Studies hub `hubHeading` (lead) +
+ * `hubHeadingAccent` (accent), the intro paragraph is the hub intro and the movement
+ * rows come from each case study's featured result. Each is omitted when the CMS has
+ * no value (a lone lead or accent still renders); nothing is borrowed from the locale
+ * files or the other language — see docs/backend/case-studies-cms-handoff.md.
  */
 export default function Hero({
+  headingLead,
+  headingAccent,
   intro,
   movement,
 }: {
+  headingLead: string | null;
+  headingAccent: string | null;
   intro: string | null;
   movement: HeroMovement[];
 }) {
+  const headline = [headingLead, headingAccent]
+    .filter((s): s is string => !!s)
+    .map((text) => ({ text }));
   const t = useTranslations("CaseStudiesPage");
 
   return (
@@ -52,17 +59,16 @@ export default function Hero({
               </span>
             </StaggerItem>
 
-            <MaskText
-              as="h1"
-              className="max-w-[665px] text-[40px] font-black leading-[1.17] text-white lg:text-[48px] lg:leading-14"
-              segments={[
-                { text: t("hero.titleLead") },
-                { text: t("hero.titleAccent") },
-              ]}
-              orchestrated
-              stagger={0.08}
-              duration={0.95}
-            />
+            {headline.length ? (
+              <MaskText
+                as="h1"
+                className="max-w-[665px] text-[40px] font-black leading-[1.17] text-white lg:text-[48px] lg:leading-14"
+                segments={headline}
+                orchestrated
+                stagger={0.08}
+                duration={0.95}
+              />
+            ) : null}
 
             {intro ? (
               <StaggerItem

@@ -24,7 +24,7 @@ const copy = (locale: Locale) => messages[locale].CaseStudiesPage;
 const hero = (page: Page) => page.locator("main > section").first();
 const band = (page: Page) => page.locator("main > section").last();
 const heroFigures = (page: Page) => hero(page).locator("li span").filter({ hasText: /\d/ }).first();
-const resultFigures = (page: Page) => page.locator("main article ul > li > div > span");
+const resultFigures = (page: Page) => page.locator("main article ul > li > div > div > span:first-child");
 const finalValues = (locale: Locale) => ({
   hero: expectedCaseStudies(locale).movement.map((m) => m.value),
   results: expectedCaseStudies(locale).resultValues,
@@ -43,7 +43,8 @@ test.describe("Case Studies › typography and colour", () => {
       const exp = expectedCaseStudies(locale);
       const en = locale === "en";
 
-      const eyebrow = hero(page).getByText(t.hero.eyebrow, { exact: true });
+      // The stub hub lead equals the Arabic eyebrow text; the eyebrow is the first match (before the h1).
+      const eyebrow = hero(page).getByText(t.hero.eyebrow, { exact: true }).first();
       const movementLabel = hero(page).getByText(t.hero.movementLabel, { exact: true });
       const bandHeading = band(page).getByRole("heading", { name: exp.cta.heading });
 

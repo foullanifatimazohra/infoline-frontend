@@ -48,10 +48,11 @@ const chapter = (over: Partial<CaseStudyChapter> = {}): CaseStudyChapter => ({
   scale: "200 seats",
   challenge: "The challenge.",
   approach: ["Approach line one.", "Approach line two."],
+  approachRows: [],
   results: [
-    { value: "-32%", text: "Handle time" },
-    { value: "6", text: "Channels" },
-    { value: "100%", text: "Analysed" },
+    { value: "-32%", text: "Handle time", unit: null },
+    { value: "6", text: "Channels", unit: null },
+    { value: "100%", text: "Analysed", unit: null },
   ],
   quote: { text: "A quote.", attribution: "A. Example" },
   ...over,
@@ -90,7 +91,7 @@ describe.each(["en", "ar"] as const)("Case Studies sections (%s)", (locale) => {
   });
 
   it("uses the 4-column results grid from four results and 3 columns below", () => {
-    const four = Array.from({ length: 4 }, (_, i) => ({ value: String(i), text: "x" }));
+    const four = Array.from({ length: 4 }, (_, i) => ({ value: String(i), text: "x", unit: null }));
     const a = wrap(<Chapters status="cms" chapters={[chapter({ results: four })]} />, locale);
     expect(a.querySelector("article ul")!.className).toContain("lg:grid-cols-4");
     cleanup();
@@ -109,24 +110,71 @@ describe.each(["en", "ar"] as const)("Case Studies sections (%s)", (locale) => {
     expect(s.empty).not.toBe(s.unavailable);
   });
 
-  it("Hero: headline stays typographic (lead + accent); intro and movement come from props", () => {
+  it("Hero: headline is the CMS lead + accent; intro and movement come from props", () => {
     const t = messages[locale].CaseStudiesPage.hero;
     const c = wrap(
-      <Hero intro="Hub intro text" movement={[{ value: "+7.0", title: "Voice", subtitle: "Digital" }, { value: "6", title: "Channels", subtitle: null }]} />,
+      <Hero headingLead="CMS lead" headingAccent="CMS accent" intro="Hub intro text" movement={[{ value: "+7.0", title: "Voice", subtitle: "Digital" }, { value: "6", title: "Channels", subtitle: null }]} />,
       locale,
     );
-    expect(c.querySelector("h1")!.textContent).toBe(`${t.titleLead} ${t.titleAccent}`);
+    expect(c.querySelector("h1")!.textContent).toBe("CMS lead CMS accent");
+    // The locale copy is not a fallback for the headline.
+    expect(c.textContent).not.toContain(t.titleLead);
     expect(c.textContent).toContain("Hub intro text");
     expect(c.querySelectorAll("ul > li")).toHaveLength(2);
     expect(c.textContent).toContain(t.movementLabel);
   });
 
   it("Hero: no intro and no movement removes the paragraph and the whole panel", () => {
-    const c = wrap(<Hero intro={null} movement={[]} />, locale);
+    const c = wrap(<Hero headingLead="Lead only" headingAccent={null} intro={null} movement={[]} />, locale);
     expect(c.querySelector("p")).toBeNull();
     expect(c.querySelector("ul")).toBeNull();
     expect(c.textContent).not.toContain(messages[locale].CaseStudiesPage.hero.movementLabel);
-    expect(c.querySelector("h1")).not.toBeNull();
+    expect(c.querySelector("h1")!.textContent).toBe("Lead only");
+  });
+
+  it("Hero: an empty hub headline renders no h1 and no locale text in its place (nothing invented)", () => {
+    const t = messages[locale].CaseStudiesPage.hero;
+    const c = wrap(<Hero headingLead={null} headingAccent={null} intro={null} movement={[]} />, locale);
+    expect(c.querySelector("h1")).toBeNull();
+    expect(c.textContent).toContain(t.eyebrow);
+    expect(c.textContent).not.toContain(t.titleLead);
+    expect(c.textContent).not.toContain(t.titleAccent);
+  });
+
+  it("Approach rows replace the plain lines: bold label + text; rows without a label still render", () => {
+    const c = wrap(
+      <Chapters
+        status="cms"
+        chapters={[chapter({ approachRows: [{ label: "People", text: "Coaching." }, { label: null, text: "Process text." }] })]}
+      />,
+      locale,
+    );
+    const ps = [...c.querySelectorAll("article h3")[1].parentElement!.querySelectorAll("p")];
+    expect(ps).toHaveLength(2);
+    expect(ps[0].querySelector("strong")!.textContent!.trim()).toBe("People");
+    expect(ps[0].textContent).toContain("Coaching.");
+    expect(ps[1].querySelector("strong")).toBeNull();
+    expect(c.textContent).not.toContain("Approach line one.");
+  });
+
+  it("Approach rows alone (no plain approach text) still produce the Approach block", () => {
+    const c = wrap(<Chapters status="cms" chapters={[chapter({ approach: [], approachRows: [{ label: "People", text: "Only rows." }] })]} />, locale);
+    expect([...c.querySelectorAll("h3")].map((h) => h.textContent)).toContain(`02 — ${messages[locale].CaseStudiesPage.labels.approach}`);
+  });
+
+  it("Result unit renders beside the figure only when the CMS has one", () => {
+    const c = wrap(
+      <Chapters
+        status="cms"
+        chapters={[chapter({ results: [{ value: "26", text: "Service level", unit: "Points" }, { value: "6", text: "Channels", unit: null }] })]}
+      />,
+      locale,
+    );
+    const cards = c.querySelectorAll("article ul > li");
+    expect(cards[0].textContent).toContain("Points");
+    expect(cards[0].querySelectorAll("div > span")).toHaveLength(2); // figure + unit
+    expect(cards[1].querySelectorAll("div > span")).toHaveLength(1); // figure only, no unit node
+    expect(cards[1].textContent).not.toContain("undefined");
   });
 
   it("Cta: heading, description and link from the hub; each part optional", () => {
