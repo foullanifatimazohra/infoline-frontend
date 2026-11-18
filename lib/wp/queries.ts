@@ -4,6 +4,30 @@
  * if the backend announces a change, it changes here first.
  */
 
+/**
+ * The one ordering rule for Solutions and Industries (Backend contract, 2026-11-15):
+ * the Content Team sets WordPress `menu_order`. Every list query interpolates this
+ * argument, so the catalogue, the hero index, the anchors, the Homepage highlights
+ * and the Industries cards can never be sorted differently; nothing re-sorts on the client.
+ */
+export const ORDER_BY_MENU_ORDER = "orderby: { field: MENU_ORDER, order: ASC }";
+
+/** One `{ heading items { question answer } }` group, shared by the hub FAQ fields. */
+const HUB_FAQ = /* GraphQL */ `{
+          heading
+          items {
+            question
+            answer
+          }
+        }`;
+
+/** The two buttons shared by the Solutions hub hero and partner CTA groups. */
+const HUB_BUTTONS = /* GraphQL */ `
+          primaryLabel
+          primaryUrl
+          secondaryLabel
+          secondaryUrl`;
+
 /* --------------------------------- Service -------------------------------- */
 
 export const SERVICE_BY_URI = /* GraphQL */ `
@@ -158,6 +182,7 @@ export const SOLUTION_BY_URI = /* GraphQL */ `
     solution(id: $uri, idType: URI) {
       title
       uri
+      menuOrder
       solutionContent {
         icon {
           node {
@@ -166,7 +191,9 @@ export const SOLUTION_BY_URI = /* GraphQL */ `
           }
         }
         pillarLabel
-        heroSupportingDescription
+        serviceFamily
+        serviceHeadline
+        serviceSummary
         problemStatement
         services {
           service
@@ -293,29 +320,71 @@ export const HUBS = /* GraphQL */ `
     industriesHubSettings {
       industriesHub {
         hubHeading
+        hubHeadingLead
+        hubHeadingAccent
         hubIntro
         ctaHeading
         ctaDescription
         ctaLabel
         ctaUrl
+        differ {
+          heading
+          description
+          items {
+            title
+            description
+          }
+        }
+        faq ${HUB_FAQ}
       }
       industriesHubAr {
         hubHeadingAr
+        hubHeadingLeadAr
+        hubHeadingAccentAr
         hubIntroAr
         ctaHeadingAr
         ctaDescriptionAr
         ctaLabelAr
         ctaUrlAr
+        differAr {
+          heading
+          description
+          items {
+            title
+            description
+          }
+        }
+        faqAr ${HUB_FAQ}
       }
     }
     solutionsSettings {
       solutionsHubSettings {
         solutionsHeading
         solutionsIntro
+        hero {
+          titleLead
+          titleAccent
+          description${HUB_BUTTONS}
+        }
+        partnerCta {
+          heading
+          description${HUB_BUTTONS}
+        }
+        faq ${HUB_FAQ}
       }
       solutionsHubAr {
         solutionsHeadingAr
         solutionsIntroAr
+        heroAr {
+          titleLead
+          titleAccent
+          description${HUB_BUTTONS}
+        }
+        partnerCtaAr {
+          heading
+          description${HUB_BUTTONS}
+        }
+        faqAr ${HUB_FAQ}
       }
     }
   }

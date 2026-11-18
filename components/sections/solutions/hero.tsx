@@ -5,17 +5,30 @@ import { PillButton } from "@/components/sections/home-1/shared";
 import { Link } from "@/i18n/navigation";
 import { MainBackground } from "@/components/ui/background";
 import { Stagger, StaggerItem, MaskText } from "@/components/ui/motion";
-import type { SolutionService } from "@/lib/solutions";
+import type { SolutionService, SolutionsHero } from "@/lib/solutions";
 
+/**
+ * Solutions hero. Headline (lead + accent), paragraph and both buttons come from the
+ * Solutions hub `hero` group; each is omitted when the CMS leaves it empty. The eyebrow
+ * and the index are UI structure: the eyebrow is a locale label, the index lists the CMS
+ * services (plus the standalone Managed Branch entry while no CMS record stands for it).
+ */
 export default function Hero({
+  hero,
   services,
   managedNumber,
 }: {
+  hero: SolutionsHero;
   services: Pick<SolutionService, "id" | "number" | "title">[];
-  managedNumber: string;
+  managedNumber: string | null;
 }) {
   const t = useTranslations("SolutionsPage");
   const managed = useTranslations("SolutionsPage.managedBranch");
+  // Lead and accent are typographic segments: each is dropped alone when empty.
+  const headline = [
+    hero.titleLead ? { text: hero.titleLead } : null,
+    hero.titleAccent ? { text: hero.titleAccent, className: "text-brandblue-500" } : null,
+  ].filter((s): s is { text: string; className?: string } => !!s);
 
   const handleServiceClick = (id: string) => {
     const hash = `cat-${id}`;
@@ -72,42 +85,41 @@ export default function Hero({
               </span>
             </StaggerItem>
 
-            <MaskText
-              as="h1"
-              className="max-w-[754px] text-[40px] font-black leading-[1.17] text-white lg:text-[48px] lg:leading-14"
-              segments={[
-                { text: t("hero.titleLead") },
-                {
-                  text: t("hero.titleAccent"),
-                  className: "text-brandblue-500",
-                },
-              ]}
-              orchestrated
-              stagger={0.08}
-              duration={0.95}
-            />
+            {headline.length ? (
+              <MaskText
+                as="h1"
+                className="max-w-[754px] text-[40px] font-black leading-[1.17] text-white lg:text-[48px] lg:leading-14"
+                segments={headline}
+                orchestrated
+                stagger={0.08}
+                duration={0.95}
+              />
+            ) : null}
 
-            <StaggerItem
-              as="p"
-              className="mt-6 max-w-[641px] text-[16px] leading-7 text-slate-200 lg:text-[18px]"
-            >
-              {t("hero.description")}
-            </StaggerItem>
-
-            <StaggerItem className="mt-10 flex flex-wrap items-center gap-4">
-              <PillButton href={t("hero.primaryCta.href")} size="lg">
-                {t("hero.primaryCta.label")}
-              </PillButton>
-              {/* Hash target: keeps native in-page scroll. */}
-              <PillButton
-                href={t("hero.secondaryCta.href")}
-                size="lg"
-                variant="outline"
-                arrow={false}
+            {hero.description ? (
+              <StaggerItem
+                as="p"
+                className="mt-6 max-w-[641px] text-[16px] leading-7 text-slate-200 lg:text-[18px]"
               >
-                {t("hero.secondaryCta.label")}
-              </PillButton>
-            </StaggerItem>
+                {hero.description}
+              </StaggerItem>
+            ) : null}
+
+            {hero.primary || hero.secondary ? (
+              <StaggerItem className="mt-10 flex flex-wrap items-center gap-4">
+                {hero.primary ? (
+                  <PillButton href={hero.primary.href} size="lg">
+                    {hero.primary.label}
+                  </PillButton>
+                ) : null}
+                {/* A hash target keeps native in-page scroll. */}
+                {hero.secondary ? (
+                  <PillButton href={hero.secondary.href} size="lg" variant="outline" arrow={false}>
+                    {hero.secondary.label}
+                  </PillButton>
+                ) : null}
+              </StaggerItem>
+            ) : null}
           </Stagger>
 
           {/* Right column: animated service index */}
@@ -135,6 +147,7 @@ export default function Hero({
                   </button>
                 </StaggerItem>
               ))}
+              {managedNumber ? (
               <StaggerItem as="li" distance={28}>
                 <Link
                   href="/solutions/managed-branch-retail"
@@ -148,6 +161,7 @@ export default function Hero({
                   </span>
                 </Link>
               </StaggerItem>
+              ) : null}
             </Stagger>
           </div>
         </div>

@@ -22,7 +22,8 @@ export default function Catalogue({
 }: {
   status: SolutionsPageData["status"];
   services: Service[];
-  managedNumber: string;
+  /** Standalone Managed Branch entry number; null when a CMS record stands for it. */
+  managedNumber: string | null;
   heading: string | null;
   intro: string | null;
 }) {
@@ -197,10 +198,15 @@ export default function Catalogue({
                       </span>
                       <span className="text-slate-900">{s.title}</span>
                     </span>
+                    {s.family ? (
+                      <span className="relative z-10 ps-6 text-[13px] leading-5 text-slate-400">{s.family}</span>
+                    ) : null}
                   </button>
                 );
               })}
-              {/* 09 — its own detail route rather than an in-card view. */}
+              {/* Standalone Managed Branch page: its own detail route rather than an in-card view.
+                  Only while no CMS record stands for it; a published record is a normal service above. */}
+              {managedNumber ? (
               <Link
                 href="/solutions/managed-branch-retail"
                 className="group relative flex shrink-0 flex-col items-start border-s-2 border-transparent p-4 text-start transition-colors hover:bg-slate-50 lg:w-full lg:shrink"
@@ -215,6 +221,7 @@ export default function Catalogue({
                   {managed("family")}
                 </span>
               </Link>
+              ) : null}
             </div>
           </div>
 
@@ -272,6 +279,7 @@ export default function Catalogue({
                       </span>
                       <span className="text-slate-900">{s.title}</span>
                     </span>
+                    {s.family ? <span className="ps-6 text-[13px] leading-5 text-slate-400">{s.family}</span> : null}
                     <ChevronDown
                       aria-hidden
                       className={`absolute end-4 top-1/2 size-5 -translate-y-1/2 transition-transform duration-300 motion-reduce:transition-none ${
@@ -299,6 +307,7 @@ export default function Catalogue({
               </div>
             );
           })}
+          {managedNumber ? (
           <Link
             href="/solutions/managed-branch-retail"
             className="relative flex w-full flex-col items-start border-s-2 border-transparent p-4 pe-12 text-start transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brandblue-500"
@@ -313,6 +322,7 @@ export default function Catalogue({
               className="absolute end-4 top-1/2 size-5 -translate-y-1/2 text-slate-400 rtl:rotate-180"
             />
           </Link>
+          ) : null}
         </div>
       </div>
     </section>
@@ -335,8 +345,11 @@ function DetailBody({
       <Title className="mt-4 text-[24px] leading-7 font-extrabold text-slate-900">
         {s.title}
       </Title>
-      {s.summary ? <p className="mt-6 text-[14px] leading-5 text-slate-500">{s.summary}</p> : null}
-      {s.body.length || s.summary ? <hr className="mt-6 border-[#cfd8dc]" /> : null}
+      {s.headline ? <p className="mt-6 text-[16px] leading-6 font-medium text-slate-900">{s.headline}</p> : null}
+      {s.summary ? (
+        <p className={`${s.headline ? "mt-1.5" : "mt-6"} text-[14px] leading-5 text-slate-500`}>{s.summary}</p>
+      ) : null}
+      {s.body.length || s.summary || s.headline ? <hr className="mt-6 border-[#cfd8dc]" /> : null}
 
       {s.body.length ? (
         <>

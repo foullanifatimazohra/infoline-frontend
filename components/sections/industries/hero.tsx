@@ -8,19 +8,24 @@ import HeroVideo from "@/components/sections/industries/hero-video";
 import type { SectorCard } from "@/lib/industries";
 
 /**
- * Industries hero. The paragraph is the Industries hub intro and the numbered
- * index lists the CMS industries; each is omitted when the CMS has no value.
- * The headline's lead/accent split is typographic structure the hub contract
- * cannot express (one `hubHeading` string), so it stays in the locale files.
+ * Industries hero. The headline is the Industries hub `hubHeadingLead` +
+ * `hubHeadingAccent` (two typographic segments, each dropped alone when empty), the
+ * paragraph is the hub intro and the numbered index lists the CMS industries; each is
+ * omitted when the CMS has no value.
  */
 export default function Hero({
   sectors,
   intro,
+  headingLead,
+  headingAccent,
 }: {
   sectors: Pick<SectorCard, "id" | "number" | "title">[];
   intro: string | null;
+  headingLead: string | null;
+  headingAccent: string | null;
 }) {
   const t = useTranslations("IndustriesPage");
+  const headline = [headingLead, headingAccent].filter((s): s is string => !!s).map((text) => ({ text }));
 
   return (
     <section className="relative flex min-h-160 items-center overflow-hidden lg:min-h-[640px]">
@@ -57,19 +62,16 @@ export default function Hero({
               </span>
             </StaggerItem>
 
-            <MaskText
-              as="h1"
-              className="max-w-[665px] text-[40px] font-black leading-[1.17] text-white lg:text-[48px] lg:leading-14"
-              segments={[
-                { text: t("hero.titleLead") },
-                {
-                  text: t("hero.titleAccent"),
-                },
-              ]}
-              orchestrated
-              stagger={0.08}
-              duration={0.95}
-            />
+            {headline.length ? (
+              <MaskText
+                as="h1"
+                className="max-w-[665px] text-[40px] font-black leading-[1.17] text-white lg:text-[48px] lg:leading-14"
+                segments={headline}
+                orchestrated
+                stagger={0.08}
+                duration={0.95}
+              />
+            ) : null}
 
             {intro ? (
               <StaggerItem

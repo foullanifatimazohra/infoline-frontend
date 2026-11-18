@@ -10,7 +10,9 @@
 // Scenarios (global via `POST /__scenario`, or per request through the
 // `x-cms-stub-scenario` header):
 //   data:       ok | empty | null-acf | partial | arabic-insights-unpublished |
-//               many-article-insights | arabic-articles-buried
+//               many-article-insights | arabic-articles-buried |
+//               shuffled-order (Solutions/Industries stored in reverse menuOrder; the stub applies
+//               `orderby: MENU_ORDER` only when the query asks for it)
 //   GraphQL:    graphql-error | partial-errors | no-data
 //   transport:  http-error | malformed-json | malformed-shape | network-error
 //   timing:     hang (never answers) | stalled-body (headers, then a body that never ends)
@@ -22,7 +24,7 @@ import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
-import { BURIED_ARABIC, KNOWN_OPERATIONS, MANY_ARTICLES, MANY_CLIENTS, MANY_INDUSTRIES, MANY_SOLUTIONS, NO_ARABIC_INSIGHTS, NO_PARTNERS, VARIANTS, resolve } from "./fixtures.mjs";
+import { BURIED_ARABIC, KNOWN_OPERATIONS, MANY_ARTICLES, MANY_CLIENTS, MANY_INDUSTRIES, MANY_SOLUTIONS, NO_ARABIC_INSIGHTS, NO_PARTNERS, SHUFFLED_ORDER, VARIANTS, applyMenuOrder, resolve } from "./fixtures.mjs";
 
 /** Stub media path -> [repo asset under public/assets, content type]. */
 const ABOUT_MEDIA = {
@@ -52,6 +54,7 @@ export const SCENARIOS = [
   NO_PARTNERS,
   MANY_INDUSTRIES,
   MANY_SOLUTIONS,
+  SHUFFLED_ORDER,
   BURIED_ARABIC,
   "graphql-error",
   "partial-errors",
@@ -294,7 +297,7 @@ export async function createCmsStub({ host = "127.0.0.1", port = 0, logFile } = 
     }
 
     const variant = scenario === "partial-errors" ? "full" : scenario === "ok" ? "full" : scenario;
-    const data = resolve(name, body?.variables, variant);
+    const data = applyMenuOrder(body?.query, resolve(name, body?.variables, variant));
     if (data === undefined) {
       entry.kind = "unhandled-operation";
       record(entry);

@@ -147,6 +147,45 @@ describe("Home › Partners", () => {
     expect(section.querySelector('div[aria-hidden="true"][class*="radial-gradient"]')).not.toBeNull();
     expect(container.innerHTML).not.toContain("/assets/partners/");
   });
+  describe("reduced motion keeps every logo visible", () => {
+    const START = "@media (prefers-reduced-motion: reduce) {";
+    const reducedBlock = (css: string) => {
+      const from = css.indexOf(START);
+      return css.slice(from, css.indexOf("\n        }", from) + "\n        }".length);
+    };
+
+    it("wraps the one real set, unmasked, and drops only the aria-hidden repeats", () => {
+      const { container } = renderPartners("en");
+      const css = container.querySelector("style")!.textContent!;
+      const reduced = reducedBlock(css);
+      expect(reduced).toContain("animation: none");
+      expect(reduced).toMatch(/.partners-track {[^}]*flex-wrap: wrap/);
+      expect(reduced).toMatch(/.partners-track {[^}]*justify-content: center/);
+      expect(reduced).toMatch(/.partners-marquee {[^}]*mask-image: none/);
+      // Only the duplicated copies (already aria-hidden) are hidden: the first copy has every logo.
+      expect(reduced).toContain('.partners-track > li[aria-hidden="true"] { display: none; }');
+      const first = [...container.querySelectorAll("ul.partners-track")].map(
+        (t) => t.querySelectorAll("li:not([aria-hidden])").length,
+      );
+      expect(first).toEqual([8, 9]);
+    });
+
+    it("leaves the normal-motion rules outside the reduced-motion block", () => {
+      const css = renderPartners("en").container.querySelector("style")!.textContent!;
+      const outside = css.replace(reducedBlock(css), "");
+      expect(outside).toContain("partners-left 40s linear infinite");
+      expect(outside).toContain("width: max-content");
+      expect(outside).toContain("mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent)");
+      expect(outside).not.toContain("flex-wrap: wrap");
+      expect(outside).not.toContain("display: none");
+    });
+
+    it("keeps the rows LTR so an RTL page does not mirror the wrapped order", () => {
+      const { container } = renderPartners("ar");
+      expect([...container.querySelectorAll(".partners-marquee")].every((m) => m.getAttribute("dir") === "ltr")).toBe(true);
+    });
+  });
+
   it("shrinks pills on mobile so 3-4 show at 375px without distorting logos", () => {
     const { container } = renderPartners("en");
     const pill = container.querySelector("ul.partners-track li")!;

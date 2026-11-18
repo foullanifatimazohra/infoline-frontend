@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const getClients = vi.fn();
 vi.mock("@/lib/wp/api", () => ({ getClients: (l: string) => getClients(l) }));
@@ -75,10 +75,45 @@ describe("row assignment", () => {
     expect(rows.rowTwo.map((l) => l.id)).toEqual(["1", "3"]);
   });
 
-  it("missing or invalid rows are kept (not dropped) and join the shorter row, row one on a tie", () => {
-    const rows = toPartnerRows([partner(1, ["1"]), partner(2, undefined), partner(3, ["9"]), partner(4, undefined)]);
-    expect(rows.rowOne.map((l) => l.id)).toEqual(["1", "3"]);
-    expect(rows.rowTwo.map((l) => l.id)).toEqual(["2", "4"]);
+  describe("partners without a valid row (Content Team issue, never inferred)", () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    it("only valid row assignments are shown; missing or invalid rows are not placed anywhere", () => {
+      vi.spyOn(console, "warn").mockImplementation(() => {});
+      const rows = toPartnerRows([
+        partner(1, ["1"]), partner(2, undefined), partner(3, ["9"]), partner(4, ["2"]), partner(5, [""]), partner(6, ["row 2"]),
+      ]);
+      expect(rows.rowOne.map((l) => l.id)).toEqual(["1"]);
+      expect(rows.rowTwo.map((l) => l.id)).toEqual(["4", "6"]);
+    });
+
+    it("does not rebalance: correctly assigned records keep their row even when unassigned partners exist", () => {
+      vi.spyOn(console, "warn").mockImplementation(() => {});
+      const rows = toPartnerRows([partner(1, ["1"]), partner(2, ["1"]), partner(3, ["1"]), partner(4, undefined), partner(5, undefined)]);
+      expect(rows.rowOne.map((l) => l.id)).toEqual(["1", "2", "3"]);
+      expect(rows.rowTwo).toEqual([]);
+    });
+
+    it("an all-unassigned list renders nothing", () => {
+      vi.spyOn(console, "warn").mockImplementation(() => {});
+      expect(toPartnerRows([partner(1, undefined), partner(2, ["x"])])).toEqual({ rowOne: [], rowTwo: [] });
+    });
+
+    it("reports each unassigned partner once for the Content Team", () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      toPartnerRows([partner(71, undefined), partner(72, ["7"])]);
+      toPartnerRows([partner(71, undefined), partner(72, ["7"])]);
+      const messages = warn.mock.calls.map((c) => String(c[0]));
+      expect(messages).toHaveLength(2);
+      expect(messages[0]).toContain("P71");
+      expect(messages[0]).toContain("Content Team");
+    });
+
+    it("the unassigned record does not disturb menuOrder inside a row", () => {
+      vi.spyOn(console, "warn").mockImplementation(() => {});
+      const rows = toPartnerRows([partner(1, ["1"], { order: 3 }), partner(2, undefined, { order: 1 }), partner(3, ["1"], { order: 2 })]);
+      expect(rows.rowOne.map((l) => l.id)).toEqual(["3", "1"]);
+    });
   });
 
   it("dynamic counts: one partner on row two only, and 30 partners", () => {

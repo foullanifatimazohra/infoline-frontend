@@ -50,9 +50,38 @@ for (const locale of locales) {
           await expect(links.nth(i)).toContainText(title);
           await expect(links.nth(i)).toHaveAttribute("href", new RegExp(`#sec-${exp.slugs[i]}$`));
         }
-        const t = messages[locale].IndustriesPage.hero;
-        await expect(page.locator("main h1")).toContainText(t.titleLead);
-        await expect(page.locator("main h1")).toContainText(t.titleAccent);
+        await expect(page.locator("main h1")).toContainText(exp.headingLead);
+        await expect(page.locator("main h1")).toContainText(exp.headingAccent);
+      });
+
+      test("card headline is the CMS industryHeadline, between the title and the summary", async ({ page }) => {
+        const exp = expectedIndustries(locale);
+        for (const [i, headline] of exp.headlines.entries()) {
+          const card = cards(page).nth(i);
+          await expect(card.getByText(headline, { exact: true })).toBeVisible();
+          const order = await card.evaluate(
+            (el, h) => {
+              const text = el.textContent ?? "";
+              return [text.indexOf(el.querySelector("h3")!.textContent ?? ""), text.indexOf(h)];
+            },
+            headline,
+          );
+          expect(order[1]).toBeGreaterThan(order[0]);
+        }
+      });
+
+      test("'How does CX differ' and the FAQ are the CMS blocks", async ({ page }) => {
+        const exp = expectedIndustries(locale);
+        const differ = page.locator("main section", { has: page.locator("h2", { hasText: exp.differ.heading }) }).first();
+        await expect(differ.getByText(exp.differ.description, { exact: true })).toBeVisible();
+        for (const item of exp.differ.items) {
+          await expect(differ.getByRole("heading", { name: item.title })).toBeVisible();
+          await expect(differ.getByText(item.description, { exact: true })).toBeVisible();
+        }
+        await expect(page.locator("main h2", { hasText: exp.faq.heading })).toBeVisible();
+        for (const item of exp.faq.items) await expect(page.getByRole("button", { name: item.question })).toBeVisible();
+        const text = (await page.locator("main").innerText()).replace(/\s+/g, " ");
+        expect(text).not.toContain("Does the operating model change by sector");
       });
 
       test("sectors title is the hub heading; closing band is the hub CTA", async ({ page }) => {

@@ -18,6 +18,8 @@ How this report was produced: the nine slice handoffs in `docs/backend/`, `docs/
 
 Related documents: [home](../backend/home-cms-handoff.md) · [solutions](../backend/solutions-cms-handoff.md) · [industries](../backend/industries-cms-handoff.md) · [case studies](../backend/case-studies-cms-handoff.md) · [about](../backend/about-cms-handoff.md) · [careers](../backend/careers-cms-handoff.md) · [clients](../backend/clients-cms-handoff.md) · [navigation](../backend/navigation-cms-handoff.md) · [forms API](../backend/phase3-forms-api.md) · [Turnstile](../backend/turnstile-activation.md) · [Company Demo handoff](company-demo-handoff.md) · [Preview open issues](../qa/preview-open-issues.md) · [Blog blockers](../../BACKEND_INTEGRATION_TODO.md)
 
+**Slice 14 update (2026-11-18):** the Backend contract of 2026-11-15 (BE-08, BE-09, BE-11 and the `menuOrder` ordering) is integrated for Solutions and Industries; Partners row handling and the Partners reduced-motion layout were corrected. Rows #10-11, #13-14, #16-18 and #20 below changed status accordingly (the live CMS fields are still empty, hence CONTENT_PENDING). Details and Content Team requirements: [solutions](../backend/solutions-cms-handoff.md), [industries](../backend/industries-cms-handoff.md), [clients & partners](../backend/clients-partners-handoff.md). Summary counts further down predate this update.
+
 ---
 
 ## A. Executive summary
@@ -53,17 +55,17 @@ Owner: BE Backend · CT Content Team · FE Frontend · DS Designer · IT IT/DevO
 | 7 | Home | What changes | none | BACKEND_BLOCKED | BE-03 (PM-04) | n/a | C, E | BE |
 | 8 | Home | Partners marquee | none (static logo files) | BACKEND_BLOCKED | BE-04 | partner logos to classify (CT) | C, U | BE |
 | 9 | Home | Three ways | none | BACKEND_BLOCKED | BE-03 (PM-04) | n/a | C | BE |
-| 10 | Solutions | Hero (index rail + copy) | `solutions` titles; copy in locale | PARTIAL | BE-08 (hero group, family line) | rail secondary line absent | U, E, L | BE |
-| 11 | Solutions | Catalogue cards | `solutions` | PARTIAL, CONTENT_PENDING (icons fixed for PNG, FE-01 resolved) | BE-08 (headline, summary, order) | pillar copy on 7 EN + 3 AR, same photo/icon, AR no photo, CTA URLs 404 | U, E, L | BE |
-| 12 | Solutions | Managed Branch & Retail page | none (static, EN only) | BACKEND_BLOCKED | BE-08 (ninth record) | no Arabic | C, E | BE |
-| 13 | Solutions | Partner CTA band | none | BACKEND_BLOCKED | BE-11 | AR secondary label placeholder | C | BE |
-| 14 | Solutions | FAQ | none | BACKEND_BLOCKED | BE-11 | n/a | C | BE |
+| 10 | Solutions | Hero (index rail + copy) | `solutions` titles + hub `hero` | CONNECTED, CONTENT_PENDING (Slice 14) | BE-08 delivered 2026-11-15 | hub hero empty EN and AR; no h1 until filled | U, E, L | CT |
+| 11 | Solutions | Catalogue cards | `solutions` (`serviceFamily`, `serviceHeadline`, `serviceSummary`, `menuOrder`) | CONNECTED, CONTENT_PENDING (icons fixed for PNG, FE-01 resolved) | BE-08 delivered | family/headline/summary empty, `menuOrder` unset, pillar copy on 7 EN + 3 AR, same photo/icon, AR no photo, CTA URLs 404 | U, E, L | CT |
+| 12 | Solutions | Managed Branch & Retail page | none (static, EN only); catalogue renders a published CMS record dynamically (Slice 14) | BACKEND_BLOCKED (page body) | BE-08 (record published by Content, page body fields) | no Arabic, record not yet published | C, E | BE |
+| 13 | Solutions | Partner CTA band | hub `partnerCta` | CONNECTED, CONTENT_PENDING (Slice 14) | BE-11 delivered | empty EN and AR; band hidden | U, E, L | CT |
+| 14 | Solutions | FAQ | hub `faq` | CONNECTED, CONTENT_PENDING (Slice 14) | BE-11 delivered | empty EN and AR; section hidden | U, E, L | CT |
 | 15 | Solutions | Clients | `clients` | CONNECTED, CONTENT_PENDING | BE-04 | same as #3 | U, E, L | CT |
-| 16 | Industries | Hero | `industries` + hub `hubIntro` | PARTIAL, CONTENT_PENDING | BE-09 (headline lead/accent) | `hubIntro` empty EN and AR | U, E, L | BE |
-| 17 | Industries | "How does CX differ" block | none | BACKEND_BLOCKED | BE-11 | n/a | C | BE |
-| 18 | Industries | Sectors (cards) | `industries` + hub heading | PARTIAL, CONTENT_PENDING | BE-09 (card headline, icon, order) | `BBB` heading, duplicate record, 10 CTA URLs on CMS host, AR 3/7, WPML mismatch | U, E, L | CT |
+| 16 | Industries | Hero | `industries` + hub `hubIntro`, `hubHeadingLead/Accent` | CONNECTED, CONTENT_PENDING (Slice 14) | BE-09 delivered | headline pair and `hubIntro` empty EN and AR | U, E, L | CT |
+| 17 | Industries | "How does CX differ" block | hub `differ` | CONNECTED, CONTENT_PENDING (Slice 14; items list not in the approved frame, designer review) | BE-11 delivered | empty EN and AR; block hidden | U, E, L | CT |
+| 18 | Industries | Sectors (cards) | `industries` (`industryHeadline`, `sectorIcon`, `menuOrder`) + hub heading | CONNECTED, CONTENT_PENDING (Slice 14) | BE-09 delivered | headline/icon empty, `menuOrder` unset, `BBB` heading, duplicate record, 10 CTA URLs on CMS host, AR 3/7, WPML mismatch | U, E, L | CT |
 | 19 | Industries | Closing CTA band | hub `cta*` | CONNECTED, CONTENT_PENDING | none | all hub CTA fields empty, band hidden | U, E, L | CT |
-| 20 | Industries | FAQ | none | BACKEND_BLOCKED | BE-11 | n/a | C | BE |
+| 20 | Industries | FAQ | hub `faq` | CONNECTED, CONTENT_PENDING (Slice 14) | BE-11 delivered | empty EN and AR; section hidden | U, E, L | CT |
 | 21 | Industries | Clients | `clients` | CONNECTED, CONTENT_PENDING | BE-04 | same as #3 | U, E, L | CT |
 | 22 | Case Studies | Hero (intro + movement rows) | hub intro + `caseStudies` | PARTIAL, CONTENT_PENDING | BE-10 (headline accent) | hub intro empty; rows need real `featuredResult` + `resultMetric` | U, E, L | CT |
 | 23 | Case Studies | Chapters | `caseStudies` | PARTIAL, CONTENT_PENDING | BE-10 (approach rows, unit) | templates `[...]`, duplicates, AR English/templates, WPML mismatch | U, E, L | BE |
@@ -130,8 +132,8 @@ These percentages measure *wiring coverage*, not content readiness. Only the "ex
 | Home Partners logos | `components/sections/home/partners.tsx` (static files) | C | BE-04 |
 | About page body (9 sections) | `locales/*.json` `AboutPage.*` | C | BE-05 |
 | Careers page body (5 sections) | `locales/*.json` `CareersPage.*` | C | BE-06 |
-| Solutions hero copy, Partner CTA, FAQ, Managed Branch page | `locales` `SolutionsPage.*` | C | BE-08, BE-11 |
-| Industries hero headline, Differ block, FAQ | `locales` `IndustriesPage.*` | C | BE-09, BE-11 |
+| Managed Branch & Retail page body | `locales` `SolutionsPage.managedBranch.*` | C | BE-08 |
+| Page eyebrows, index labels, status lines, hero "Talk to an expert" button (UI labels, not editorial) | `locales` `SolutionsPage.*`, `IndustriesPage.*` | n/a | none |
 | Case Studies hero headline | `locales` `CaseStudiesPage.hero.*` | C | BE-10 |
 | Insights page editorial sections, Blog static posts | `locales` `Insights.*`, `Blog.posts` | C | PM-04; static posts have inconsistent dates (PQA-009) |
 | Contact form service dropdown | `Solutions.items` in `locales` | C | FE-05 |

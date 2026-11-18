@@ -181,11 +181,14 @@ import type { Solution } from "./types";
 type RawSolution = {
   title: string | null;
   uri: string | null;
-  featuredImage: Parameters<typeof normalizeImage>[0];
+  featuredImage?: Parameters<typeof normalizeImage>[0];
+  menuOrder?: number | null;
   solutionContent: {
     icon: Parameters<typeof normalizeImage>[0];
     pillarLabel: string | null;
-    heroSupportingDescription?: string | null;
+    serviceFamily?: string | null;
+    serviceHeadline?: string | null;
+    serviceSummary?: string | null;
     problemStatement: string | null;
     services: { service: string | null }[] | null;
     ctaLabel: string | null;
@@ -203,7 +206,10 @@ export function normalizeSolution(raw: RawSolution | null): Solution | null {
     icon: normalizeImage(content?.icon),
     image: normalizeImage(raw.featuredImage),
     pillarLabel: content?.pillarLabel ?? null,
-    supportingDescription: content?.heroSupportingDescription ?? null,
+    family: content?.serviceFamily ?? null,
+    headline: content?.serviceHeadline ?? null,
+    summary: content?.serviceSummary ?? null,
+    menuOrder: raw.menuOrder ?? null,
     problemStatement: content?.problemStatement ?? null,
     // Handover §3: plain text repeater (not a relationship) — no page links.
     services: (content?.services ?? []).flatMap((s) =>

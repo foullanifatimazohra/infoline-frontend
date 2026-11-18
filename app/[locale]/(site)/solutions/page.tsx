@@ -5,7 +5,7 @@ import Catalogue from "@/components/sections/solutions/catalogue";
 import PartnerCta from "@/components/sections/solutions/partner-cta";
 import Faq from "@/components/sections/solutions/faq";
 import Clients from "@/components/sections/solutions/clients";
-import { getSolutionsPageData } from "@/lib/solutions";
+import { getSolutionsMeta, getSolutionsPageData } from "@/lib/solutions";
 import { localeAlternates } from "@/lib/site";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -13,10 +13,12 @@ export async function generateMetadata(): Promise<Metadata> {
     getTranslations("SolutionsPage"),
     getLocale(),
   ]);
+  // Headline and description are the CMS hero; absent (not invented) when the hub has none.
+  const meta = await getSolutionsMeta(locale === "ar" ? "ar" : "en");
 
   return {
-    title: `${t("hero.eyebrow")} — ${t("hero.titleLead")} ${t("hero.titleAccent")}`,
-    description: t("hero.description"),
+    title: meta.title ? `${t("hero.eyebrow")} — ${meta.title}` : t("hero.eyebrow"),
+    ...(meta.description ? { description: meta.description } : {}),
     alternates: await localeAlternates(locale, "/solutions"),
   };
 }
@@ -27,7 +29,7 @@ export default async function SolutionsPage() {
 
   return (
     <main className="overflow-x-clip">
-      <Hero services={data.services} managedNumber={data.managedNumber} />
+      <Hero hero={data.hero} services={data.services} managedNumber={data.managedNumber} />
       <Catalogue
         status={data.status}
         services={data.services}
@@ -35,8 +37,8 @@ export default async function SolutionsPage() {
         heading={data.heading}
         intro={data.intro}
       />
-      <PartnerCta />
-      <Faq />
+      <PartnerCta cta={data.partnerCta} />
+      <Faq faq={data.faq} />
       <Clients />
     </main>
   );

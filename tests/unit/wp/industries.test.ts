@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   getIndustriesPageData,
+  industriesHeadline,
+  toDiffer,
   resolveIndustryHref,
   slugFromUri,
   toCta,
@@ -15,6 +17,9 @@ const CMS = "https://cms.infoline.om";
 /** Shapes copied from the live CMS (read-only query, 2026-11-11). */
 const EN_LIVE: IndustryListItem = {
   databaseId: 9603,
+  menuOrder: 10,
+  headline: "High-volume service needs an operating model that holds under pressure",
+  icon: { src: `${CMS}/wp-content/uploads/2026/11/telecom-icon.png`, alt: "" },
   title: "Banking Insurance & Fintech",
   uri: "/industry/banking-insurance-fintech/",
   intro: "Quality as a Service, training, business intelligence.",
@@ -25,6 +30,9 @@ const EN_LIVE: IndustryListItem = {
 };
 const AR_LIVE: IndustryListItem = {
   databaseId: 9657,
+  menuOrder: null,
+  headline: null,
+  icon: null,
   title: "الرعاية الصحية",
   uri: "/ar/industry/healthcare-2/",
   intro: "عمليات التواصل في الرعاية الصحية.",
@@ -142,8 +150,23 @@ describe("invalid images and links", () => {
   });
 });
 
+type HubValue = Awaited<ReturnType<typeof getHubs>>["industries"];
+const hubValue = (over: Partial<HubValue> = {}): HubValue => ({
+  heading: "",
+  intro: "",
+  ctaHeading: null,
+  description: null,
+  label: null,
+  url: null,
+  headingLead: null,
+  headingAccent: null,
+  differ: { heading: null, description: null, items: [] },
+  faq: { heading: null, items: [] },
+  ...over,
+});
+
 describe("hub band", () => {
-  const hub = (over = {}) => ({ heading: "H", intro: "I", ctaHeading: "Talk", description: "D", label: "Go", url: "/contact", ...over });
+  const hub = (over = {}) => ({ ...hubValue(), heading: "H", intro: "I", ctaHeading: "Talk", description: "D", label: "Go", url: "/contact", ...over });
   it("maps heading, description and button", () => {
     expect(toCta(hub(), CMS)).toEqual({ heading: "Talk", description: "D", button: { label: "Go", href: "/contact" } });
   });
@@ -165,7 +188,7 @@ describe("getIndustriesPageData", () => {
     vi.fn(async () => {
       throw new Error("cms down");
     }) as unknown as T;
-  const fullHub: Hub = { heading: "Sectors", intro: "Hub intro", ctaHeading: "Talk", description: null, label: null, url: null };
+  const fullHub: Hub = hubValue({ heading: "Sectors", intro: "Hub intro", ctaHeading: "Talk" });
 
   it("cms: sectors plus hub heading and intro", async () => {
     const data = await getIndustriesPageData("en", { industries: list([EN_LIVE]), hubs: hubs(fullHub) });
@@ -203,5 +226,92 @@ describe("getIndustriesPageData", () => {
       hubs: failing<typeof getHubs>(),
     });
     expect(data).toMatchObject({ status: "error", sectors: [], intro: null, heading: null, cta: null });
+  });
+});
+
+describe("new Backend fields (2026-11-15)", () => {
+  it("maps the card headline and the sector icon from their own fields", () => {
+    const [s] = toSectors([EN_LIVE], CMS);
+    expect(s.headline).toBe("High-volume service needs an operating model that holds under pressure");
+    expect(s.icon).toBe(EN_LIVE.icon!.src);
+  });
+
+  it("an empty headline or icon stays empty: no static restore and no proofPoint stand-in", () => {
+    const [s] = toSectors([item({ headline: "  ", icon: null })], CMS);
+    expect(s).toMatchObject({ headline: null, icon: null });
+    expect(toSectors([item({ headline: "[HEADLINE]" })], CMS)[0].headline).toBeNull();
+  });
+
+  it("rejects unsafe icon URLs", () => {
+    expect(toSectors([item({ icon: { src: "javascript:alert(1)", alt: "" } })], CMS)[0].icon).toBeNull();
+    expect(toSectors([item({ icon: { src: "//evil.example/i.svg", alt: "" } })], CMS)[0].icon).toBeNull();
+  });
+
+  it("keeps the served (menu_order) order, numbers and anchors by that position, any record count", () => {
+    const items = [30, 10, 20].map((menuOrder, i) => item({ databaseId: i + 1, title: `I${menuOrder}`, uri: `/industry/i${i}/`, menuOrder }));
+    expect(toSectors(items, CMS).map((s) => [s.number, s.id, s.title])).toEqual([["01", "i0", "I30"], ["02", "i1", "I10"], ["03", "i2", "I20"]]);
+    expect(toSectors(Array.from({ length: 9 }, (_, i) => item({ databaseId: i + 1, uri: `/industry/n${i}/` })), CMS)).toHaveLength(9);
+  });
+});
+
+describe("Industries hub groups", () => {
+  const withDiffer = (over: Partial<HubValue["differ"]> = {}) => hubValue({ differ: { heading: "H", description: "D", items: [{ title: "T", description: "TD" }], ...over } });
+
+  it("differ: heading, description and complete items; incomplete items are dropped", () => {
+    expect(toDiffer(withDiffer())).toEqual({ heading: "H", description: "D", items: [{ title: "T", description: "TD" }] });
+    expect(toDiffer(withDiffer({ items: [{ title: "T", description: "" }, { title: "", description: "x" }] }))?.items).toEqual([]);
+  });
+
+  it("differ is omitted only when every part is empty; any single part keeps the block", () => {
+    expect(toDiffer(hubValue())).toBeNull();
+    expect(toDiffer(null)).toBeNull();
+    expect(toDiffer(withDiffer({ heading: null, description: null, items: [] }))).toBeNull();
+    expect(toDiffer(withDiffer({ heading: null, items: [] }))).toMatchObject({ description: "D" });
+    expect(toDiffer(withDiffer({ heading: "[HEADING]", description: null, items: [] }))).toBeNull();
+  });
+
+  it("page data carries the lead/accent heading, differ and FAQ", async () => {
+    const hub = hubValue({
+      headingLead: "Lead",
+      headingAccent: "Accent",
+      differ: { heading: "H", description: null, items: [] },
+      faq: { heading: "FAQ", items: [{ question: "Q", answer: "A" }] },
+    });
+    const data = await getIndustriesPageData("en", {
+      industries: vi.fn(async () => ({ items: [EN_LIVE], nextPage: null })) as unknown as typeof getIndustries,
+      hubs: vi.fn(async () => ({ industries: hub }) as Awaited<ReturnType<typeof getHubs>>) as unknown as typeof getHubs,
+    });
+    expect(data).toMatchObject({ headingLead: "Lead", headingAccent: "Accent", faq: { heading: "FAQ", items: [{ question: "Q", answer: "A" }] } });
+    expect(data.differ).toEqual({ heading: "H", description: null, items: [] });
+    expect(industriesHeadline(data)).toBe("Lead Accent");
+  });
+
+  it("the lead and the accent are independent, and absent without a value (no static headline)", async () => {
+    expect(industriesHeadline({ headingLead: null, headingAccent: "Accent" })).toBe("Accent");
+    expect(industriesHeadline({ headingLead: null, headingAccent: null })).toBeNull();
+    const data = await getIndustriesPageData("en", {
+      industries: vi.fn(async () => ({ items: [EN_LIVE], nextPage: null })) as unknown as typeof getIndustries,
+      hubs: vi.fn(async () => ({ industries: hubValue() }) as Awaited<ReturnType<typeof getHubs>>) as unknown as typeof getHubs,
+    });
+    expect(data).toMatchObject({ headingLead: null, headingAccent: null, differ: null, faq: null });
+  });
+
+  it("FAQ rows missing a question or an answer never reach the page", async () => {
+    const hub = hubValue({ faq: { heading: "FAQ", items: [{ question: "Q", answer: "" }, { question: "[Q]", answer: "A" }] } });
+    const data = await getIndustriesPageData("en", {
+      industries: vi.fn(async () => ({ items: [], nextPage: null })) as unknown as typeof getIndustries,
+      hubs: vi.fn(async () => ({ industries: hub }) as Awaited<ReturnType<typeof getHubs>>) as unknown as typeof getHubs,
+    });
+    expect(data.faq).toBeNull();
+  });
+
+  it("a CMS failure leaves the new sections empty instead of throwing", async () => {
+    const data = await getIndustriesPageData("en", {
+      industries: vi.fn(async () => ({ items: [EN_LIVE], nextPage: null })) as unknown as typeof getIndustries,
+      hubs: vi.fn(async () => {
+        throw new Error("down");
+      }) as unknown as typeof getHubs,
+    });
+    expect(data).toMatchObject({ status: "cms", headingLead: null, differ: null, faq: null });
   });
 });

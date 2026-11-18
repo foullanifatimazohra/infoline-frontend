@@ -5,8 +5,6 @@
   "IndustriesPage": {
     "hero": {
       "eyebrow": "Industries",
-      "titleLead": "Trusted operations, shaped for",
-      "titleAccent": "your sector",
       "primaryCta": {
         "label": "Talk to an expert",
         "href": "/contact"
@@ -14,9 +12,7 @@
       "indexLabel": "Sectors we serve"
     },
     "differ": {
-      "eyebrow": "CX / Industries",
-      "title": "How does CX differ by industry?",
-      "description": "The disciplines stay the same, service level, quality, workforce, data, governance and technology, but the pressures change. Telecom carries high volume and retention, government carries citizen trust and access, financial services carry regulation and data confidence, utilities carry billing and outage spikes. The operating model is shaped around those realities rather than a template."
+      "eyebrow": "CX / Industries"
     },
     "sectors": {
       "eyebrow": "Sectors we serve",
@@ -150,22 +146,7 @@
       "summaryLabel": "what we run here"
     },
     "faq": {
-      "eyebrow": "Common questions",
-      "title": "Questions buyers usually ask",
-      "items": [
-        {
-          "q": "Which sectors does Infoline work with?",
-          "a": "Six sector groups: telecom and technology, government and public services, banking and insurance and fintech, utilities and energy, logistics and transport and tourism, and real estate and commercial and consumer."
-        },
-        {
-          "q": "Does the operating model change by sector?",
-          "a": "The disciplines stay constant — service level, quality, workforce, data, governance and technology. How they are applied changes by sector, shaped around each sector's pressures rather than a fixed template."
-        },
-        {
-          "q": "Can you support Arabic and English service?",
-          "a": "Yes. Arabic-first service with English support is standard across the portfolio, with in-country technology and hosting options where data residency matters."
-        }
-      ]
+      "eyebrow": "Common questions"
     },
     "clients": {
       "eyebrow": "Clients",
@@ -209,57 +190,14 @@
   "SolutionsPage": {
     "hero": {
       "eyebrow": "Solutions",
-      "titleLead": "Trusted operations. Nine ways to improve",
-      "titleAccent": "performance",
-      "description": "Choose the full operating model or the capability you need most. Every service is built around clear ownership, trusted delivery and a measurable outcome.",
-      "primaryCta": {
-        "label": "Talk to Our Team",
-        "href": "/contact"
-      },
-      "secondaryCta": {
-        "label": "Book a CX Workshop",
-        "href": "#catalogue"
-      },
       "indexLabel": "The catalogue"
     },
     "catalogue": {
       "eyebrow": "The catalogue",
       "coversLabel": "What this covers"
     },
-    "partner": {
-      "eyebrow": "For technology and solution partners",
-      "title": "Build trusted solutions with Infoline",
-      "description": "Explore a technology or strategic partnership with our team.",
-      "cta": {
-        "label": "Explore a Partnership",
-        "href": "/contact"
-      },
-      "secondaryCta": {
-        "show": true,
-        "label": "Partner with Infoline"
-      }
-    },
     "faq": {
-      "eyebrow": "Common questions",
-      "title": "Questions buyers usually ask",
-      "items": [
-        {
-          "q": "Can Infoline run only part of our operation?",
-          "a": "Yes. Each of the nine services can be delivered on its own or combined into one operating model. Delivery can sit fully at Infoline, inside your premises, or be applied to your existing team through Infoline's management model."
-        },
-        {
-          "q": "How is performance measured?",
-          "a": "Against metrics agreed before go-live. Weekly operational reviews, monthly performance reviews and quarterly business reviews use the same numbers, with an escalation ladder defined up front so nothing is measured after the fact."
-        },
-        {
-          "q": "Which channels are supported?",
-          "a": "Voice, live chat, WhatsApp, IVR, email and ticketing run on one connected platform, integrated with your systems so agents and reporting see a single customer."
-        },
-        {
-          "q": "Can data stay inside Oman?",
-          "a": "Yes. In-country hosting options are available where data residency matters, and the arrangement is agreed as part of the operating model and its governance."
-        }
-      ]
+      "eyebrow": "Common questions"
     },
     "clients": {
       "eyebrow": "Clients",

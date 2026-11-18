@@ -7,14 +7,15 @@ import { Minus, Plus } from "lucide-react";
 import { Eyebrow } from "@/components/sections/home-1/shared";
 import { MaskText, Stagger, StaggerItem } from "@/components/ui/motion";
 import { EASE } from "@/components/ui/motion/shared";
+import type { FaqSection } from "@/lib/hub-content";
 
-type FaqItem = { q: string; a: string };
-
-export default function Faq() {
+export default function Faq({ faq }: { faq: FaqSection | null }) {
   const t = useTranslations("SolutionsPage");
-  const items = t.raw("faq.items") as FaqItem[];
   const reduce = useReducedMotion();
   const [open, setOpen] = useState(0);
+  // No CMS questions: the whole section is omitted (never static copy).
+  if (!faq) return null;
+  const items = faq.items;
 
   return (
     <section className="bg-slate-25 pt-14 pb-24">
@@ -26,13 +27,15 @@ export default function Faq() {
         >
           <StaggerItem>
             <Eyebrow className="mb-6">{t("faq.eyebrow")}</Eyebrow>
-            <MaskText
-              as="h2"
-              className="text-[32px] leading-[1.1] font-black text-slate-900 lg:text-[36px] lg:leading-11"
-              segments={[{ text: t("faq.title") }]}
-              amount={0.5}
-              duration={0.8}
-            />
+            {faq.heading ? (
+              <MaskText
+                as="h2"
+                className="text-[32px] leading-[1.1] font-black text-slate-900 lg:text-[36px] lg:leading-11"
+                segments={[{ text: faq.heading }]}
+                amount={0.5}
+                duration={0.8}
+              />
+            ) : null}
           </StaggerItem>
         </Stagger>
 
@@ -42,7 +45,7 @@ export default function Faq() {
             return (
               <StaggerItem
                 as="div"
-                key={item.q}
+                key={`${i}-${item.question}`}
                 className="relative border-b border-[#cfd8dc]"
               >
                 <button
@@ -52,7 +55,7 @@ export default function Faq() {
                   className={`flex w-full items-center py-[18px] pe-14 text-start ${isOpen ? "pb-2" : ""}`}
                 >
                   <span className="text-[16px] leading-6 font-semibold text-slate-900">
-                    {item.q}
+                    {item.question}
                   </span>
                 </button>
                 <span
@@ -78,7 +81,7 @@ export default function Faq() {
                       className="overflow-hidden"
                     >
                       <p className="pe-14 pb-4 text-[14px] leading-6 text-slate-600">
-                        {item.a}
+                        {item.answer}
                       </p>
                     </motion.div>
                   )}

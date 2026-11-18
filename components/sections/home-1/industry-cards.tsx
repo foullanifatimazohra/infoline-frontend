@@ -7,6 +7,7 @@ import { ArrowUpRight, Building2 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { EASE } from "@/components/ui/motion/shared";
+import CmsIcon from "@/components/ui/cms-icon";
 
 export type IndustryCard = {
   id: string;
@@ -14,6 +15,8 @@ export type IndustryCard = {
   description: string | null;
   /** CMS photo; null renders the card on its ink background. */
   image: string | null;
+  /** CMS `sectorIcon` (transparent monochrome mask); null shows the neutral glyph. */
+  icon?: string | null;
   href: string;
 };
 
@@ -28,23 +31,6 @@ const OPEN_MIN = 488;
 const GAP = 24;
 
 const SPRING = { type: "spring", stiffness: 170, damping: 26, mass: 0.9 } as const;
-
-/**
- * Approved Figma sector icons (exported as-is from the Infoline Handoff,
- * node 406:3983) — picked from the sector id / slug (works for CMS slugs too).
- * Unknown sectors fall back to a neutral building glyph.
- */
-const ICON_BASE = "/assets/home-1/industries";
-function iconFor(id: string): string | null {
-  const s = id.toLowerCase();
-  if (/(gov|public|citizen)/.test(s)) return `${ICON_BASE}/government.svg`;
-  if (/(telecom|tech)/.test(s)) return `${ICON_BASE}/telecom.svg`;
-  if (/(logistic|transport|touris)/.test(s)) return `${ICON_BASE}/logistics.svg`;
-  if (/(utilit|energy|environment)/.test(s)) return `${ICON_BASE}/utilities.svg`;
-  if (/(bank|bfsi|financ|insur|fintech)/.test(s)) return `${ICON_BASE}/bfsi.svg`;
-  if (/(real|commercial|consumer|retail)/.test(s)) return `${ICON_BASE}/realestate.svg`;
-  return null;
-}
 
 /**
  * Expanding industry rail (reference: the "Blonkisoaz" card GIF).
@@ -88,7 +74,7 @@ export default function IndustryCards({
     >
       {items.map((item, i) => {
         const open = i === active;
-        const iconSrc = iconFor(item.id);
+        const iconSrc = item.icon ?? null;
 
         return (
           <motion.li
@@ -220,7 +206,7 @@ function IconDot({ src, className = "" }: { src: string | null; className?: stri
   return (
     <span className={`grid size-10 shrink-0 place-items-center rounded-full bg-white shadow-[0_6px_16px_-6px_rgba(0,0,0,0.4)] ${className}`}>
       {src ? (
-        <Image src={src} alt="" width={20} height={20} aria-hidden unoptimized />
+        <CmsIcon src={src} className="size-5 text-brandblue-600" aria-hidden />
       ) : (
         <Building2 aria-hidden className="size-5 text-brandblue-600" strokeWidth={1.8} />
       )}

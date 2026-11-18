@@ -13,7 +13,10 @@ const solution = (over: Partial<Solution> = {}): Solution => ({
   icon: { src: `${CMS}/wp-content/uploads/icon.png`, alt: "" },
   image: null,
   pillarLabel: null,
-  supportingDescription: "One-line summary",
+  family: null,
+  headline: null,
+  summary: "One-line summary",
+  menuOrder: null,
   problemStatement: null,
   services: [],
   cta: NO_CTA,
@@ -22,6 +25,9 @@ const solution = (over: Partial<Solution> = {}): Solution => ({
 
 const industry = (over: Partial<IndustryListItem> = {}): IndustryListItem => ({
   databaseId: 1,
+  menuOrder: null,
+  headline: null,
+  icon: null,
   title: "Telecom & Technology",
   uri: "/industry/telecom-technology/",
   intro: "Telecom intro",
@@ -45,7 +51,7 @@ const industries = (items: IndustryListItem[] | Error) =>
 
 describe("getHomeCapabilities", () => {
   it("requests the page locale and maps CMS fields, keeping CMS order and count", async () => {
-    const fn = solutions([solution(), solution({ title: "Second", uri: "/solutions/second/", icon: null, supportingDescription: null })]);
+    const fn = solutions([solution(), solution({ title: "Second", uri: "/solutions/second/", icon: null, summary: null })]);
     const r = await getHomeCapabilities("ar", { solutions: fn });
     expect(fn).toHaveBeenCalledWith("ar");
     expect(r.status).toBe("ok");
@@ -56,6 +62,16 @@ describe("getHomeCapabilities", () => {
       href: "/solutions#cat-cx-operations",
     });
     expect(r.items[1]).toMatchObject({ icon: null, description: null });
+  });
+
+  it("uses the serviceSummary (not a hero field) as the description, in the served order", async () => {
+    const r = await getHomeCapabilities("en", {
+      solutions: solutions([
+        solution({ title: "B", uri: "/solutions/b/", summary: "B summary", menuOrder: 10 }),
+        solution({ title: "A", uri: "/solutions/a/", summary: "A summary", menuOrder: 20 }),
+      ]),
+    });
+    expect(r.items.map((i) => [i.title, i.description])).toEqual([["B", "B summary"], ["A", "A summary"]]);
   });
 
   it("is dynamic: three records give three items, ten give ten", async () => {
@@ -90,8 +106,21 @@ describe("getHomeIndustries", () => {
       title: "Telecom & Technology",
       description: "Telecom intro",
       image: `${CMS}/wp-content/uploads/telecom.png`,
+      icon: null,
       href: "/industries#sec-telecom-technology",
     });
+  });
+
+  it("takes the rail icon from the CMS sectorIcon only: no slug-based static icon, no icon without the field", async () => {
+    const withIcon = industry({ icon: { src: `${CMS}/wp-content/uploads/telecom-icon.png`, alt: "" } });
+    const r = await getHomeIndustries("en", { industries: industries([withIcon, industry({ title: "Government", uri: "/industry/government/" })]) });
+    expect(r.items[0].icon).toBe(`${CMS}/wp-content/uploads/telecom-icon.png`);
+    expect(r.items[1].icon).toBeNull(); // slug "government" no longer maps to a bundled icon
+  });
+
+  it("an unsafe icon URL is dropped", async () => {
+    const r = await getHomeIndustries("en", { industries: industries([industry({ icon: { src: "javascript:alert(1)", alt: "" } })]) });
+    expect(r.items[0].icon).toBeNull();
   });
 
   it("anchors are exactly the ids the Industries page renders (same records, same disambiguation)", async () => {

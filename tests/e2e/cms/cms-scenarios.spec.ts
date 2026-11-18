@@ -9,6 +9,8 @@ import { dirFor, locales, messages } from "../support/messages";
 import { aboutFixture } from "../support/about";
 import { careersFixture } from "../support/careers";
 import { scrollElementTo } from "../support/motion";
+import { expectedIndustries } from "../support/industries";
+import { expectedSolutions } from "../support/solutions";
 
 /**
  * Real Next.js server rendering of /[locale]/insights and /[locale]/blog (both
@@ -1245,6 +1247,81 @@ for (const scenario of SOLUTIONS_SCENARIOS) {
     }
   });
 }
+
+/**
+ * Order by `menuOrder` (Backend contract 2026-11-15). The `shuffled-order` scenario stores Solutions and
+ * Industries in the REVERSE of their `menuOrder`; the stub applies `orderby: MENU_ORDER` only when the
+ * query asks for it, like WPGraphQL. Every place that lists them must therefore show the same,
+ * menuOrder-ascending sequence: the catalogue rail, the hero index, the catalogue anchors, the standalone
+ * page's rail, the industry cards, their anchors and the Home highlights (solutions + industries rail).
+ */
+test.describe("menuOrder ordering is the same everywhere (shuffled-order scenario)", () => {
+  test.describe.configure({ mode: "serial" });
+
+  test.beforeAll(async () => {
+    await useScenario("shuffled-order");
+    await startServer();
+  });
+  test.afterAll(async () => {
+    await stopServer();
+    await stubAdmin("/__reset", {});
+  });
+
+  for (const locale of locales) {
+    test(`${locale}: solutions`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      const sol = expectedSolutions(locale);
+      expect(sol.menuOrders).toEqual([...sol.menuOrders].sort((a, b) => (a as number) - (b as number)));
+
+      await page.goto(`/${locale}/solutions`, { timeout: 45_000 });
+      await waitForHydration(page);
+      const index = page.locator("main > section").first().locator("ul li");
+      for (const [i, title] of sol.titles.entries()) await expect(index.nth(i)).toContainText(title);
+      await expect(index).toHaveCount(sol.titles.length + 1);
+      const rail = page.locator("#catalogue button[id^='cat-btn-']:visible");
+      await expect(rail).toHaveCount(sol.titles.length);
+      for (const [i, title] of sol.titles.entries()) await expect(rail.nth(i)).toContainText(title);
+      const anchors = await page.locator("#catalogue span[id^='cat-']").evaluateAll((els) => els.map((e) => e.id.slice(4)));
+      expect(anchors.map((a) => decodeURIComponent(a))).toEqual(sol.slugs);
+
+      await page.goto(`/${locale}/solutions/managed-branch-retail`, { timeout: 45_000 });
+      await waitForHydration(page);
+      const standalone = page.locator("nav a[href*='/solutions#cat-']");
+      await expect(standalone).toHaveCount(sol.titles.length);
+      for (const [i, title] of sol.titles.entries()) await expect(standalone.nth(i)).toContainText(title);
+    });
+
+    test(`${locale}: industries`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      const ind = expectedIndustries(locale);
+      expect(ind.menuOrders).toEqual([...ind.menuOrders].sort((a, b) => (a as number) - (b as number)));
+
+      await page.goto(`/${locale}/industries`, { timeout: 45_000 });
+      await waitForHydration(page);
+      const cards = page.locator("article[id^='sec-']");
+      await expect(cards).toHaveCount(ind.titles.length);
+      for (const [i, title] of ind.titles.entries()) {
+        await expect(cards.nth(i).locator("h3")).toHaveText(title);
+        await expect(cards.nth(i)).toHaveAttribute("id", `sec-${ind.slugs[i]}`);
+        await expect(cards.nth(i)).toContainText(String(i + 1).padStart(2, "0"));
+      }
+      const links = page.locator("main > section").first().locator("ul a");
+      for (const [i, title] of ind.titles.entries()) await expect(links.nth(i)).toContainText(title);
+    });
+
+    test(`${locale}: Home highlights follow the same order`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      const sol = expectedSolutions(locale);
+      const ind = expectedIndustries(locale);
+      await page.goto(`/${locale}`, { timeout: 45_000 });
+      await waitForHydration(page);
+      const solutionLinks = await page.locator("a[href*='/solutions#cat-']").evaluateAll((els) => els.map((e) => e.getAttribute("href")));
+      expect(solutionLinks.map((h) => decodeURIComponent(h!.split("#cat-")[1]))).toEqual(sol.slugs);
+      const industryLinks = await page.locator("a[href*='/industries#sec-']").evaluateAll((els) => els.map((e) => e.getAttribute("href")));
+      expect(industryLinks.map((h) => decodeURIComponent(h!.split("#sec-")[1]))).toEqual(ind.slugs);
+    });
+  }
+});
 
 /**
  * FE-01: CMS solution icons are CSS masks, and a mask image is fetched in CORS

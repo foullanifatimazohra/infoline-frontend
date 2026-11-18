@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import * as api from "@/lib/wp/api";
 import { WpConfigError, wpFetch } from "@/lib/wp/client";
+import { ORDER_BY_MENU_ORDER } from "@/lib/wp/queries";
 import { uris } from "../../support/cms-stub/fixtures.mjs";
 import { startCmsStub } from "../../support/cms-stub/harness";
 
@@ -88,6 +89,53 @@ describe("request envelope (verified)", () => {
   });
 });
 
+const NO_BUTTON = { label: null, url: null };
+const EMPTY_INDUSTRIES_HUB = {
+  heading: "", intro: "", ctaHeading: null, description: null, label: null, url: null,
+  headingLead: null, headingAccent: null,
+  differ: { heading: null, description: null, items: [] },
+  faq: { heading: null, items: [] },
+};
+const EMPTY_SOLUTIONS_HUB = {
+  heading: "", intro: "",
+  hero: { titleLead: null, titleAccent: null, description: null, primary: NO_BUTTON, secondary: NO_BUTTON },
+  partnerCta: { heading: null, description: null, primary: NO_BUTTON, secondary: NO_BUTTON },
+  faq: { heading: null, items: [] },
+};
+
+describe("ordering by menu_order (Backend contract 2026-11-15)", () => {
+  it("is one shared rule: orderby MENU_ORDER ascending, inside the same where clause as the language", async () => {
+    expect(ORDER_BY_MENU_ORDER).toBe("orderby: { field: MENU_ORDER, order: ASC }");
+    await api.getSolutions("en");
+    expect(last()).toMatchObject({ operation: "Solutions", variables: { language: "EN" } });
+    expect(last().query).toContain("where: { language: $language, orderby: { field: MENU_ORDER, order: ASC } }");
+    await api.getIndustries("ar");
+    expect(last()).toMatchObject({ operation: "Industries", variables: { language: "AR" } });
+    expect(last().query).toContain("where: { language: $language, orderby: { field: MENU_ORDER, order: ASC } }");
+  });
+
+  it("the loaders keep the served order: records stored in reverse come back by menuOrder", async () => {
+    stub.setScenario("shuffled-order");
+    for (const locale of ["en", "ar"] as const) {
+      const solutions = (await api.getSolutions(locale)).items.map((i) => i.menuOrder);
+      const industries = (await api.getIndustries(locale)).items.map((i) => i.menuOrder);
+      expect(solutions).toEqual([10, 20, 30, 40, 50, 60, 70, 80]);
+      expect(industries).toEqual([10, 20, 30, 40, 50, 60]);
+    }
+  });
+
+  it("a query without the argument would be served in stored (reverse) order: the stub only sorts on request", async () => {
+    stub.setScenario("shuffled-order");
+    const res = await fetch(stub.url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query: "query Solutions($language: LanguageCodeFilterEnum) { solutions(where: { language: $language }) { nodes { menuOrder } } }", variables: { language: "EN" } }),
+    });
+    const nodes = (await res.json()).data.solutions.nodes as { menuOrder: number }[];
+    expect(nodes[0].menuOrder).toBe(80);
+  });
+});
+
 describe("content, EN and AR (verified against fixtures)", () => {
   it("normalizes a full service in both locales", async () => {
     const en = await api.getService(uris("en").service, "en");
@@ -159,8 +207,59 @@ describe("content, EN and AR (verified against fixtures)", () => {
     expect(en.industries).toMatchObject({ heading: "Government", intro: "Sector-specific delivery.", label: "Talk to an expert" });
     expect(ar.caseStudies).toMatchObject({ heading: "دراسات الحالة", intro: "الإثبات لا الوعود.", url: "/contact" });
     expect(ar.industries.heading).toBe("القطاع الحكومي");
-    expect(ar.solutions).toEqual({ heading: "تجربة العملاء", intro: "أربع ركائز." });
+    expect(ar.solutions).toMatchObject({ heading: "تجربة العملاء", intro: "أربع ركائز." });
     expect(en.solutions.heading).toBe("Customer Experience");
+  });
+
+  it("getHubs maps the new Solutions hub groups per language, Arabic only from the Arabic group", async () => {
+    const en = (await api.getHubs("en")).solutions;
+    const ar = (await api.getHubs("ar")).solutions;
+    expect(en.hero).toEqual({
+      titleLead: "Trusted operations. Ways to improve",
+      titleAccent: "performance",
+      description: "Choose the full operating model or the capability you need most.",
+      primary: { label: "Talk to Our Team", url: "/contact" },
+      secondary: { label: "See the catalogue", url: "#catalogue" },
+    });
+    expect(en.partnerCta).toMatchObject({ heading: "Build trusted solutions with Infoline", secondary: { label: "Partner with Infoline", url: "/about" } });
+    expect(en.faq.items).toHaveLength(2);
+    expect(en.faq.items[0]).toEqual({ question: "Can Infoline run only part of our operation?", answer: "Yes. Each service can be delivered on its own." });
+    expect(ar.hero.titleLead).toMatch(/[؀-ۿ]/);
+    expect(ar.hero.primary.label).toMatch(/[؀-ۿ]/);
+    expect(ar.partnerCta.heading).toMatch(/[؀-ۿ]/);
+    expect(ar.faq.heading).toMatch(/[؀-ۿ]/);
+    expect(JSON.stringify(ar)).not.toContain("Trusted operations");
+  });
+
+  it("getHubs maps the new Industries hub groups per language", async () => {
+    const en = (await api.getHubs("en")).industries;
+    const ar = (await api.getHubs("ar")).industries;
+    expect(en).toMatchObject({ headingLead: "Trusted operations, shaped for", headingAccent: "your sector", heading: "Government" });
+    expect(en.differ.items).toEqual([
+      { title: "Telecom", description: "High volume and retention." },
+      { title: "Government", description: "Citizen trust and access." },
+      { title: "Utilities", description: "Billing and outage spikes." },
+    ]);
+    expect(en.faq.items).toHaveLength(2);
+    expect(ar.headingLead).toMatch(/[؀-ۿ]/);
+    expect(ar.headingAccent).toBe("قطاعك");
+    expect(ar.differ.heading).toMatch(/[؀-ۿ]/);
+    expect(ar.faq.items[0].question).toMatch(/[؀-ۿ]/);
+    expect(JSON.stringify(ar)).not.toContain("Trusted operations");
+  });
+
+  it("solutions and industries lists carry the new fields", async () => {
+    const [s] = (await api.getSolutions("en")).items;
+    expect(s).toMatchObject({
+      family: "CX & BPO",
+      headline: "Run the whole operation, end to end.",
+      summary: "End-to-end operations.",
+      menuOrder: 10,
+    });
+    const [i] = (await api.getIndustries("en")).items;
+    expect(i).toMatchObject({ menuOrder: 10, headline: "Service built for this sector (Government)" });
+    expect(i.icon?.src).toContain("/stub-media/sector-icon.jpg");
+    expect((await api.getSolutions("ar")).items[0].family).toMatch(/[؀-ۿ]/);
   });
 
   it("single Solution has no `image` (SOLUTION_BY_URI does not request featuredImage)", async () => {
@@ -210,14 +309,14 @@ describe("missing content (verified)", () => {
     for (const l of ["en", "ar"] as const) {
       expect(await api.getHubs(l)).toEqual({
         caseStudies: { heading: "", intro: "", ctaHeading: null, description: null, label: null, url: null },
-        industries: { heading: "", intro: "", ctaHeading: null, description: null, label: null, url: null },
-        solutions: { heading: "", intro: "" },
+        industries: EMPTY_INDUSTRIES_HUB,
+        solutions: EMPTY_SOLUTIONS_HUB,
       });
     }
     expect(await api.getHubs()).toEqual({
       caseStudies: { heading: "", intro: "", ctaHeading: null, description: null, label: null, url: null },
-      industries: { heading: "", intro: "", ctaHeading: null, description: null, label: null, url: null },
-      solutions: { heading: "", intro: "" },
+      industries: EMPTY_INDUSTRIES_HUB,
+      solutions: EMPTY_SOLUTIONS_HUB,
     });
     const profile = await api.getCompanyProfile();
     expect(profile).toEqual({
@@ -315,7 +414,9 @@ describe("null and partial ACF (verified)", () => {
       label: null,
       url: null,
     });
-    expect((await api.getHubs("ar")).solutions).toEqual({ heading: "", intro: "" });
+    expect((await api.getHubs("ar")).solutions).toEqual(EMPTY_SOLUTIONS_HUB);
+    expect((await api.getHubs("ar")).industries).toEqual(EMPTY_INDUSTRIES_HUB);
+    expect((await api.getHubs("en")).solutions).toEqual(EMPTY_SOLUTIONS_HUB);
     expect((await api.getCompanyProfile()).en.file).toBeNull();
   });
 

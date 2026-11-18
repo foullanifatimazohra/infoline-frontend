@@ -120,8 +120,14 @@ export type Solution = {
   /** Post featured image (ACF group has no image field). */
   image: ImageField | null;
   pillarLabel: string | null;
-  /** `heroSupportingDescription`: the one-line summary under the service title. */
-  supportingDescription: string | null;
+  /** `serviceFamily`: the rail's secondary line (e.g. "CX & BPO"). */
+  family: string | null;
+  /** `serviceHeadline`: the bold line under the service title. */
+  headline: string | null;
+  /** `serviceSummary`: the summary line under the headline. */
+  summary: string | null;
+  /** WordPress `menu_order`; the list is already served in this order. `null` when unset. */
+  menuOrder: number | null;
   problemStatement: string | null;
   /** Plain text repeater, NOT a relationship — entries have no page links yet. */
   services: string[];
@@ -158,6 +164,12 @@ export type Industry = {
  */
 export type IndustryListItem = {
   databaseId: number;
+  /** WordPress `menu_order`; the list is already served in this order. `null` when unset. */
+  menuOrder: number | null;
+  /** `industryHeadline`: the bold line under the sector title. */
+  headline: string | null;
+  /** `sectorIcon`: the sector's icon (colour mask: transparent monochrome PNG/SVG). */
+  icon: ImageField | null;
   title: string;
   uri: string;
   intro: string | null;
@@ -198,6 +210,14 @@ export type Client = {
 /* Hubs / options pages                                                */
 /* ------------------------------------------------------------------ */
 
+/** A hub button: raw CMS values; the consumer validates the destination. */
+export type HubButton = { label: string | null; url: string | null };
+
+export type HubFaq = {
+  heading: string | null;
+  items: { question: string; answer: string }[];
+};
+
 export type Hubs = {
   caseStudies: {
     heading: string;
@@ -205,11 +225,39 @@ export type Hubs = {
     ctaHeading: string | null;
   } & CtaBand;
   industries: {
+    /** Sectors section title (`hubHeading`). */
     heading: string;
     intro: string;
     ctaHeading: string | null;
+    /** Hero h1 as two typographic segments (`hubHeadingLead` / `hubHeadingAccent`). */
+    headingLead: string | null;
+    headingAccent: string | null;
+    /** "How does CX differ by industry?" block. */
+    differ: {
+      heading: string | null;
+      description: string | null;
+      items: { title: string; description: string }[];
+    };
+    faq: HubFaq;
   } & CtaBand;
-  solutions: { heading: string; intro: string };
+  solutions: {
+    heading: string;
+    intro: string;
+    hero: {
+      titleLead: string | null;
+      titleAccent: string | null;
+      description: string | null;
+      primary: HubButton;
+      secondary: HubButton;
+    };
+    partnerCta: {
+      heading: string | null;
+      description: string | null;
+      primary: HubButton;
+      secondary: HubButton;
+    };
+    faq: HubFaq;
+  };
 };
 
 /* ------------------------------------------------------------------ */

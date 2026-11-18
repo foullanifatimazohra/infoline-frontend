@@ -1,7 +1,17 @@
 import { describe, expect, it, vi } from "vitest";
-import { getSolutionsPageData, toServices, usableSolutions } from "@/lib/solutions";
+import {
+  MANAGED_BRANCH_SLUG,
+  getSolutionsPageData,
+  heroTitle,
+  isManagedBranchId,
+  toHero,
+  toHubLink,
+  toPartnerCta,
+  toServices,
+  usableSolutions,
+} from "@/lib/solutions";
 import type { getHubs, getSolutions } from "@/lib/wp/api";
-import type { Solution } from "@/lib/wp/types";
+import type { Hubs, Solution } from "@/lib/wp/types";
 
 const CMS = "https://cms.infoline.om";
 
@@ -12,7 +22,10 @@ const CX: Solution = {
   icon: { src: `${CMS}/wp-content/uploads/2026/09/customer-service-02.png`, alt: "" },
   image: { src: `${CMS}/wp-content/uploads/2026/09/Rectangle-108.png`, alt: "" },
   pillarLabel: "You own the customer. We run the operation",
-  supportingDescription: "End-to-end operations, service level, quality, workforce and governance",
+  family: "CX & BPO",
+  headline: "Run the whole customer operation",
+  summary: "End-to-end operations, service level, quality, workforce and governance",
+  menuOrder: 10,
   problemStatement: "First paragraph.\r\n\r\nSecond paragraph.",
   services: ["Voice", "Live chat", "Voice"],
   cta: { label: "Discuss Your CX Operation", url: `${CMS}/solutions/cx-operations/` },
@@ -26,6 +39,8 @@ describe("toServices", () => {
       id: "cx-operations",
       number: "01",
       title: "CX Operations",
+      family: "CX & BPO",
+      headline: "Run the whole customer operation",
       summary: "End-to-end operations, service level, quality, workforce and governance",
       body: ["First paragraph.", "Second paragraph."],
       tags: ["Voice", "Live chat"],
@@ -56,15 +71,17 @@ describe("toServices", () => {
 
   it("omits what the CMS leaves empty: bare record, no placeholder", () => {
     const [s] = toServices(
-      [solution({ icon: null, image: null, supportingDescription: null, problemStatement: null, services: [], cta: { label: null, url: null } })],
+      [solution({ icon: null, image: null, family: null, headline: null, summary: null, problemStatement: null, services: [], cta: { label: null, url: null } })],
       CMS,
     );
-    expect(s).toMatchObject({ summary: null, body: [], tags: [], icon: null, image: null, cta: null });
+    expect(s).toMatchObject({ family: null, headline: null, summary: null, body: [], tags: [], icon: null, image: null, cta: null });
   });
 
   it("treats unfilled [TEMPLATE] values as empty", () => {
-    const [s] = toServices([solution({ supportingDescription: "[SUMMARY]", services: ["[TAG]", "Real"] })], CMS);
+    const [s] = toServices([solution({ family: "[FAMILY]", headline: "[HEADLINE]", summary: "[SUMMARY]", services: ["[TAG]", "Real"] })], CMS);
     expect(s.summary).toBeNull();
+    expect(s.family).toBeNull();
+    expect(s.headline).toBeNull();
     expect(s.tags).toEqual(["Real"]);
   });
 
@@ -86,7 +103,16 @@ describe("toServices", () => {
   });
 });
 
-const hubs = (solutions = { heading: "Eight services", intro: "Intro." }) =>
+const NO_BUTTON = { label: null, url: null };
+const hubValue = (over: Partial<Hubs["solutions"]> = {}): Hubs["solutions"] => ({
+  heading: "Eight services",
+  intro: "Intro.",
+  hero: { titleLead: null, titleAccent: null, description: null, primary: NO_BUTTON, secondary: NO_BUTTON },
+  partnerCta: { heading: null, description: null, primary: NO_BUTTON, secondary: NO_BUTTON },
+  faq: { heading: null, items: [] },
+  ...over,
+});
+const hubs = (solutions: Hubs["solutions"] = hubValue()) =>
   (async () => ({ solutions }) as Awaited<ReturnType<typeof getHubs>>) as typeof getHubs;
 const list = (items: Solution[]) => (async () => ({ items, nextPage: null })) as typeof getSolutions;
 
@@ -98,7 +124,7 @@ describe("getSolutionsPageData", () => {
   });
 
   it("empty: no services, no static fallback", async () => {
-    const data = await getSolutionsPageData("ar", { solutions: list([]), hubs: hubs({ heading: "", intro: "" }) });
+    const data = await getSolutionsPageData("ar", { solutions: list([]), hubs: hubs(hubValue({ heading: "", intro: "" })) });
     expect(data).toMatchObject({ status: "empty", services: [], heading: null, intro: null });
   });
 
@@ -109,5 +135,169 @@ describe("getSolutionsPageData", () => {
     expect((await getSolutionsPageData("en", { solutions: failing as never, hubs: hubs() })).status).toBe("error");
     const data = await getSolutionsPageData("en", { solutions: list([CX]), hubs: failing as never });
     expect(data).toMatchObject({ status: "cms", heading: null, intro: null });
+  });
+});
+
+describe("new Backend fields (2026-11-15)", () => {
+  it("maps family, headline and summary from their own fields, never from pillarLabel or a hero field", () => {
+    const [s] = toServices([solution({ family: " CX & BPO ", headline: "Headline", summary: "Summary", pillarLabel: "Pillar 03" })], CMS);
+    expect(s).toMatchObject({ family: "CX & BPO", headline: "Headline", summary: "Summary" });
+    expect(JSON.stringify(s)).not.toContain("Pillar 03");
+  });
+
+  it("empty family/headline/summary stay null: no static restore, no copy from another record", () => {
+    const [a, b] = toServices(
+      [solution({ family: null, headline: "", summary: "   " }), solution({ uri: "/solutions/second/", family: "Second family", headline: null, summary: null })],
+      CMS,
+    );
+    expect(a).toMatchObject({ family: null, headline: null, summary: null });
+    expect(b).toMatchObject({ family: "Second family", headline: null, summary: null });
+  });
+
+  it("keeps the served (menu_order) order and numbers by that position: nothing is re-sorted", () => {
+    const services = toServices(
+      [30, 10, 20].map((menuOrder, i) => solution({ title: `S${menuOrder}`, uri: `/solutions/s${i}/`, menuOrder })),
+      CMS,
+    );
+    expect(services.map((s) => [s.number, s.title])).toEqual([["01", "S30"], ["02", "S10"], ["03", "S20"]]);
+  });
+
+  it("Arabic text is preserved as served", () => {
+    const [s] = toServices([solution({ family: "تجربة العملاء", headline: "عنوان", summary: "ملخص" })], CMS);
+    expect(s).toMatchObject({ family: "تجربة العملاء", headline: "عنوان", summary: "ملخص" });
+  });
+});
+
+describe("Solutions hub groups", () => {
+  const btn = (label: string | null, url: string | null) => ({ label, url });
+  const full = hubValue({
+    hero: {
+      titleLead: "Lead",
+      titleAccent: "Accent",
+      description: "Desc",
+      primary: btn("Talk", "/contact"),
+      secondary: btn("Catalogue", "#catalogue"),
+    },
+    partnerCta: { heading: "Partner", description: "PD", primary: btn("Explore", "/contact"), secondary: btn("More", "https://example.com/x") },
+    faq: { heading: "FAQ", items: [{ question: "Q1", answer: "A1" }, { question: "Q2", answer: "A2" }] },
+  });
+
+  it("maps hero segments, paragraph and buttons", () => {
+    expect(toHero(full, CMS)).toEqual({
+      titleLead: "Lead",
+      titleAccent: "Accent",
+      description: "Desc",
+      primary: { label: "Talk", href: "/contact" },
+      secondary: { label: "Catalogue", href: "#catalogue" },
+    });
+    expect(heroTitle(toHero(full, CMS))).toBe("Lead Accent");
+  });
+
+  it("lead and accent are independent; an empty hero has no title", () => {
+    expect(heroTitle(toHero(hubValue({ hero: { ...full.hero, titleLead: null } }), CMS))).toBe("Accent");
+    expect(heroTitle(toHero(hubValue(), CMS))).toBeNull();
+    expect(toHero(null, CMS)).toMatchObject({ titleLead: null, primary: null, secondary: null });
+  });
+
+  it("CTA validation: label and a public destination are both required", () => {
+    expect(toHubLink(btn("Go", "/contact"), CMS)).toEqual({ label: "Go", href: "/contact" });
+    expect(toHubLink(btn("Go", "https://example.com/x"), CMS)).toEqual({ label: "Go", href: "https://example.com/x" });
+    expect(toHubLink(btn(null, "/contact"), CMS)).toBeNull();
+    expect(toHubLink(btn("Go", null), CMS)).toBeNull();
+    expect(toHubLink(btn("Go", "javascript:alert(1)"), CMS)).toBeNull();
+    expect(toHubLink(btn("Go", `${CMS}/solutions/x/`), CMS)).toBeNull(); // the headless host is not public
+    expect(toHubLink(btn("Go", "//evil.example"), CMS)).toBeNull();
+    expect(toHubLink(btn("[LABEL]", "/contact"), CMS)).toBeNull();
+  });
+
+  it("the partner band needs a heading; each button needs label + destination; there is no placeholder button", () => {
+    expect(toPartnerCta(full, CMS)).toEqual({
+      heading: "Partner",
+      description: "PD",
+      primary: { label: "Explore", href: "/contact" },
+      secondary: { label: "More", href: "https://example.com/x" },
+    });
+    expect(toPartnerCta(hubValue({ partnerCta: { ...full.partnerCta, heading: null } }), CMS)).toBeNull();
+    expect(toPartnerCta(hubValue({ partnerCta: { ...full.partnerCta, secondary: btn("More", null) } }), CMS)?.secondary).toBeNull();
+    expect(toPartnerCta(null, CMS)).toBeNull();
+  });
+
+  it("page data carries hero, partner CTA and FAQ; the FAQ is omitted without a complete pair", async () => {
+    const data = await getSolutionsPageData("en", { solutions: list([CX]), hubs: hubs(full) });
+    expect(data.hero.titleAccent).toBe("Accent");
+    expect(data.partnerCta?.heading).toBe("Partner");
+    expect(data.faq).toEqual({ heading: "FAQ", items: [{ question: "Q1", answer: "A1" }, { question: "Q2", answer: "A2" }] });
+
+    const half = hubValue({ faq: { heading: "FAQ", items: [{ question: "Only a question", answer: "" }, { question: "", answer: "Only an answer" }] } });
+    expect((await getSolutionsPageData("en", { solutions: list([CX]), hubs: hubs(half) })).faq).toBeNull();
+    const noHeading = hubValue({ faq: { heading: null, items: [{ question: "Q", answer: "A" }] } });
+    expect((await getSolutionsPageData("en", { solutions: list([CX]), hubs: hubs(noHeading) })).faq).toEqual({ heading: null, items: [{ question: "Q", answer: "A" }] });
+  });
+
+  it("empty hub: nothing is invented", async () => {
+    const data = await getSolutionsPageData("en", { solutions: list([CX]), hubs: hubs(hubValue()) });
+    expect(data.hero).toEqual({ titleLead: null, titleAccent: null, description: null, primary: null, secondary: null });
+    expect(data.partnerCta).toBeNull();
+    expect(data.faq).toBeNull();
+  });
+
+  it("a failing hub leaves hero/partner/FAQ empty and keeps the services", async () => {
+    const failing = vi.fn(async () => {
+      throw new Error("down");
+    });
+    const data = await getSolutionsPageData("en", { solutions: list([CX]), hubs: failing as never });
+    expect(data).toMatchObject({ status: "cms", partnerCta: null, faq: null });
+    expect(data.hero.primary).toBeNull();
+  });
+});
+
+describe("Managed Branch & Retail as a CMS record", () => {
+  const make = (n: number, extra: Solution[] = []) => [
+    ...Array.from({ length: n }, (_, i) => solution({ title: `S${i + 1}`, uri: `/solutions/s${i + 1}/` })),
+    ...extra,
+  ];
+  const managed = solution({ title: "Managed Branch & Retail Services", uri: `/solutions/${MANAGED_BRANCH_SLUG}/`, summary: "From the CMS" });
+
+  it("recognises the existing page's slug and its Polylang copy only", () => {
+    expect(isManagedBranchId("managed-branch-retail")).toBe(true);
+    expect(isManagedBranchId("managed-branch-retail-2")).toBe(true);
+    expect(isManagedBranchId("managed-branch-retail-services")).toBe(false);
+    expect(isManagedBranchId("cx-operations")).toBe(false);
+  });
+
+  it("not published: eight services keep the static Managed Branch entry as the ninth, numbered by count", async () => {
+    const data = await getSolutionsPageData("en", { solutions: list(make(8)), hubs: hubs() });
+    expect(data.managedNumber).toBe("09");
+    expect(data.services).toHaveLength(8);
+  });
+
+  it("published: it renders as a normal catalogue record and the static entry steps aside", async () => {
+    const data = await getSolutionsPageData("en", { solutions: list(make(8, [managed])), hubs: hubs() });
+    expect(data.managedNumber).toBeNull();
+    expect(data.services).toHaveLength(9);
+    expect(data.services[8]).toMatchObject({ id: "managed-branch-retail", number: "09", summary: "From the CMS" });
+  });
+
+  it("works wherever the Content Team orders it, and for the Arabic copy", async () => {
+    const ar = solution({ title: "فروع", uri: "/ar/solutions/managed-branch-retail-2/" });
+    const data = await getSolutionsPageData("ar", { solutions: list([ar, ...make(2)]), hubs: hubs() });
+    expect(data.managedNumber).toBeNull();
+    expect(data.services[0]).toMatchObject({ number: "01", id: "managed-branch-retail-2" });
+  });
+
+  it("the standalone page keeps its own rail: the other services, then its entry numbered after them", async () => {
+    const data = await getSolutionsPageData("en", { solutions: list(make(3, [managed])), hubs: hubs() });
+    expect(data.managedPage.services.map((s) => s.title)).toEqual(["S1", "S2", "S3"]);
+    expect(data.managedPage.number).toBe("04");
+    const none = await getSolutionsPageData("en", { solutions: list(make(3)), hubs: hubs() });
+    expect(none.managedPage.number).toBe("04");
+  });
+
+  it("dynamic record counts: nothing assumes eight or nine", async () => {
+    for (const n of [0, 1, 5, 12]) {
+      const data = await getSolutionsPageData("en", { solutions: list(make(n)), hubs: hubs() });
+      expect(data.services).toHaveLength(n);
+      if (n) expect(data.managedNumber).toBe(String(n + 1).padStart(2, "0"));
+    }
   });
 });

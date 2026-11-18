@@ -14,21 +14,24 @@ for (const locale of locales) {
   const exp = expectedSolutions(locale);
 
   test.describe(`solutions (${locale})`, () => {
-    test("hero buttons, partner CTA copy and ninth-service entries", async ({ page }) => {
+    test("hero headline and buttons, partner CTA copy and ninth-service entries come from the CMS", async ({ page }) => {
       await page.goto(`/${locale}/solutions`);
       await waitForHydration(page);
       await expect(page.locator("html")).toHaveAttribute("dir", dirFor(locale));
 
       const hero = page.locator("main section").first();
-      await expect(hero.getByRole("link", { name: s.hero.primaryCta.label })).toHaveAttribute(
+      await expect(page.locator("main h1")).toContainText(exp.hero.titleLead);
+      await expect(page.locator("main h1")).toContainText(exp.hero.titleAccent);
+      await expect(hero.getByText(exp.hero.description, { exact: true })).toBeVisible();
+      await expect(hero.getByRole("link", { name: exp.hero.primaryLabel })).toHaveAttribute(
         "href",
-        `/${locale}${s.hero.primaryCta.href}`,
+        `/${locale}${exp.hero.primaryUrl}`,
       );
-      await expect(hero.getByRole("link", { name: s.hero.secondaryCta.label })).toBeVisible();
+      await expect(hero.getByRole("link", { name: exp.hero.secondaryLabel })).toHaveAttribute("href", exp.hero.secondaryUrl);
 
-      const partner = page.getByRole("heading", { name: s.partner.title }).locator("xpath=ancestor::section[1]");
-      await expect(partner.getByText(s.partner.description, { exact: true })).toBeVisible();
-      await expect(partner.getByRole("link", { name: s.partner.cta.label })).toBeVisible();
+      const partner = page.getByRole("heading", { name: exp.partner.heading }).locator("xpath=ancestor::section[1]");
+      await expect(partner.getByText(exp.partner.description, { exact: true })).toBeVisible();
+      await expect(partner.getByRole("link", { name: exp.partner.primaryLabel })).toBeVisible();
 
       const m = s.managedBranch;
       await expect(page.locator(`main a[href="/${locale}${DETAIL}"]:visible`)).toHaveCount(2); // hero index + the visible catalogue layout (rail or mobile row)
@@ -37,19 +40,25 @@ for (const locale of locales) {
       await expect(page.getByRole("heading", { level: 1, name: m.title })).toBeVisible();
     });
 
-    test("partner CTA secondary button is a disabled, non-link control (pending integration)", async ({ page }) => {
+    test("partner CTA secondary button is a real link from the CMS; there is no disabled placeholder", async ({ page }) => {
       await page.goto(`/${locale}/solutions`);
       await waitForHydration(page);
-      const cta = page.getByRole("heading", { name: s.partner.title }).locator("xpath=ancestor::section[1]");
-      const label = s.partner.secondaryCta.label;
-      if (!s.partner.secondaryCta.show) {
-        // Arabic label pending client approval: nothing renders (no English leak).
-        await expect(cta.getByRole("button")).toHaveCount(0);
-        return;
-      }
-      const btn = cta.getByRole("button", { name: label });
-      await expect(btn).toBeDisabled();
-      await expect(cta.getByRole("link")).toHaveCount(1); // only the primary CTA is a link
+      const cta = page.getByRole("heading", { name: exp.partner.heading }).locator("xpath=ancestor::section[1]");
+      await expect(cta.getByRole("link", { name: exp.partner.secondaryLabel })).toHaveAttribute("href", `/${locale}${exp.partner.secondaryUrl}`);
+      await expect(cta.getByRole("link")).toHaveCount(2);
+      await expect(cta.getByRole("button")).toHaveCount(0);
+    });
+
+    test("FAQ is the CMS FAQ: heading, questions, first answer open, no static questions", async ({ page }) => {
+      await page.goto(`/${locale}/solutions`);
+      await waitForHydration(page);
+      await expect(page.locator("main h2", { hasText: exp.faq.heading })).toBeVisible();
+      const questions = page.locator("main button[aria-expanded]").filter({ hasText: exp.faq.items[0].question });
+      await expect(questions).toHaveCount(1);
+      for (const item of exp.faq.items) await expect(page.getByRole("button", { name: item.question })).toBeVisible();
+      await expect(page.getByText(exp.faq.items[0].answer, { exact: true })).toBeVisible();
+      const text = (await page.locator("main").innerText()).replace(/\s+/g, " ");
+      expect(text).not.toContain("Can data stay inside Oman");
     });
 
     test("services 01-08 still switch the catalogue", async ({ page }) => {
@@ -78,7 +87,7 @@ for (const locale of locales) {
     test("partner CTA keeps the static fallback and mounts no video under reduced motion", async ({ page }) => {
       await page.goto(`/${locale}/solutions`);
       await waitForHydration(page);
-      const cta = page.getByRole("heading", { name: s.partner.title }).locator("xpath=ancestor::section[1]");
+      const cta = page.getByRole("heading", { name: exp.partner.heading }).locator("xpath=ancestor::section[1]");
       await expect(cta.locator("img")).toHaveCount(1);
       await expect(cta.locator("video")).toHaveCount(0);
     });

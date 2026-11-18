@@ -11,7 +11,10 @@ const LANGUAGE = { en: "EN", ar: "AR" } as const;
 type Node = {
   title: string;
   uri: string;
+  menuOrder: number | null;
   industryCoreContent: {
+    industryHeadline: string;
+    sectorIcon: { node: { sourceUrl: string } } | null;
     industryIntro: string;
     ctaLabel: string;
     procurementItems: { itemTitle: string }[];
@@ -23,8 +26,17 @@ export function expectedIndustries(locale: Locale, variant = "full") {
   const hub = resolve("Hubs", {}, "full").industriesHubSettings;
   const h = locale === "ar" ? hub.industriesHubAr : hub.industriesHub;
   const ar = locale === "ar";
+  const differ = (ar ? h.differAr : h.differ) as { heading: string; description: string; items: { title: string; description: string }[] };
+  const faq = (ar ? h.faqAr : h.faq) as { heading: string; items: { question: string; answer: string }[] };
   return {
     titles: nodes.map((n) => n.title),
+    headlines: nodes.map((n) => n.industryCoreContent.industryHeadline),
+    icons: nodes.map((n) => n.industryCoreContent.sectorIcon?.node.sourceUrl ?? null),
+    menuOrders: nodes.map((n) => n.menuOrder),
+    headingLead: (ar ? h.hubHeadingLeadAr : h.hubHeadingLead) as string,
+    headingAccent: (ar ? h.hubHeadingAccentAr : h.hubHeadingAccent) as string,
+    differ,
+    faq,
     summaries: nodes.map((n) => n.industryCoreContent.industryIntro),
     tags: nodes.map((n) => n.industryCoreContent.procurementItems.map((p) => p.itemTitle)),
     ctaLabels: nodes.map((n) => n.industryCoreContent.ctaLabel),

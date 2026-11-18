@@ -253,6 +253,12 @@ const caseStudyList = (locale, variant) =>
 
 /* ---------------------------- Solution / pillar --------------------------- */
 
+/** Synthetic Backend-contract (2026-11-15) service copy: family, headline and summary. */
+const SERVICE_COPY = {
+  en: { family: "CX & BPO", headline: "Run the whole operation, end to end.", summary: "End-to-end operations." },
+  ar: { family: "تجربة العملاء والتعهيد", headline: "أنت تملك العميل. ونحن ندير العملية.", summary: "عمليات متكاملة من البداية للنهاية." },
+};
+
 function solutionContent(locale, variant) {
   const t = T[locale];
   if (variant === "null-acf") return null;
@@ -260,7 +266,9 @@ function solutionContent(locale, variant) {
     return {
       icon: null,
       pillarLabel: null,
-      heroSupportingDescription: null,
+      serviceFamily: null,
+      serviceHeadline: null,
+      serviceSummary: null,
       problemStatement: null,
       services: null,
       ctaLabel: null,
@@ -270,7 +278,9 @@ function solutionContent(locale, variant) {
   return {
     icon: img("solution-icon", t.solution),
     pillarLabel: "Pillar 1",
-    heroSupportingDescription: "End-to-end operations.",
+    serviceFamily: SERVICE_COPY[locale].family,
+    serviceHeadline: SERVICE_COPY[locale].headline,
+    serviceSummary: SERVICE_COPY[locale].summary,
     problemStatement: t.serviceProblem,
     services: [{ service: t.service }, { service: null }],
     ctaLabel: t.cta,
@@ -281,6 +291,7 @@ function solutionContent(locale, variant) {
 const solutionByUri = (locale, variant) => ({
   title: T[locale].solution,
   uri: uris(locale).solution,
+  menuOrder: variant === "partial" || variant === "null-acf" ? null : 10,
   solutionContent: solutionContent(locale, variant),
 });
 
@@ -300,6 +311,7 @@ const solutionListItem = (locale, variant, n = 0) => {
   return {
     title: named ?? T[locale].solution,
     uri: n === 0 ? uris(locale).solution : `${prefix(locale)}/solutions/service-${n + 1}/`,
+    menuOrder: variant === "partial" || variant === "null-acf" ? null : (n + 1) * 10,
     featuredImage: variant === "full" ? img("solution", named ?? T[locale].solution) : null,
     solutionContent:
       content && n > 0
@@ -314,8 +326,17 @@ ${T[locale].serviceProblem}`,
         : content,
   };
 };
+/**
+ * Scenario name: Solutions and Industries are stored in the REVERSE of their `menu_order`
+ * (as when the Content Team reorders records). The stub applies `orderby: MENU_ORDER` like
+ * WPGraphQL, so a page that dropped the ordering argument would show the reversed order.
+ */
+export const SHUFFLED_ORDER = "shuffled-order";
+
 const solutionList = (locale, variant) =>
-  variant === MANY_SOLUTIONS
+  variant === SHUFFLED_ORDER
+    ? [0, 1, 2, 3, 4, 5, 6, 7].map((n) => solutionListItem(locale, "full", n)).reverse()
+    : variant === MANY_SOLUTIONS
     ? Array.from({ length: 10 }, (_, n) => solutionListItem(locale, "full", n))
     : variant === "full"
       ? [0, 1, 2, 3, 4, 5, 6, 7].map((n) => solutionListItem(locale, variant, n))
@@ -388,6 +409,7 @@ const SECTORS = {
     ["التجزئة", "retail", "الطلبات والمرتجعات والحملات."],
   ],
 };
+const HEADLINE = { en: "Service built for this sector", ar: "خدمة مصممة لهذا القطاع" };
 const TAGS = { en: ["Secure data", "24/7 cover", "Clear escalation"], ar: ["بيانات آمنة", "تغطية دائمة", "تصعيد واضح"] };
 
 /** Scenario name: nine published industries in each language (dynamic record counts). */
@@ -398,6 +420,7 @@ const industryListItem = (locale, variant, n = 0) => {
   const suffix = n >= SECTORS[locale].length ? `-${n + 1}` : "";
   const base = {
     databaseId: (locale === "ar" ? 200 : 100) + n,
+    menuOrder: variant === "partial" || variant === "null-acf" ? null : (n + 1) * 10,
     title: suffix ? `${title} ${n + 1}` : title,
     uri: `${prefix(locale)}/industry/${slug}${suffix}/`,
   };
@@ -407,6 +430,8 @@ const industryListItem = (locale, variant, n = 0) => {
       ...base,
       featuredImage: null,
       industryCoreContent: {
+        industryHeadline: null,
+        sectorIcon: null,
         industryIntro: null,
         heroImage: null,
         ctaLabel: null,
@@ -419,6 +444,8 @@ const industryListItem = (locale, variant, n = 0) => {
     ...base,
     featuredImage: img("industry", title),
     industryCoreContent: {
+      industryHeadline: `${HEADLINE[locale]} (${title})`,
+      sectorIcon: img("sector-icon", title),
       industryIntro: intro,
       heroImage: img("industry", title),
       ctaLabel: T[locale].cta,
@@ -428,7 +455,9 @@ const industryListItem = (locale, variant, n = 0) => {
   };
 };
 const industryList = (locale, variant) =>
-  variant === MANY_INDUSTRIES
+  variant === SHUFFLED_ORDER
+    ? SECTORS[locale].map((_, n) => industryListItem(locale, "full", n)).reverse()
+    : variant === MANY_INDUSTRIES
     ? Array.from({ length: 9 }, (_, n) => industryListItem(locale, "full", n))
     : variant === "full"
       ? SECTORS[locale].map((_, n) => industryListItem(locale, variant, n))
@@ -528,6 +557,100 @@ const post = (locale, variant, withContent) => {
 
 /* ----------------------------- Options / hubs ----------------------------- */
 
+/** Empty Solutions hub `hero` / `partnerCta` groups (every leaf null), for the `partial` variant. */
+const EMPTY_SOLUTIONS_BLOCK = {
+  hero: { titleLead: null, titleAccent: null, description: null, primaryLabel: null, primaryUrl: null, secondaryLabel: null, secondaryUrl: null },
+  partnerCta: { heading: null, description: null, primaryLabel: null, primaryUrl: null, secondaryLabel: null, secondaryUrl: null },
+};
+
+/** Synthetic hub copy from the 2026-11-15 contract (Solutions hero, partner CTA, FAQ; Industries differ, FAQ). */
+const HUB_COPY = {
+  en: {
+    solutionsHero: {
+      titleLead: "Trusted operations. Ways to improve",
+      titleAccent: "performance",
+      description: "Choose the full operating model or the capability you need most.",
+      primaryLabel: "Talk to Our Team",
+      primaryUrl: "/contact",
+      secondaryLabel: "See the catalogue",
+      secondaryUrl: "#catalogue",
+    },
+    partnerCta: {
+      heading: "Build trusted solutions with Infoline",
+      description: "Explore a technology or strategic partnership with our team.",
+      primaryLabel: "Explore a Partnership",
+      primaryUrl: "/contact",
+      secondaryLabel: "Partner with Infoline",
+      secondaryUrl: "/about",
+    },
+    solutionsFaq: {
+      heading: "Questions buyers usually ask",
+      items: [
+        { question: "Can Infoline run only part of our operation?", answer: "Yes. Each service can be delivered on its own." },
+        { question: "How is performance measured?", answer: "Against metrics agreed before go-live." },
+      ],
+    },
+    differ: {
+      heading: "How does CX differ by industry?",
+      description: "The disciplines stay the same, but the pressures change.",
+      items: [
+        { title: "Telecom", description: "High volume and retention." },
+        { title: "Government", description: "Citizen trust and access." },
+        { title: "Utilities", description: "Billing and outage spikes." },
+      ],
+    },
+    industriesFaq: {
+      heading: "Questions buyers usually ask",
+      items: [
+        { question: "Which sectors does Infoline work with?", answer: "Every sector listed on this page." },
+        { question: "Is the operating model the same in every sector?", answer: "How the disciplines apply changes by sector." },
+      ],
+    },
+  },
+  ar: {
+    solutionsHero: {
+      titleLead: "عمليات موثوقة. طرق لتحسين",
+      titleAccent: "الأداء",
+      description: "اختر نموذج التشغيل الكامل أو القدرة التي تحتاجها أكثر.",
+      primaryLabel: "تحدث إلى فريقنا",
+      primaryUrl: "/contact",
+      secondaryLabel: "شاهد الكتالوج",
+      secondaryUrl: "#catalogue",
+    },
+    partnerCta: {
+      heading: "ابنِ حلولًا موثوقة مع إنفولاين",
+      description: "استكشف شراكة تقنية أو استراتيجية مع فريقنا.",
+      primaryLabel: "استكشف شراكة",
+      primaryUrl: "/contact",
+      secondaryLabel: "شارك مع إنفولاين",
+      secondaryUrl: "/about",
+    },
+    solutionsFaq: {
+      heading: "أسئلة يطرحها المشترون عادةً",
+      items: [
+        { question: "هل يمكن لإنفولاين إدارة جزء من عملياتنا فقط؟", answer: "نعم. يمكن تقديم كل خدمة بشكل مستقل." },
+        { question: "كيف يُقاس الأداء؟", answer: "وفق مؤشرات متفق عليها قبل التشغيل." },
+      ],
+    },
+    differ: {
+      heading: "كيف تختلف تجربة العميل حسب القطاع؟",
+      description: "تبقى التخصصات كما هي بينما تتغير الضغوط.",
+      items: [
+        { title: "الاتصالات", description: "حجم مرتفع واحتفاظ بالعملاء." },
+        { title: "الحكومة", description: "ثقة المواطن وسهولة الوصول." },
+        { title: "المرافق", description: "ذروات الفوترة والانقطاع." },
+      ],
+    },
+    industriesFaq: {
+      heading: "أسئلة يطرحها المشترون عادةً",
+      items: [
+        { question: "ما القطاعات التي تعمل معها إنفولاين؟", answer: "كل قطاع مذكور في هذه الصفحة." },
+        { question: "هل يتغير نموذج التشغيل حسب القطاع؟", answer: "يتغير تطبيق التخصصات حسب القطاع." },
+      ],
+    },
+  },
+};
+
 function hubs(locale, variant) {
   const t = T[locale];
   if (variant === "empty" || variant === "null-acf") {
@@ -556,24 +679,44 @@ function hubs(locale, variant) {
       industriesHubSettings: {
         industriesHub: {
           hubHeading: null,
+          hubHeadingLead: null,
+          hubHeadingAccent: null,
           hubIntro: null,
           ctaHeading: null,
           ctaDescription: null,
           ctaLabel: null,
           ctaUrl: null,
+          differ: { heading: null, description: null, items: null },
+          faq: { heading: null, items: null },
         },
         industriesHubAr: {
           hubHeadingAr: null,
+          hubHeadingLeadAr: null,
+          hubHeadingAccentAr: null,
           hubIntroAr: null,
           ctaHeadingAr: null,
           ctaDescriptionAr: null,
           ctaLabelAr: null,
           ctaUrlAr: null,
+          differAr: { heading: null, description: null, items: null },
+          faqAr: { heading: null, items: null },
         },
       },
       solutionsSettings: {
-        solutionsHubSettings: { solutionsHeading: null, solutionsIntro: null },
-        solutionsHubAr: { solutionsHeadingAr: null, solutionsIntroAr: null },
+        solutionsHubSettings: {
+          solutionsHeading: null,
+          solutionsIntro: null,
+          hero: EMPTY_SOLUTIONS_BLOCK.hero,
+          partnerCta: EMPTY_SOLUTIONS_BLOCK.partnerCta,
+          faq: { heading: null, items: null },
+        },
+        solutionsHubAr: {
+          solutionsHeadingAr: null,
+          solutionsIntroAr: null,
+          heroAr: EMPTY_SOLUTIONS_BLOCK.hero,
+          partnerCtaAr: EMPTY_SOLUTIONS_BLOCK.partnerCta,
+          faqAr: { heading: null, items: null },
+        },
       },
     };
   }
@@ -600,24 +743,44 @@ function hubs(locale, variant) {
     industriesHubSettings: {
       industriesHubAr: {
         hubHeadingAr: ar.industry,
+        hubHeadingLeadAr: "عمليات موثوقة، مصمّمة وفق",
+        hubHeadingAccentAr: "قطاعك",
         hubIntroAr: "تنفيذ خاص بكل قطاع.",
         ctaHeadingAr: ar.cta,
         ctaDescriptionAr: "خطط لتجربة.",
         ctaLabelAr: ar.cta,
         ctaUrlAr: "/contact",
+        differAr: HUB_COPY.ar.differ,
+        faqAr: HUB_COPY.ar.industriesFaq,
       },
       industriesHub: {
         hubHeading: t.industry,
+        hubHeadingLead: "Trusted operations, shaped for",
+        hubHeadingAccent: "your sector",
         hubIntro: "Sector-specific delivery.",
         ctaHeading: t.cta,
         ctaDescription: "Plan a pilot.",
         ctaLabel: t.cta,
         ctaUrl: "/contact",
+        differ: HUB_COPY.en.differ,
+        faq: HUB_COPY.en.industriesFaq,
       },
     },
     solutionsSettings: {
-      solutionsHubSettings: { solutionsHeading: t.solution, solutionsIntro: "Four pillars." },
-      solutionsHubAr: { solutionsHeadingAr: ar.solution, solutionsIntroAr: "أربع ركائز." },
+      solutionsHubSettings: {
+        solutionsHeading: t.solution,
+        solutionsIntro: "Four pillars.",
+        hero: HUB_COPY.en.solutionsHero,
+        partnerCta: HUB_COPY.en.partnerCta,
+        faq: HUB_COPY.en.solutionsFaq,
+      },
+      solutionsHubAr: {
+        solutionsHeadingAr: ar.solution,
+        solutionsIntroAr: "أربع ركائز.",
+        heroAr: HUB_COPY.ar.solutionsHero,
+        partnerCtaAr: HUB_COPY.ar.partnerCta,
+        faqAr: HUB_COPY.ar.solutionsFaq,
+      },
     },
   };
 }
@@ -2312,6 +2475,29 @@ const INSIGHT_OPERATIONS = new Set([
 
 export const KNOWN_OPERATIONS = Object.keys(OPERATIONS);
 
+/**
+ * Emulates WPGraphQL's `orderby: { field: MENU_ORDER, order: ASC }` for the Solutions and
+ * Industries lists (the stub cannot execute a query): when the document asks for it, the
+ * nodes are returned by `menuOrder` ascending (null counts as 0), ties keeping stored order.
+ * A query that does not ask for it is served in stored order, like the CMS.
+ */
+export function applyMenuOrder(query, data) {
+  if (!data || !/field:\s*MENU_ORDER/.test(String(query ?? ""))) return data;
+  const sorted = { ...data };
+  for (const root of ["solutions", "industries"]) {
+    const nodes = data[root]?.nodes;
+    if (!Array.isArray(nodes)) continue;
+    sorted[root] = {
+      ...data[root],
+      nodes: nodes
+        .map((node, i) => ({ node, i }))
+        .sort((a, b) => (a.node.menuOrder ?? 0) - (b.node.menuOrder ?? 0) || a.i - b.i)
+        .map((x) => x.node),
+    };
+  }
+  return sorted;
+}
+
 export function resolve(operation, variables, variant = "full") {
   const build = OPERATIONS[operation];
   if (!build) return undefined;
@@ -2321,7 +2507,8 @@ export function resolve(operation, variables, variant = "full") {
     (variant === MANY_CLIENTS && operation !== "Clients") ||
     (variant === NO_PARTNERS && operation !== "Clients") ||
     (variant === MANY_INDUSTRIES && operation !== "Industries") ||
-    (variant === MANY_SOLUTIONS && operation !== "Solutions")
+    (variant === MANY_SOLUTIONS && operation !== "Solutions") ||
+    (variant === SHUFFLED_ORDER && operation !== "Solutions" && operation !== "Industries")
       ? "full"
       : variant;
   return build(variables ?? {}, effective);

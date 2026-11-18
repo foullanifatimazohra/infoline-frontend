@@ -88,6 +88,11 @@ const WIRED_ROUTE_FILES = [
   "components/sections/industries/hero.tsx",
   "components/sections/industries/sectors.tsx",
   "components/sections/industries/cta.tsx",
+  "components/sections/industries/differ.tsx",
+  "components/sections/industries/faq.tsx",
+  "components/sections/solutions/partner-cta.tsx",
+  "components/sections/solutions/faq.tsx",
+  "lib/hub-content.ts", // FAQ section shape shared by the Solutions and Industries hubs
   // About company documents: one loader (aboutSettings.companyProfile), one route.
   "lib/about-documents.ts",
   "app/[locale]/(site)/about/page.tsx",
@@ -206,7 +211,7 @@ describe("WordPress infrastructure is reachable only from the wired route", () =
     });
 
     it("is confined to the Insights, Blog and Careers routes, the sitemap, Site Settings and their dedicated modules", () => {
-      for (const file of WIRED_ROUTE_FILES) expect(file, file).toMatch(/insights|blog|sitemap|site-settings|clients|\(site\)\/(page|home-1\/page|industries\/page|solutions\/page)|social-image|navigation|layout|contact|legal|privacy-policy|terms-and-conditions|careers|case-studies|industries|solutions|about|lib[/]home|what-we-do|home-1[/]hero|home[/]partners/);
+      for (const file of WIRED_ROUTE_FILES) expect(file, file).toMatch(/insights|blog|sitemap|site-settings|clients|\(site\)\/(page|home-1\/page|industries\/page|solutions\/page)|social-image|navigation|layout|contact|legal|privacy-policy|terms-and-conditions|careers|case-studies|industries|solutions|about|lib[/]home|what-we-do|home-1[/]hero|home[/]partners|hub-content/);
     });
 
     it("really reaches the WP layer (the allowance is not stale)", () => {
@@ -276,6 +281,10 @@ describe("WordPress infrastructure is reachable only from the wired route", () =
         "components/sections/about/capability.tsx", // type-only import of lib/about-page
         "components/sections/about/leadership.tsx", // type-only import of lib/about-page
         "components/sections/about/cta.tsx", // type-only import of lib/about-page
+        "components/sections/industries/differ.tsx", // type-only import of lib/industries
+        "components/sections/industries/faq.tsx", // type-only import of lib/hub-content
+        "components/sections/solutions/partner-cta.tsx", // type-only import of lib/solutions
+        "components/sections/solutions/faq.tsx", // type-only import of lib/hub-content
         "components/sections/home-1/what-we-do.tsx", // through lib/home
         "components/sections/home-1/industries.tsx",
         "components/sections/home-1/hero.tsx", // through lib/home-settings

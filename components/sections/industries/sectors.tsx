@@ -27,8 +27,8 @@ const ENTER_TILT = 20;
 /**
  * The sector stack. Every card is a CMS industry (title, summary, tags, photo,
  * button); a part the CMS leaves empty is omitted, never replaced by static copy.
- * The section title is the Industries hub heading. The card headline and icon
- * have no field in the contract (docs/backend/industries-cms-handoff.md).
+ * The section title is the Industries hub heading. The card headline is
+ * `industryHeadline`; the sector icon (`sectorIcon`) belongs to the Homepage rail.
  */
 export default function Sectors({
   status,
@@ -229,6 +229,9 @@ function SectorCard({
                   {s.title}
                 </h3>
               </div>
+              {s.headline ? (
+                <p className="text-[16px] leading-6 font-medium text-slate-900">{s.headline}</p>
+              ) : null}
               <hr className="border-[#cfd8dc]" />
               {s.summary ? (
                 <div className="flex flex-col gap-4">

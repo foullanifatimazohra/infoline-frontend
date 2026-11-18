@@ -6,7 +6,7 @@ import Sectors from "@/components/sections/industries/sectors";
 import Cta from "@/components/sections/industries/cta";
 import Faq from "@/components/sections/industries/faq";
 import Clients from "@/components/sections/industries/clients";
-import { getIndustriesIntro, getIndustriesPageData } from "@/lib/industries";
+import { getIndustriesMeta, getIndustriesPageData } from "@/lib/industries";
 import { localeAlternates } from "@/lib/site";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -14,12 +14,12 @@ export async function generateMetadata(): Promise<Metadata> {
     getTranslations("IndustriesPage"),
     getLocale(),
   ]);
-  // Description is the CMS hub intro; absent (not invented) when the hub has none.
-  const description = await getIndustriesIntro(locale === "ar" ? "ar" : "en");
+  // Title segment and description are the CMS hub values; absent (not invented) when the hub has none.
+  const meta = await getIndustriesMeta(locale === "ar" ? "ar" : "en");
 
   return {
-    title: `${t("hero.eyebrow")} — ${t("hero.titleLead")} ${t("hero.titleAccent")}`,
-    ...(description ? { description } : {}),
+    title: meta.title ? `${t("hero.eyebrow")} — ${meta.title}` : t("hero.eyebrow"),
+    ...(meta.description ? { description: meta.description } : {}),
     alternates: await localeAlternates(locale, "/industries"),
   };
 }
@@ -30,11 +30,11 @@ export default async function IndustriesPage() {
 
   return (
     <main className="industries-headings overflow-x-clip">
-      <Hero sectors={data.sectors} intro={data.intro} />
-      <Differ />
+      <Hero sectors={data.sectors} intro={data.intro} headingLead={data.headingLead} headingAccent={data.headingAccent} />
+      <Differ differ={data.differ} />
       <Sectors status={data.status} sectors={data.sectors} heading={data.heading} />
       <Cta cta={data.cta} />
-      <Faq />
+      <Faq faq={data.faq} />
       <Clients />
     </main>
   );

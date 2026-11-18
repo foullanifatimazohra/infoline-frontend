@@ -8,6 +8,7 @@ import {
   INDUSTRY_BY_URI,
   CLIENTS,
   HUBS,
+  ORDER_BY_MENU_ORDER,
   HOME_SETTINGS,
   ABOUT_PAGE,
   CAREERS,
@@ -52,6 +53,7 @@ import type {
   IndustryListItem,
   Client,
   Hubs,
+  HubFaq,
   Career,
   Post,
   PostListItem,
@@ -285,10 +287,11 @@ export async function getSolutions(
   }>(
     /* GraphQL */ `
       query Solutions($first: Int, $language: LanguageCodeFilterEnum) {
-        solutions(first: $first, where: { language: $language }) {
+        solutions(first: $first, where: { language: $language, ${ORDER_BY_MENU_ORDER} }) {
           nodes {
             title
             uri
+            menuOrder
             featuredImage {
               node {
                 sourceUrl
@@ -303,7 +306,9 @@ export async function getSolutions(
                 }
               }
               pillarLabel
-              heroSupportingDescription
+              serviceFamily
+              serviceHeadline
+              serviceSummary
               problemStatement
               services {
                 service
@@ -345,10 +350,13 @@ export async function getIndustries(
     industries: {
       nodes: {
         databaseId: number | null;
+        menuOrder: number | null;
         title: string | null;
         uri: string | null;
         featuredImage: RawMedia;
         industryCoreContent: {
+          industryHeadline: string | null;
+          sectorIcon: RawMedia;
           industryIntro: string | null;
           heroImage: RawMedia;
           ctaLabel: string | null;
@@ -360,9 +368,10 @@ export async function getIndustries(
   }>(
     /* GraphQL */ `
       query Industries($first: Int, $language: LanguageCodeFilterEnum) {
-        industries(first: $first, where: { language: $language }) {
+        industries(first: $first, where: { language: $language, ${ORDER_BY_MENU_ORDER} }) {
           nodes {
             databaseId
+            menuOrder
             title
             uri
             featuredImage {
@@ -372,6 +381,13 @@ export async function getIndustries(
               }
             }
             industryCoreContent {
+              industryHeadline
+              sectorIcon {
+                node {
+                  sourceUrl
+                  altText
+                }
+              }
               industryIntro
               heroImage {
                 node {
@@ -400,6 +416,9 @@ export async function getIndustries(
       return [
         {
           databaseId: n.databaseId ?? 0,
+          menuOrder: n.menuOrder ?? null,
+          headline: core?.industryHeadline ?? null,
+          icon: normalizeImage(core?.sectorIcon),
           title: n.title ?? "",
           uri: n.uri,
           intro: core?.industryIntro ?? null,
@@ -438,23 +457,68 @@ export async function getClients(locale: WpLocale = "en"): Promise<Client[]> {
  */
 type RawCtaHub = {
   hubHeading?: string | null;
+  hubHeadingLead?: string | null;
+  hubHeadingAccent?: string | null;
   hubIntro?: string | null;
   ctaHeading?: string | null;
   ctaDescription?: string | null;
   ctaLabel?: string | null;
   ctaUrl?: string | null;
+  differ?: RawDiffer | null;
+  faq?: RawFaq | null;
 };
 type RawCtaHubAr = {
   hubHeadingAr?: string | null;
+  hubHeadingLeadAr?: string | null;
+  hubHeadingAccentAr?: string | null;
   hubIntroAr?: string | null;
   ctaHeadingAr?: string | null;
   ctaDescriptionAr?: string | null;
   ctaLabelAr?: string | null;
   ctaUrlAr?: string | null;
+  differAr?: RawDiffer | null;
+  faqAr?: RawFaq | null;
+};
+type RawFaq = { heading?: string | null; items?: { question?: string | null; answer?: string | null }[] | null };
+type RawDiffer = {
+  heading?: string | null;
+  description?: string | null;
+  items?: { title?: string | null; description?: string | null }[] | null;
+};
+type RawButtons = {
+  titleLead?: string | null;
+  titleAccent?: string | null;
+  heading?: string | null;
+  description?: string | null;
+  primaryLabel?: string | null;
+  primaryUrl?: string | null;
+  secondaryLabel?: string | null;
+  secondaryUrl?: string | null;
 };
 
+const pickText = (value: string | null | undefined) => value?.trim() || null;
+
+/** A FAQ repeater: rows missing a question or an answer are dropped (nothing is invented). */
+function hubFaq(raw: RawFaq | null | undefined): HubFaq {
+  return {
+    heading: pickText(raw?.heading),
+    items: (raw?.items ?? []).flatMap((i) => {
+      const question = pickText(i?.question);
+      const answer = pickText(i?.answer);
+      return question && answer ? [{ question, answer }] : [];
+    }),
+  };
+}
+
+function hubButtons(raw: RawButtons | null | undefined) {
+  return {
+    primary: { label: pickText(raw?.primaryLabel), url: pickText(raw?.primaryUrl) },
+    secondary: { label: pickText(raw?.secondaryLabel), url: pickText(raw?.secondaryUrl) },
+  };
+}
+
 function ctaHub(en: RawCtaHub | null | undefined, ar: RawCtaHubAr | null | undefined, locale: WpLocale) {
-  const pick = (value: string | null | undefined) => value?.trim() || null;
+  const pick = pickText;
   const isAr = locale === "ar";
   return {
     heading: pick(isAr ? ar?.hubHeadingAr : en?.hubHeading) ?? "",
@@ -463,6 +527,26 @@ function ctaHub(en: RawCtaHub | null | undefined, ar: RawCtaHubAr | null | undef
     description: pick(isAr ? ar?.ctaDescriptionAr : en?.ctaDescription),
     label: pick(isAr ? ar?.ctaLabelAr : en?.ctaLabel),
     url: pick(isAr ? ar?.ctaUrlAr : en?.ctaUrl),
+  };
+}
+
+function industriesHub(en: RawCtaHub | null | undefined, ar: RawCtaHubAr | null | undefined, locale: WpLocale): Hubs["industries"] {
+  const isAr = locale === "ar";
+  const differ = isAr ? ar?.differAr : en?.differ;
+  return {
+    ...ctaHub(en, ar, locale),
+    headingLead: pickText(isAr ? ar?.hubHeadingLeadAr : en?.hubHeadingLead),
+    headingAccent: pickText(isAr ? ar?.hubHeadingAccentAr : en?.hubHeadingAccent),
+    differ: {
+      heading: pickText(differ?.heading),
+      description: pickText(differ?.description),
+      items: (differ?.items ?? []).flatMap((i) => {
+        const title = pickText(i?.title);
+        const description = pickText(i?.description);
+        return title && description ? [{ title, description }] : [];
+      }),
+    },
+    faq: hubFaq(isAr ? ar?.faqAr : en?.faq),
   };
 }
 
@@ -480,10 +564,16 @@ export async function getHubs(locale: WpLocale = "en"): Promise<Hubs> {
       solutionsHubSettings: {
         solutionsHeading: string | null;
         solutionsIntro: string | null;
+        hero?: RawButtons | null;
+        partnerCta?: RawButtons | null;
+        faq?: RawFaq | null;
       } | null;
       solutionsHubAr?: {
         solutionsHeadingAr: string | null;
         solutionsIntroAr: string | null;
+        heroAr?: RawButtons | null;
+        partnerCtaAr?: RawButtons | null;
+        faqAr?: RawFaq | null;
       } | null;
     } | null;
   }>(HUBS, {}, undefined, {
@@ -494,6 +584,9 @@ export async function getHubs(locale: WpLocale = "en"): Promise<Hubs> {
   const solAr = data.solutionsSettings?.solutionsHubAr;
   const isAr = locale === "ar";
   const pick = (value: string | null | undefined) => value?.trim() ?? "";
+  // Arabic reads only the Arabic group; English only the English one. Never mixed.
+  const hero = isAr ? solAr?.heroAr : sol?.hero;
+  const partnerCta = isAr ? solAr?.partnerCtaAr : sol?.partnerCta;
 
   return {
     caseStudies: ctaHub(
@@ -501,7 +594,7 @@ export async function getHubs(locale: WpLocale = "en"): Promise<Hubs> {
       data.caseStudiesSettings?.caseStudiesHubAr,
       locale,
     ),
-    industries: ctaHub(
+    industries: industriesHub(
       data.industriesHubSettings?.industriesHub,
       data.industriesHubSettings?.industriesHubAr,
       locale,
@@ -509,6 +602,18 @@ export async function getHubs(locale: WpLocale = "en"): Promise<Hubs> {
     solutions: {
       heading: pick(isAr ? solAr?.solutionsHeadingAr : sol?.solutionsHeading),
       intro: pick(isAr ? solAr?.solutionsIntroAr : sol?.solutionsIntro),
+      hero: {
+        titleLead: pickText(hero?.titleLead),
+        titleAccent: pickText(hero?.titleAccent),
+        description: pickText(hero?.description),
+        ...hubButtons(hero),
+      },
+      partnerCta: {
+        heading: pickText(partnerCta?.heading),
+        description: pickText(partnerCta?.description),
+        ...hubButtons(partnerCta),
+      },
+      faq: hubFaq(isAr ? solAr?.faqAr : sol?.faq),
     },
   };
 }

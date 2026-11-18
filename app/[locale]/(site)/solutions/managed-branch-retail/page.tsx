@@ -22,11 +22,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function ManagedBranchRetailPage() {
   const locale = await getLocale();
-  const { services, managedNumber } = await getSolutionsPageData(locale === "ar" ? "ar" : "en");
+  const { managedPage } = await getSolutionsPageData(locale === "ar" ? "ar" : "en");
 
   return (
     <main className="overflow-x-clip">
-      <ManagedBranch services={services} managedNumber={managedNumber} />
+      <ManagedBranch services={managedPage.services} managedNumber={managedPage.number} />
     </main>
   );
 }

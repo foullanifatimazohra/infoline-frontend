@@ -81,7 +81,7 @@ type PartnersCopy = { eyebrow: string | null; title: string | null; description:
 /**
  * Section 8 — "Clients buy our service. Partners build the platform
  * underneath it." Dark band with two opposing logo rows (Figma
- * `section#partners`). Rows pause on hover and stop under reduced motion.
+ * `section#partners`). Rows pause on hover; under reduced motion they stop and wrap so every logo stays visible.
  *
  * Heading copy is CMS-managed (Home Settings `partnersSection`); an unfilled
  * field is omitted. The logo rows come from Clients classified `partner`
@@ -174,8 +174,14 @@ export function PartnersView({
         .partners-marquee:hover .partners-track { animation-play-state: paused; }
         @keyframes partners-left { from { transform: translateX(0); } to { transform: translateX(calc(-100% / var(--partners-copies))); } }
         @keyframes partners-right { from { transform: translateX(calc(-100% / var(--partners-copies))); } to { transform: translateX(0); } }
+        /* Reduced motion: the strip stops, and a stopped single-line strip would clip every
+           logo past the viewport edge. Wrap the one real set over as many lines as needed
+           (centred, unmasked) and drop the aria-hidden repeats. Normal motion is untouched. */
         @media (prefers-reduced-motion: reduce) {
           .partners-track--left, .partners-track--right { animation: none; }
+          .partners-marquee { -webkit-mask-image: none; mask-image: none; }
+          .partners-track { width: 100%; flex-wrap: wrap; justify-content: center; row-gap: 12px; padding-inline: 16px; box-sizing: border-box; }
+          .partners-track > li[aria-hidden="true"] { display: none; }
         }
       `}</style>
     </section>

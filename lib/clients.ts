@@ -91,14 +91,18 @@ export function parsePartnerRow(rows: string[]): 1 | 2 | null {
   return null;
 }
 
+/** Partners already reported as unassigned this process, so a log is written once per record. */
+const reportedUnassigned = new Set<string>();
+
 /**
  * Records classified `partner`, split into the two marquee rows by
  * `clientDetails.row` and ordered by `menuOrder` inside each row.
  *
- * A partner whose row is missing or not 1/2 is not dropped: it joins the row
- * that currently holds fewer logos (row one on a tie) so no content is lost and
- * the rows stay balanced. The Content Team must still set the row (see
- * docs/backend/clients-partners-handoff.md). There is no static fallback list.
+ * Only a valid row (1 or 2) places a partner. A partner whose row is missing or
+ * not 1/2 is NOT shown: editorial placement is never inferred or balanced by
+ * the frontend. It is reported once per record (console) so the Content Team can
+ * set the row (docs/backend/clients-partners-handoff.md). There is no static
+ * fallback list.
  */
 export function toPartnerRows(clients: Client[], locale: WpLocale = "en"): PartnerRows {
   const entries = toLogoEntries(
@@ -106,24 +110,17 @@ export function toPartnerRows(clients: Client[], locale: WpLocale = "en"): Partn
     locale,
   );
   const rows: PartnerRows = { rowOne: [], rowTwo: [] };
-  const unassigned: ClientLogo[] = [];
-  const placed: { logo: ClientLogo; row: 1 | 2 | null }[] = entries.map((e) => ({
-    logo: e.logo,
-    row: parsePartnerRow(e.client.rows),
-  }));
-  for (const p of placed) {
-    if (p.row === 1) rows.rowOne.push(p.logo);
-    else if (p.row === 2) rows.rowTwo.push(p.logo);
-    else unassigned.push(p.logo);
+  for (const { client, logo } of entries) {
+    const row = parsePartnerRow(client.rows);
+    if (row === 1) rows.rowOne.push(logo);
+    else if (row === 2) rows.rowTwo.push(logo);
+    else if (!reportedUnassigned.has(logo.id)) {
+      reportedUnassigned.add(logo.id);
+      console.warn(
+        `[cms] Partner "${client.name}" (id ${logo.id}) has no valid row (expected 1 or 2); not shown. Content Team: set the partner row.`,
+      );
+    }
   }
-  // Keep menuOrder inside each row when unassigned partners are balanced in.
-  const order = new Map(placed.map((p, i) => [p.logo.id, i]));
-  for (const logo of unassigned) {
-    (rows.rowOne.length <= rows.rowTwo.length ? rows.rowOne : rows.rowTwo).push(logo);
-  }
-  const sortRow = (r: ClientLogo[]) => r.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
-  sortRow(rows.rowOne);
-  sortRow(rows.rowTwo);
   return rows;
 }
 

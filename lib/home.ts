@@ -27,6 +27,8 @@ export type HomeIndustry = {
   title: string;
   description: string | null;
   image: string | null;
+  /** CMS `sectorIcon` (colour mask); null renders the neutral glyph. */
+  icon: string | null;
   /** `/industries#sec-<slug>`: the sector card the Industries page renders for this record. */
   href: string;
 };
@@ -65,6 +67,7 @@ export async function getHomeIndustries(
       title: s.title,
       description: s.summary,
       image: s.image?.src ?? null,
+      icon: s.icon,
       href: `/industries#sec-${encodeURIComponent(s.id)}`,
     }));
     return { status: items.length ? "ok" : "empty", items };

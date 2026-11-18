@@ -1,6 +1,7 @@
 import { getHubs, getIndustries, type WpLocale } from "@/lib/wp/api";
 import { resolveCmsImageSrc } from "@/lib/cms-html";
 import { cleanText, resolveCtaHref } from "@/lib/case-studies";
+import { toFaqSection, type FaqSection } from "@/lib/hub-content";
 import type { Hubs, IndustryListItem } from "@/lib/wp/types";
 
 /**
@@ -9,15 +10,22 @@ import type { Hubs, IndustryListItem } from "@/lib/wp/types";
  * static content fallback. What the approved design needs but the contract cannot
  * express is listed in docs/backend/industries-cms-handoff.md.
  *
- * Field mapping (verified against the live schema, 2026-11-11):
+ * Field mapping (verified against the live schema, 2026-11-18):
  *   card title      <- title
+ *   card number     <- position in the served order (menu_order ascending, see ORDER_BY_MENU_ORDER)
+ *   card headline   <- industryCoreContent.industryHeadline
+ *   sector icon     <- industryCoreContent.sectorIcon
  *   card summary    <- industryCoreContent.industryIntro
  *   card tags       <- industryCoreContent.procurementItems[].itemTitle
  *   card image      <- featuredImage (378x458 photo); own heroImage when absent
  *   card button     <- ctaLabel + ctaUrl
  *   hero paragraph  <- Industries hub intro
  *   sectors heading <- Industries hub heading
+ *   hero headline   <- Industries hub hubHeadingLead + hubHeadingAccent
+ *   "CX differs"    <- Industries hub differ
+ *   FAQ             <- Industries hub faq
  *   closing band    <- Industries hub CTA group
+ * Arabic reads only the Arabic hub group; English is never substituted.
  */
 
 export type SectorCard = {
@@ -26,11 +34,21 @@ export type SectorCard = {
   /** Position in CMS order, zero-padded ("01"). Not a CMS field. */
   number: string;
   title: string;
+  /** Bold line under the title. */
+  headline: string | null;
+  /** Sector icon (colour mask); null when the CMS has none. */
+  icon: string | null;
   summary: string | null;
   tags: string[];
   image: { src: string; alt: string } | null;
   /** Both set, or neither: a button needs a label and a safe public destination. */
   cta: { label: string; href: string } | null;
+};
+
+export type IndustriesDiffer = {
+  heading: string | null;
+  description: string | null;
+  items: { title: string; description: string }[];
 };
 
 export type IndustriesCta = {
@@ -47,6 +65,13 @@ export type IndustriesPageData = {
   intro: string | null;
   /** Hub heading (sectors section title); null likewise. */
   heading: string | null;
+  /** Hero h1 segments (`hubHeadingLead` / `hubHeadingAccent`); null each when empty. */
+  headingLead: string | null;
+  headingAccent: string | null;
+  /** Null when the CMS leaves the whole block empty. */
+  differ: IndustriesDiffer | null;
+  /** Omitted (null) without at least one complete question and answer. */
+  faq: FaqSection | null;
   cta: IndustriesCta | null;
 };
 
@@ -91,7 +116,7 @@ export function slugFromUri(uri: string): string {
   }
 }
 
-/** Drops records without a title; duplicates by URI are collapsed. CMS order is kept. */
+/** Drops records without a title; duplicates by URI are collapsed. The served (menu_order) order is kept. */
 export function usableIndustries(items: IndustryListItem[]): IndustryListItem[] {
   const seen = new Set<string>();
   return items.filter((i) => {
@@ -99,6 +124,10 @@ export function usableIndustries(items: IndustryListItem[]): IndustryListItem[] 
     seen.add(i.uri);
     return true;
   });
+}
+
+function toIcon(item: IndustryListItem): string | null {
+  return item.icon?.src ? resolveCmsImageSrc(item.icon.src) : null;
 }
 
 function toImage(item: IndustryListItem, title: string): SectorCard["image"] {
@@ -125,6 +154,8 @@ export function toSectors(items: IndustryListItem[], origin: string | null = cms
       id,
       number: String(index + 1).padStart(2, "0"),
       title,
+      headline: cleanText(item.headline),
+      icon: toIcon(item),
       summary: cleanText(item.intro),
       tags,
       image: toImage(item, title),
@@ -148,6 +179,18 @@ export function toCta(
   };
 }
 
+export function toDiffer(hub: Hubs["industries"] | null | undefined): IndustriesDiffer | null {
+  if (!hub) return null;
+  const heading = cleanText(hub.differ.heading);
+  const description = cleanText(hub.differ.description);
+  const items = hub.differ.items.flatMap((i) => {
+    const title = cleanText(i.title);
+    const text = cleanText(i.description);
+    return title && text ? [{ title, description: text }] : [];
+  });
+  return heading || description || items.length ? { heading, description, items } : null;
+}
+
 export async function getIndustriesPageData(
   locale: WpLocale = "en",
   deps: { industries: typeof getIndustries; hubs: typeof getHubs } = {
@@ -158,18 +201,45 @@ export async function getIndustriesPageData(
   // Independent requests: a Hub failure must not hide industries and vice versa.
   const [list, hubs] = await Promise.allSettled([deps.industries(locale), deps.hubs(locale)]);
   const hub = hubs.status === "fulfilled" ? hubs.value.industries : null;
-  const base = { intro: cleanText(hub?.intro), heading: cleanText(hub?.heading), cta: toCta(hub) };
+  const base = {
+    intro: cleanText(hub?.intro),
+    heading: cleanText(hub?.heading),
+    headingLead: cleanText(hub?.headingLead),
+    headingAccent: cleanText(hub?.headingAccent),
+    differ: toDiffer(hub),
+    faq: toFaqSection(hub?.faq),
+    cta: toCta(hub),
+  };
 
   if (list.status === "rejected") return { status: "error", sectors: [], ...base };
   const sectors = toSectors(list.value.items);
   return { status: sectors.length ? "cms" : "empty", sectors, ...base };
 }
 
+/** Hero headline as plain text (metadata title), from the CMS segments only. */
+export function industriesHeadline(data: Pick<IndustriesPageData, "headingLead" | "headingAccent">): string | null {
+  return [data.headingLead, data.headingAccent].filter(Boolean).join(" ") || null;
+}
+
+/**
+ * Page title (hero lead + accent) and description (hub intro) for `<head>`: CMS values only;
+ * null each when the hub has none or the CMS fails.
+ */
+export async function getIndustriesMeta(
+  locale: WpLocale = "en",
+): Promise<{ title: string | null; description: string | null }> {
+  try {
+    const hub = (await getHubs(locale)).industries;
+    return {
+      title: industriesHeadline({ headingLead: cleanText(hub.headingLead), headingAccent: cleanText(hub.headingAccent) }),
+      description: cleanText(hub.intro),
+    };
+  } catch {
+    return { title: null, description: null };
+  }
+}
+
 /** Hub intro for `<meta name="description">`; null when the hub has none or the CMS fails. */
 export async function getIndustriesIntro(locale: WpLocale = "en"): Promise<string | null> {
-  try {
-    return cleanText((await getHubs(locale)).industries.intro);
-  } catch {
-    return null;
-  }
+  return (await getIndustriesMeta(locale)).description;
 }
