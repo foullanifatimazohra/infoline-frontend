@@ -1064,6 +1064,49 @@ test.describe("home clients scenario many-clients (18 logos)", () => {
 });
 
 /**
+ * Home Partners against CMS states with no partner records: the CMS answers
+ * with clients only (today's live state, `no-partners`), answers with nothing
+ * (`empty`) or fails (`graphql-error`). The dark band, glow and CMS heading
+ * stay; both rows are omitted; no static logos ever take their place.
+ */
+const PARTNER_STATES = [
+  { name: "no-partners", status: "empty" },
+  { name: "empty", status: "empty" },
+  { name: "graphql-error", status: "error" },
+] as const;
+
+for (const { name, status } of PARTNER_STATES) {
+  test.describe(`home partners scenario ${name}`, () => {
+    test.describe.configure({ mode: "serial" });
+
+    test.beforeAll(async () => {
+      await useScenario(name);
+      await startServer();
+    });
+    test.afterAll(async () => {
+      await stopServer();
+      await stubAdmin("/__reset", {});
+    });
+
+    for (const locale of locales) {
+      for (const width of [1440, 390]) {
+        test(`${locale} @${width}: no rows, no images, section and heading kept, no overflow`, async ({ page }) => {
+          await page.setViewportSize({ width, height: 900 });
+          const response = await page.goto(`/${locale}`, { timeout: 45_000 });
+          await waitForHydration(page);
+          const section = page.locator(`section[data-partners-status=${status}]`);
+          await expect(section).toHaveCount(1);
+          await expect(section.locator("ul, img, .partners-marquee")).toHaveCount(0);
+          await expect(section.locator("div[aria-hidden=true][class*=radial-gradient]")).toHaveCount(1);
+          expect(await response!.text()).not.toContain("/assets/partners/");
+          expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+        });
+      }
+    }
+  });
+}
+
+/**
  * /[locale]/industries against the CMS scenarios: a dynamic record count, no
  * records, a failing CMS and CMS records whose optional fields are all empty.
  * Whatever the CMS says is what the page shows: no static sector copy ever

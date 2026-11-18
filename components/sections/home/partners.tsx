@@ -1,32 +1,10 @@
 import Image from "next/image";
+import { getLocale } from "next-intl/server";
 import { Reveal, MaskText, Stagger, StaggerItem } from "@/components/ui/motion";
 import { Eyebrow } from "@/components/sections/home-1/shared";
+import { getPartnerLogosSafe, type ClientLogo, type PartnerRows } from "@/lib/clients";
 
 type Partner = { name: string; src: string };
-
-// Order and row split follow the Figma `section#partners` frame.
-const ROW_ONE: Partner[] = [
-  { name: "Dubai Technologies", src: "/assets/partners/dubai-technologies.png" },
-  { name: "Salesforce", src: "/assets/partners/salesforce.png" },
-  { name: "Konnect Insights", src: "/assets/partners/konnect-insights.png" },
-  { name: "Elevatus", src: "/assets/partners/elevatus.png" },
-  { name: "Locuz", src: "/assets/partners/locuz.png" },
-  { name: "Microsoft", src: "/assets/partners/microsoft.png" },
-  { name: "NCircle", src: "/assets/partners/ncircle.png" },
-  { name: "CX Republic", src: "/assets/partners/cx-republic.png" },
-];
-
-const ROW_TWO: Partner[] = [
-  { name: "aspect", src: "/assets/partners/aspect.png" },
-  { name: "Dion", src: "/assets/partners/dion.png" },
-  { name: "In10s", src: "/assets/partners/in10s.png" },
-  { name: "Fluentgrid", src: "/assets/partners/fluentgrid.png" },
-  { name: "EMC", src: "/assets/partners/emc.png" },
-  { name: "SAP", src: "/assets/partners/sap.png" },
-  { name: "Tech Mahindra", src: "/assets/partners/tech-mahindra.png" },
-  { name: "Symantec", src: "/assets/partners/symantec.png" },
-  { name: "Avaya", src: "/assets/partners/avaya.png" },
-];
 
 function LogoPill({ name, src, hidden }: Partner & { hidden?: boolean }) {
   return (
@@ -48,14 +26,27 @@ function LogoPill({ name, src, hidden }: Partner & { hidden?: boolean }) {
 }
 
 /**
- * Logo groups per marquee track. Each cycle slides the track by exactly one
- * group, so the row stays covered while the visible width is at most
- * (copies - 1) x group width. Pills are a fixed 181px (165px + 16px margin),
- * so the narrowest group is row one at 8 x 181 = 1448px: 4 copies cover up to
- * 4344px (2560px screens and 3440px ultrawides). Two copies left a gap above
- * 1448px. Only the first copy is exposed to assistive technology.
+ * Each cycle slides the track by exactly one logo group, so the row stays
+ * covered while the visible width is at most (copies - 1) x group width. Pills
+ * are a fixed 181px (165px + 16px margin). A group is repeated until it covers
+ * COVERED_WIDTH (4344px: 2560px screens and 3440px ultrawides). That gives the
+ * approved 4 copies for 8 and 9 logo rows, and more copies for shorter rows, so
+ * the loop never shows a gap whatever the CMS count. Only the first copy is
+ * exposed to assistive technology.
  */
-export const MARQUEE_COPIES = 4;
+const PILL_PITCH = 181;
+const COVERED_WIDTH = 4344;
+export const MIN_MARQUEE_COPIES = 2;
+
+export function marqueeCopies(count: number): number {
+  if (count < 1) return 0;
+  return Math.max(MIN_MARQUEE_COPIES, Math.ceil(COVERED_WIDTH / (count * PILL_PITCH)) + 1);
+}
+
+/** 5s per logo up to the approved 40s cycle, so speed stays constant for short rows. */
+export function marqueeDuration(count: number): number {
+  return Math.min(40, Math.max(10, count * 5));
+}
 
 function MarqueeRow({
   partners,
@@ -64,16 +55,28 @@ function MarqueeRow({
   partners: Partner[];
   direction: "left" | "right";
 }) {
+  const copies = marqueeCopies(partners.length);
   return (
     <div className="partners-marquee" dir="ltr">
-      <ul className={`partners-track partners-track--${direction}`}>
-        {Array.from({ length: MARQUEE_COPIES }, (_, copy) =>
-          partners.map((p) => <LogoPill key={`${copy}-${p.name}`} {...p} hidden={copy > 0} />),
+      <ul
+        className={`partners-track partners-track--${direction}`}
+        data-copies={copies}
+        style={{
+          animationDuration: `${marqueeDuration(partners.length)}s`,
+          ["--partners-copies" as string]: copies,
+        }}
+      >
+        {Array.from({ length: copies }, (_, copy) =>
+          partners.map((p, i) => <LogoPill key={`${copy}-${i}`} {...p} hidden={copy > 0} />),
         )}
       </ul>
     </div>
   );
 }
+
+const toPartner = (l: ClientLogo): Partner => ({ name: l.alt, src: l.src });
+
+type PartnersCopy = { eyebrow: string | null; title: string | null; description: string | null };
 
 /**
  * Section 8 — "Clients buy our service. Partners build the platform
@@ -81,17 +84,35 @@ function MarqueeRow({
  * `section#partners`). Rows pause on hover and stop under reduced motion.
  *
  * Heading copy is CMS-managed (Home Settings `partnersSection`); an unfilled
- * field is omitted. The logo rows are still static: the CMS has no partner
- * contract yet (see docs/backend/home-settings-handoff.md).
+ * field is omitted. The logo rows come from Clients classified `partner`
+ * (`clientDetails.clientType`), split by `clientDetails.row` and ordered by
+ * `menuOrder`. There is no static fallback: with no CMS partners the rows are
+ * omitted and the dark band, glow and heading remain.
  */
-export default function Partners({
+export default async function Partners({ copy }: { copy: PartnersCopy }) {
+  const locale = (await getLocale()) === "ar" ? "ar" : "en";
+  const { status, rows } = await getPartnerLogosSafe(locale);
+  return <PartnersView copy={copy} rows={rows} status={status} />;
+}
+
+/** Presentational half of `Partners` (also what the component tests render). */
+export function PartnersView({
   copy,
+  rows,
+  status,
 }: {
-  copy: { eyebrow: string | null; title: string | null; description: string | null };
+  copy: PartnersCopy;
+  rows: PartnerRows;
+  status: "ok" | "empty" | "error";
 }) {
+  const rowOne = rows.rowOne.map(toPartner);
+  const rowTwo = rows.rowTwo.map(toPartner);
 
   return (
-    <section className="relative overflow-hidden bg-ink py-16 text-white lg:py-[90px]">
+    <section
+      className="relative overflow-hidden bg-ink py-16 text-white lg:py-[90px]"
+      data-partners-status={status}
+    >
       <div
         aria-hidden
         className="pointer-events-none absolute top-0 left-1/2 h-[300px] w-[635px] -translate-x-1/2 bg-[radial-gradient(ellipse,rgba(0,188,212,0.13)_0%,rgba(0,188,212,0)_70%)] blur-[13px]"
@@ -128,15 +149,17 @@ export default function Partners({
         </Stagger>
       )}
 
-      <Reveal
-        className="relative mt-10 flex flex-col gap-9 lg:mt-[48px]"
-        distance={48}
-        blur={false}
-        amount={0.2}
-      >
-        <MarqueeRow partners={ROW_ONE} direction="left" />
-        <MarqueeRow partners={ROW_TWO} direction="right" />
-      </Reveal>
+      {(rowOne.length > 0 || rowTwo.length > 0) && (
+        <Reveal
+          className="relative mt-10 flex flex-col gap-9 lg:mt-[48px]"
+          distance={48}
+          blur={false}
+          amount={0.2}
+        >
+          {rowOne.length > 0 && <MarqueeRow partners={rowOne} direction="left" />}
+          {rowTwo.length > 0 && <MarqueeRow partners={rowTwo} direction="right" />}
+        </Reveal>
+      )}
 
       <style>{`
         .partners-marquee {
@@ -149,8 +172,8 @@ export default function Partners({
         .partners-track--left { animation: partners-left 40s linear infinite; }
         .partners-track--right { animation: partners-right 40s linear infinite; }
         .partners-marquee:hover .partners-track { animation-play-state: paused; }
-        @keyframes partners-left { from { transform: translateX(0); } to { transform: translateX(${-100 / MARQUEE_COPIES}%); } }
-        @keyframes partners-right { from { transform: translateX(${-100 / MARQUEE_COPIES}%); } to { transform: translateX(0); } }
+        @keyframes partners-left { from { transform: translateX(0); } to { transform: translateX(calc(-100% / var(--partners-copies))); } }
+        @keyframes partners-right { from { transform: translateX(calc(-100% / var(--partners-copies))); } to { transform: translateX(0); } }
         @media (prefers-reduced-motion: reduce) {
           .partners-track--left, .partners-track--right { animation: none; }
         }

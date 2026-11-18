@@ -87,7 +87,7 @@ describe("prefetch failure semantics", () => {
     await expect(server.prefetchClients(qc, "en")).rejects.toThrow();
     expect(qc.getQueryData(wpKeys.clients("en"))).toBeUndefined();
     stub.setScenario("ok");
-    await expect(server.prefetchClients(qc, "en")).resolves.toHaveLength(1);
+    await expect(server.prefetchClients(qc, "en")).resolves.toHaveLength(18);
   });
 
   it("the caller can tell a rejection from empty content", async () => {

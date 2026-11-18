@@ -227,12 +227,20 @@ export const INDUSTRY_BY_URI = /* GraphQL */ `
 
 export const CLIENTS = /* GraphQL */ `
   query Clients($language: LanguageCodeFilterEnum) {
-    clients(first: 100, where: { language: $language }) {
+    clients(
+      first: 100
+      where: { language: $language, orderby: [{ field: MENU_ORDER, order: ASC }] }
+    ) {
       nodes {
         id
         databaseId
         slug
         title
+        menuOrder
+        clientDetails {
+          clientType
+          row
+        }
         featuredImage {
           node {
             sourceUrl

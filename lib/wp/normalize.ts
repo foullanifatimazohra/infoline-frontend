@@ -280,6 +280,8 @@ type RawClient = {
   databaseId: number | null;
   slug: string | null;
   title: string | null;
+  menuOrder?: number | null;
+  clientDetails?: { clientType?: (string | null)[] | null; row?: (string | null)[] | null } | null;
   // The logo is the post featured image; the client name is the post title.
   featuredImage: Parameters<typeof normalizeImage>[0];
   translations?:
@@ -291,6 +293,15 @@ type RawClient = {
     | null;
 };
 
+/** ACF select/checkbox values arrive as `string[] | null`; drop blanks and non-strings. */
+function cleanStrings(v: unknown, lower: boolean): string[] {
+  if (!Array.isArray(v)) return [];
+  return v
+    .filter((x): x is string => typeof x === "string")
+    .map((x) => (lower ? x.trim().toLowerCase() : x.trim()))
+    .filter(Boolean);
+}
+
 export function normalizeClient(raw: RawClient | null): Client | null {
   if (!raw) return null;
   return {
@@ -299,6 +310,9 @@ export function normalizeClient(raw: RawClient | null): Client | null {
     slug: raw.slug ?? "",
     name: raw.title ?? "",
     logo: normalizeImage(raw.featuredImage),
+    menuOrder: typeof raw.menuOrder === "number" ? raw.menuOrder : null,
+    clientTypes: cleanStrings(raw.clientDetails?.clientType, true),
+    rows: cleanStrings(raw.clientDetails?.row, false),
     translations: (raw.translations ?? []).map((tr) => ({
       databaseId: tr.databaseId ?? 0,
       language: (tr.language?.code ?? "").toUpperCase(),

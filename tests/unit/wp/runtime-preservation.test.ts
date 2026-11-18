@@ -39,6 +39,7 @@ const WIRED_ROUTE_FILES = [
   // lib/contact-details helpers, which never touch the WP layer.
   "lib/site-settings.ts",
   "lib/clients.ts",
+  "components/sections/home/partners.tsx", // Partners: server loader over lib/clients (Slice 13)
   // Home Settings (hero, stats, section headings): one cached loader read by the Home sections.
   "lib/home-settings.ts",
   "components/sections/home-1/hero.tsx",
@@ -205,7 +206,7 @@ describe("WordPress infrastructure is reachable only from the wired route", () =
     });
 
     it("is confined to the Insights, Blog and Careers routes, the sitemap, Site Settings and their dedicated modules", () => {
-      for (const file of WIRED_ROUTE_FILES) expect(file, file).toMatch(/insights|blog|sitemap|site-settings|clients|\(site\)\/(page|home-1\/page|industries\/page|solutions\/page)|social-image|navigation|layout|contact|legal|privacy-policy|terms-and-conditions|careers|case-studies|industries|solutions|about|lib[/]home|what-we-do|home-1[/]hero/);
+      for (const file of WIRED_ROUTE_FILES) expect(file, file).toMatch(/insights|blog|sitemap|site-settings|clients|\(site\)\/(page|home-1\/page|industries\/page|solutions\/page)|social-image|navigation|layout|contact|legal|privacy-policy|terms-and-conditions|careers|case-studies|industries|solutions|about|lib[/]home|what-we-do|home-1[/]hero|home[/]partners/);
     });
 
     it("really reaches the WP layer (the allowance is not stale)", () => {
@@ -244,6 +245,7 @@ describe("WordPress infrastructure is reachable only from the wired route", () =
         "components/sections/home-1/clients.tsx",
         "components/sections/industries/clients.tsx",
         "components/sections/solutions/clients.tsx",
+        "components/sections/home/partners.tsx", // through lib/clients
         "components/sections/careers/vacancies.tsx", // type-only import of the loader
         "components/sections/careers/hero.tsx", // type-only import of lib/careers-page
         "components/sections/careers/capability.tsx", // type-only import of lib/careers-page

@@ -127,6 +127,9 @@ describe("defaults", () => {
       slug: "",
       name: "",
       logo: null,
+      menuOrder: null,
+      clientTypes: [],
+      rows: [],
       translations: [],
     });
     expect(normalizeClient(null)).toBeNull();
@@ -172,5 +175,24 @@ describe("company profile file size", () => {
 
   it("handles a null response", () => {
     expect(normalizeCompanyProfile(null).heading).toBeNull();
+  });
+});
+
+describe("normalizeClient: clientDetails and menuOrder", () => {
+  it("lowercases and trims clientType, trims row, drops blanks and non-strings", () => {
+    const c = normalizeClient({
+      menuOrder: 7,
+      clientDetails: { clientType: [" Partner ", "", null as never, "CLIENT"], row: [" 2 ", null] },
+    } as never)!;
+    expect(c.menuOrder).toBe(7);
+    expect(c.clientTypes).toEqual(["partner", "client"]);
+    expect(c.rows).toEqual(["2"]);
+  });
+
+  it("tolerates a null clientDetails and a non-numeric menuOrder", () => {
+    const c = normalizeClient({ menuOrder: "3", clientDetails: null } as never)!;
+    expect(c.menuOrder).toBeNull();
+    expect(c.clientTypes).toEqual([]);
+    expect(c.rows).toEqual([]);
   });
 });

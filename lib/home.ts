@@ -9,8 +9,8 @@ import { toServices } from "@/lib/solutions";
  * disagree. Nothing falls back to static content: no records means no section.
  *
  * Hero copy/CTAs/stats and the section headings come from lib/home-settings.ts.
- * Not CMS-driven (no contract yet): Why Trust, What Changes, Three Ways and the
- * Partners logos. See docs/backend/home-cms-handoff.md and home-settings-handoff.md.
+ * Not CMS-driven (no contract yet): Why Trust, What Changes and Three Ways.
+ * Partners logos come from lib/clients.ts (docs/backend/clients-partners-handoff.md).
  */
 
 export type HomeCapability = {

@@ -177,8 +177,17 @@ export type Client = {
   slug: string;
   name: string;
   logo: ImageField | null;
+  /** WordPress `menu_order` (CMS ordering). `null` when the CMS sends none. */
+  menuOrder: number | null;
   /**
-   * WPML translations of this record (`Client.translations`), each with its own
+   * `clientDetails.clientType`, lowercased and trimmed (`client`, `partner`).
+   * Empty when the Content Team has not classified the record.
+   */
+  clientTypes: string[];
+  /** `clientDetails.row`, trimmed. Only meaningful for partners (rows `1` and `2`). */
+  rows: string[];
+  /**
+   * Polylang translations of this record (`Client.translations`), each with its own
    * featured image. This is the only verified link between an Arabic client and
    * its English original; names are never compared.
    */

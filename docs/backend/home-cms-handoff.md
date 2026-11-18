@@ -15,7 +15,7 @@ Verified read-only against `https://cms.infoline.om/graphql` on 2026-11-11. Bran
 | 4 | What we do (capability cards) | **CMS** | `solutions` (title, `heroSupportingDescription`, icon, slug anchor) |
 | 5 | Industries rail | **CMS** | `industries` (title, `industryIntro`, featured image, slug anchor) |
 | 6 | What changes | Static editorial copy, no contract | `HomeV1.whatChanges` |
-| 7 | Partners | **Backend-blocked** | none; static logo files in `components/sections/home/partners.tsx` |
+| 7 | Partners | **CMS-wired (Slice 13)**, no partner records yet | Clients classified `partner` (`clientDetails.clientType`/`row`, `menuOrder`); see `clients-partners-handoff.md` |
 | 8 | Three ways | Static editorial copy, no contract | `HomeV1.threeWays` |
 | - | Section eyebrow / title / description of 2, 4, 5 | Static UI copy | no Homepage options page |
 

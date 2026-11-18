@@ -81,7 +81,7 @@ missing · **T** translation missing · **M** media missing.
    so the Arabic logo fallback (Arabic logo, else the English logo of the same WPML-linked record) is
    implemented and tested but has nothing to link. Content must link each AR client to its EN original in WPML;
    the frontend never matches by company name.
-10. **Partners (unchanged).** Still no Client/Partner field; the Home Partners band stays static. Not expanded.
+10. **Partners (unchanged).** Still no Client/Partner field; the Home Partners band stayed static at that time (wired to the Client partner classification in Slice 13, see `clients-partners-handoff.md`).
 
 ## Content Team outstanding
 

@@ -126,7 +126,7 @@ describe("content, EN and AR (verified against fixtures)", () => {
       expect((await api.getCaseStudies(locale)).items).toHaveLength(3); // the listing carries the full story fields
       expect((await api.getSolutions(locale)).items).toHaveLength(8); // synthetic services, per locale
       expect((await api.getIndustries(locale)).items).toHaveLength(6); // synthetic sectors, per locale
-      expect(await api.getClients(locale)).toHaveLength(1);
+      expect(await api.getClients(locale)).toHaveLength(18); // 1 client + 17 partner fixtures (one list, classified by clientDetails)
       expect(await api.getCareers(locale)).toHaveLength(1);
       expect(await api.getPosts(locale)).toHaveLength(1);
     }

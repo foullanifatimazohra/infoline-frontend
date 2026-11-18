@@ -7,6 +7,7 @@ import { getClientLogosSafe, toClientLogos } from "@/lib/clients";
 type Tr = { databaseId: number; language: string; logo: { src: string; alt: string } | null };
 const rec = (id: number, name: string, src: string | null, alt = "", translations: Tr[] = []) => ({
   id: `id${id}`, databaseId: id, slug: `s${id}`, name, logo: src ? { src, alt } : null, translations,
+  menuOrder: null as number | null, clientTypes: ["client"], rows: [] as string[],
 });
 
 beforeEach(() => {
@@ -35,7 +36,7 @@ describe("toClientLogos", () => {
   });
 });
 
-describe("toClientLogos — Arabic logo fallback through verified WPML translations", () => {
+describe("toClientLogos — Arabic logo fallback through verified Polylang translations", () => {
   const enLogo = { databaseId: 1, language: "EN", logo: { src: "https://cms/en.png", alt: "English alt text" } };
 
   it("prefers the Arabic record's own logo", () => {
@@ -43,7 +44,7 @@ describe("toClientLogos — Arabic logo fallback through verified WPML translati
     expect(out.map((l) => l.src)).toEqual(["https://cms/ar.png"]);
   });
 
-  it("falls back to the English logo of the SAME record (WPML translation) and keeps Arabic alt text", () => {
+  it("falls back to the English logo of the SAME record (Polylang translation) and keeps Arabic alt text", () => {
     const out = toClientLogos([rec(9, "سونكس", null, "", [enLogo])], "ar");
     expect(out).toEqual([{ id: "9", src: "https://cms/en.png", alt: "سونكس" }]);
   });
@@ -61,7 +62,7 @@ describe("toClientLogos — Arabic logo fallback through verified WPML translati
     expect(out).toEqual([]);
   });
 
-  it("never matches by name: a same-name English record without a WPML link gives nothing", () => {
+  it("never matches by name: a same-name English record without a Polylang link gives nothing", () => {
     // The English record exists and has a logo, but is not a translation of the Arabic one.
     const out = toClientLogos([rec(9, "Sonx", null, "", [])], "ar");
     expect(out).toEqual([]);

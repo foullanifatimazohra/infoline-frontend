@@ -192,7 +192,7 @@ describe("timeout and cancellation", () => {
   });
 
   it("a fast response is unaffected by the timeout", async () => {
-    await expect(api.getClients("en")).resolves.toHaveLength(1);
+    await expect(api.getClients("en")).resolves.toHaveLength(18);
   });
 
   it("caller cancellation rejects with the caller's reason, not a WpRequestError", async () => {

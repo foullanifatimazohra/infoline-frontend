@@ -441,9 +441,44 @@ const client = (locale, variant) => ({
   databaseId: locale === "ar" ? 20 : 10,
   slug: locale === "ar" ? "example-ministry-ar" : "example-ministry",
   title: T[locale].client,
+  menuOrder: 0,
+  clientDetails: { clientType: ["client"], row: null },
   featuredImage: variant === "full" ? img("client", T[locale].client) : null,
   translations: [],
 });
+
+/**
+ * Partners are Client records with `clientDetails.clientType = ["partner"]` and
+ * `row` "1" | "2" (the contract the Backend delivered). The live CMS has none
+ * yet, so these are contract-valid fixtures: 8 in row one and 9 in row two, the
+ * counts of the approved Figma frame. They ride along in the default `Clients`
+ * operation, exactly like the live CMS where both live on one post type.
+ */
+export const PARTNER_NAMES = [
+  ["Partner A1", "1"], ["Partner A2", "1"], ["Partner A3", "1"], ["Partner A4", "1"],
+  ["Partner A5", "1"], ["Partner A6", "1"], ["Partner A7", "1"], ["Partner A8", "1"],
+  ["Partner B1", "2"], ["Partner B2", "2"], ["Partner B3", "2"], ["Partner B4", "2"],
+  ["Partner B5", "2"], ["Partner B6", "2"], ["Partner B7", "2"], ["Partner B8", "2"],
+  ["Partner B9", "2"],
+];
+const partners = (locale, variant) =>
+  PARTNER_NAMES.map(([name, row], i) => {
+    const title = locale === "ar" ? `شريك ${i + 1}` : name;
+    return {
+      id: `partner-${locale}-${i}`,
+      databaseId: (locale === "ar" ? 5000 : 4000) + i,
+      slug: `partner-${locale}-${i}`,
+      title,
+      // Listed in reverse so the tests prove `menuOrder` (not list order) decides.
+      menuOrder: PARTNER_NAMES.length - i,
+      clientDetails: { clientType: ["partner"], row: [row] },
+      featuredImage: variant === "full" ? img(`partner-${i + 1}`, title) : null,
+      translations: [],
+    };
+  });
+
+/** Scenario name: Clients exist but none is classified as a partner (the live state today). */
+export const NO_PARTNERS = "no-partners";
 
 /* --------------------------------- Careers -------------------------------- */
 
@@ -718,6 +753,7 @@ export const NO_ARABIC_INSIGHTS = "arabic-insights-unpublished";
  * operation sees plain `full` data. Exercises logo layouts with many records.
  */
 export const MANY_CLIENTS = "many-clients";
+// (Partners ride along in the same `Clients` operation; see `NO_PARTNERS`.)
 
 /**
  * Terms are language-neutral in the live CMS (no per-language term records), so
@@ -2214,18 +2250,22 @@ const OPERATIONS = {
   Industries: (v, variant) => ({
     industries: list(variant === "empty" ? [] : industryList(localeOfLanguage(v), variant)),
   }),
-  Clients: (v, variant) => ({
-    clients: list(
-      variant === "empty"
-        ? []
-        : variant === MANY_CLIENTS
-          ? Array.from({ length: 18 }, (_, i) => {
-              const base = client(localeOfLanguage(v), "full");
-              return { ...base, id: `${base.id}-${i}`, databaseId: 100 + i, slug: `${base.slug}-${i}`, title: `${base.title} ${i + 1}` };
-            })
-          : [client(localeOfLanguage(v), variant)],
-    ),
-  }),
+  Clients: (v, variant) => {
+    if (variant === "empty") return { clients: list([]) };
+    const locale = localeOfLanguage(v);
+    // Scenarios are `full` data apart from what they name.
+    const shape = variant === MANY_CLIENTS || variant === NO_PARTNERS ? "full" : variant;
+    const clients =
+      variant === MANY_CLIENTS
+        ? Array.from({ length: 18 }, (_, i) => {
+            const base = client(locale, "full");
+            return { ...base, id: `${base.id}-${i}`, databaseId: 100 + i, slug: `${base.slug}-${i}`, title: `${base.title} ${i + 1}` };
+          })
+        : [client(locale, shape)];
+    // The live CMS serves both classifications from one list; `no-partners` mirrors it today.
+    const extra = variant === NO_PARTNERS ? [] : partners(locale, shape);
+    return { clients: list([...clients, ...extra]) };
+  },
   Hubs: (_v, variant) => hubs("en", variant),
   HomeSettings: (_v, variant) => homeSettings(variant),
   AboutPage: (_v, variant) => aboutPage(variant),
@@ -2279,6 +2319,7 @@ export function resolve(operation, variables, variant = "full") {
   const effective =
     (isInsightScenario(variant) && !INSIGHT_OPERATIONS.has(operation)) ||
     (variant === MANY_CLIENTS && operation !== "Clients") ||
+    (variant === NO_PARTNERS && operation !== "Clients") ||
     (variant === MANY_INDUSTRIES && operation !== "Industries") ||
     (variant === MANY_SOLUTIONS && operation !== "Solutions")
       ? "full"
