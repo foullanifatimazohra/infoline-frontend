@@ -1,6 +1,6 @@
 # Homepage CMS handoff (Slice 9)
 
-> **Update, Slice 10 (2026-11-18):** Hero copy/image/CTAs, the stats rail and the Clients / What we do / Industries / Partners headings are now CMS-managed through `homeSettings`. See [home-settings-handoff.md](home-settings-handoff.md). Rows 1, 1b and the section-copy row below are superseded; Partners logos, Why Trust, What Changes and Three Ways are unchanged.
+> **Update, Slice 10 (2026-11-18):** Hero copy/image/CTAs, the stats rail and the Clients / What we do / Industries / Partners headings are now CMS-managed through `homeSettings`. See [home-settings-handoff.md](home-settings-handoff.md). Rows 1, 1b and the section-copy row below are superseded; Why Trust, What Changes and Three Ways are unchanged. Partners logos: the `clientType`/`row`/`menuOrder` contract is live but unwired and no partner records exist yet (see the handoff above), so the Partners row below is no longer Backend-blocked.
 
 Verified read-only against `https://cms.infoline.om/graphql` on 2026-11-11. Branch `feature/home-2-redesign`.
 
