@@ -49,7 +49,7 @@ test.describe("Arabic 36px headings use the nearest Tajawal weight (Black 900, H
     ["/ar/case-studies", /تثبيت تشغيل مركز/, "900"],
     ["/ar/solutions", new RegExp(expectedSolutions("ar").heading), "900"],
     ["/ar/solutions", /أسئلة يطرحها المشترون/, "900"],
-    ["/ar/solutions", /ابنِ حلولاً موثوقة/, "900"],
+    ["/ar/solutions", new RegExp(expectedSolutions("ar").partner.heading), "900"], // CMS Partner CTA (stub)
   ] as const) {
     test(`${path}: ${text.source} → ${weight}`, async ({ page }) => {
       await page.goto(path);

@@ -11,6 +11,7 @@ import { careersFixture } from "../support/careers";
 import { scrollElementTo } from "../support/motion";
 import { expectedIndustries } from "../support/industries";
 import { expectedSolutions } from "../support/solutions";
+import { resolve as resolveStub } from "../../support/cms-stub/fixtures.mjs";
 
 /**
  * Real Next.js server rendering of /[locale]/insights and /[locale]/blog (both
@@ -900,7 +901,10 @@ for (const [scenario, status] of [
         }
         // The rest of the chrome is intact.
         await expect(page.locator("header img").first()).toBeVisible();
-        await expect(page.locator("main h1")).toHaveCount(1);
+        // The About hero headline is CMS-owned (no static fallback): with no menu data
+        // and no About content there is no h1, but the page body still renders.
+        await expect(page.locator("main")).toBeVisible();
+        await expect(page.locator("main h1")).toHaveCount(0);
       });
     }
   });
@@ -941,8 +945,18 @@ for (const [scenario, state] of [
         expect(asked.length).toBeGreaterThan(0);
         expect(asked.every((r) => r.scenario === scenario)).toBe(true);
 
-        await expect(page.locator("main h1")).toHaveCount(1); // the page chrome is always intact
-        await expect(page.locator("main h1")).toContainText(copy.hero.titleLead);
+        // The hero headline is the CMS hub heading (Slice 15): no CMS data, no h1 (no static fallback).
+        const hubs = resolveStub("Hubs", {}, "full").caseStudiesSettings as {
+          caseStudiesHub: { hubHeading: string };
+          caseStudiesHubAr: { hubHeadingAr: string };
+        };
+        const hubHeading = locale === "ar" ? hubs.caseStudiesHubAr.hubHeadingAr : hubs.caseStudiesHub.hubHeading;
+        if (state === "cms") {
+          await expect(page.locator("main h1")).toHaveCount(1);
+          await expect(page.locator("main h1")).toContainText(hubHeading);
+        } else {
+          await expect(page.locator("main h1")).toHaveCount(0);
+        }
 
         if (state === "cms") {
           await expect(page.locator("main article")).toHaveCount(3);
