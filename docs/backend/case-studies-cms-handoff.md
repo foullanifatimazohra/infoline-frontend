@@ -68,7 +68,7 @@ Hub: EN `hubHeading` is still the test value **`"AAA"`**, `hubHeadingAccent` is 
 None of this is a failed API integration: the fields exist, are queried and mapped, and render as soon as
 content is entered. Verified with isolated fixtures (see Tests).
 
-| id | lang | title | WPML pair | notes |
+| id | lang | title | Polylang pair | notes |
 | --- | --- | --- | --- | --- |
 | 10019 | EN | Six channels. One queue. One customer history **2** | none | duplicate of 9698 (title suffix `2`) |
 | 9698 | EN | Six channels. One queue. One customer history | none | all placeholders |
@@ -102,9 +102,9 @@ missing · **T** translation missing · **M** media missing.
    page does not filter).
 5. **No detail route.** Case studies have a CMS `uri` (`/case_studies/...`) but the frontend has no detail page,
    so chapters are not linked. Needs a product decision if per-case pages are wanted.
-6. **R/T – Clients (Slice 4 follow-up).** WPML `Client.translations` is empty for all 18 EN and both AR clients,
-   so the Arabic logo fallback (Arabic logo, else the English logo of the same WPML-linked record) is
-   implemented and tested but has nothing to link. Content must link each AR client to its EN original in WPML;
+6. **R/T – Clients (Slice 4 follow-up).** Polylang `Client.translations` is empty for all 18 EN and both AR clients,
+   so the Arabic logo fallback (Arabic logo, else the English logo of the same Polylang-linked record) is
+   implemented and tested but has nothing to link. Content must link each AR client to its EN original in Polylang;
    the frontend never matches by company name.
 7. **Partners (unchanged).** Wired to the Client partner classification in Slice 13, see `clients-partners-handoff.md`.
 8. **Unused locale keys.** `CaseStudiesPage.hero.titleLead/titleAccent` in `locales/*.json` are no longer used
@@ -130,14 +130,14 @@ missing · **T** translation missing · **M** media missing.
   contradict their own text (9501: `measure` says 74% to 77% but `before/after` are 74%/71%; "Months sustained
   above the 85% target" has `after: 85%`).
 - **Arabic**: 9654 and 9651 are English or template text; translate challenge, approach, results (including
-  the `measure` text of every result), CTA. WPML pairs look mismatched (EN "Service level up 26 points" is
+  the `measure` text of every result), CTA. Polylang pairs look mismatched (EN "Service level up 26 points" is
   paired with AR "Gen-AI chatbot deflection"; EN "A score that had not moved…" with AR "Cutting average handle
   time"). Verify the pairs.
 - **Related service** on every record (drives tag, service line and hero subtitle). AR records have none.
 - **Hero images** only if Design adds a slot (decision 2).
 - **Hub**: fill `hubIntro`, `ctaHeading`, `ctaDescription`, `ctaLabel`, `ctaUrl` in EN and AR (the closing band
   and hero intro stay hidden until then). Use a site path such as `/contact`.
-- **Clients**: see `clients-cms-handoff.md`; additionally link AR clients to their EN originals in WPML.
+- **Clients**: see `clients-cms-handoff.md`; additionally link AR clients to their EN originals in Polylang.
 
 ## Design approval required
 

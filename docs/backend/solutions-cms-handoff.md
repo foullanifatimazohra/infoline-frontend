@@ -6,7 +6,7 @@ Slice 14 integrates the contract the Backend delivered on 2026-11-15 (`Infoline_
 ## What is connected
 `/[locale]/solutions` and the rail of `/[locale]/solutions/managed-branch-retail` read the `solutions` listing
 (`getSolutions`, `lib/solutions.ts`, limit 50, not a design count) and the Solutions hub (`getHubs(locale).solutions`).
-Locale is the WPML `language` filter; Arabic is never filled from English (Arabic reads only the `solutionsHubAr` group).
+Locale is the Polylang `language` filter; Arabic is never filled from English (Arabic reads only the `solutionsHubAr` group).
 **Order is the Content Team's `menuOrder`**: the list query carries `where: { language, orderby: { field: MENU_ORDER, order: ASC } }`
 (one shared constant, `ORDER_BY_MENU_ORDER` in `lib/wp/queries.ts`). Nothing re-sorts on the client, so the catalogue, hero index,
 `#cat-<slug>` anchors, standalone-page rail and the Homepage "What we do" highlights always agree.

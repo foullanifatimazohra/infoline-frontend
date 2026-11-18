@@ -10,11 +10,11 @@ else record title. Sections are omitted (no static fallback) when the CMS return
 
 ## Slice 5 corrections
 - **Arabic logos.** An Arabic client with no logo of its own now uses the English logo of the **same** record,
-  reached only through the WPML relationship (`Client.translations`, language EN, with a featured image). Alt
+  reached only through the Polylang relationship (`Client.translations`, language EN, with a featured image). Alt
   text stays the Arabic record's own (media alt, else its Arabic title); no English text is borrowed; names are
   never compared. **Blocker:** `translations` is empty for all 18 EN and both AR clients (verified 2026-11-11),
   so nothing links today and /ar still shows no client section. Content must link each AR client to its EN
-  original in WPML.
+  original in Polylang.
 - **Home layout.** Up to 10 logos (the Figma count) keep the original static single row (one nowrap row from
   lg, wrapping only below lg as originally built). More than 10 stay on **one** row as the site's existing logo
   ticker at the Figma logo height (88px); logos are neither shrunk nor wrapped onto extra rows. The Slice 4
@@ -36,8 +36,8 @@ EN: 18 published. AR: 2 published (`سونكس` id 9673, `سونت` id 9672), **
 Every EN logo has empty media alt text (frontend falls back to the record title).
 
 ## Content Team pending
-- **AR logos**: Arabic records have no featured image and no WPML link to the English records, so /ar
-  shows no client section. Either upload Arabic logos or link AR to EN in WPML (the frontend then reuses the
+- **AR logos**: Arabic records have no featured image and no Polylang link to the English records, so /ar
+  shows no client section. Either upload Arabic logos or link AR to EN in Polylang (the frontend then reuses the
   English logo automatically). Logos are never matched by name.
 - **Alt text** for all 18 media items.
 - **Low-resolution logos** (<= 151px wide, rendered up to ~135-176px): all 18. Smallest: 86x44

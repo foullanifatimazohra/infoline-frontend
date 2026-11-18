@@ -1,5 +1,7 @@
 # Full CMS Integration: Consolidated Coverage, QA and Handoff
 
+**Final update 2026-11-18 at HEAD `3358053` (Slices 10–15 complete, release-readiness verified): Personal Preview verdict is NO-GO. Start at section 0.**
+
 Branch `feature/home-2-redesign`. Originally audited at `b80fd3e` (nine local CMS slices, report commit `9794602`); refreshed after Frontend Stabilization at `08eb04d`. Production CMS `https://cms.infoline.om/graphql`, read-only.
 Audit date 2026-11-11; refreshed after `08eb04d` (documentation-only update, no new CMS probes). No deployment, push, merge, CMS write, environment change or source change was made. No form was submitted.
 
@@ -24,13 +26,115 @@ Related documents: [home](../backend/home-cms-handoff.md) · [solutions](../back
 
 ---
 
+## 0. Final status (Slices 10–15, HEAD `3358053`, 2026-11-18)
+
+This section is the current summary and supersedes the older counts and status text further down wherever they disagree. Production CMS `https://cms.infoline.om/graphql` was read-only; nothing was pushed, merged or deployed, and no form was submitted.
+
+### 0.1 Personal Preview readiness: **NO-GO**
+
+The frontend is technically ready: every delivered Backend contract is wired and tested. The live CMS is not: Homepage, About and Careers settings are entirely empty, hub headings are the test values `AAA` / `BBB`, Solutions and Industries editorial fields, `menuOrder`, case-study `approachRows` and `unit` are empty, and there are no Arabic client logos. By design there is no static fallback, so a Preview built now would show an empty Home hero and no `h1` on About, Solutions and Case Studies. **Do not replace the existing Personal Preview until the P0 content in 0.5 is entered, or the PM explicitly approves the known gaps (PM-08).** Technical correctness alone is not sufficient.
+
+### 0.2 Page-by-page integration status
+
+Legend: **Connected** (frontend wired to a delivered contract) · **Partial** · **Static (PM-04)** intentionally static, not to be converted without PM authorization · **Backend blocked** · **Content pending** (contract works, live fields empty or placeholder; this is not a frontend defect).
+
+| Page / area | Frontend wiring | Live CMS content | Slice / notes |
+|---|---|---|---|
+| Home: hero, stats, section headings | Connected | Content pending (all `homePage` / `homePageAr` leaves empty) | Slice 10; hero frame renders with no copy until filled |
+| Home: Clients, Solutions, Industries | Connected | Content pending | AR has no client logos; AR Solutions 3 of 8, Industries 3 of 7 |
+| Home: Partners | Connected | Content pending (no partner classification or order) | Slice 13 (`clientType`, `row`, `menuOrder`) |
+| Home: Why Trust, What Changes, Three Ways | Static (PM-04) | n/a | Locale files by decision |
+| About: nine sections | Connected | Content pending (all `aboutPage` / `aboutPageAr` leaves empty) | Slice 11; no `h1` until the hero title is filled |
+| About: Company Profile documents | Connected | Content pending (one test PDF in both slots) | Slice 8 |
+| Careers: page settings | Connected | Content pending (empty) | Slice 12 |
+| Careers: vacancies, Apply | Connected; Apply intentionally disabled | Content pending (placeholders; AR 2 records) | No application destination (PM-02) |
+| Solutions: catalogue, records, hero, family / headline / summary, Partner CTA, FAQ | Connected | Content pending (hub and editorial fields empty; `menuOrder` unset) | Slice 14; no `h1` until hub hero is filled |
+| Solutions: Managed Branch & Retail | Partial (catalogue renders a published record; page body static, EN only) | Content pending (record not created) | BE-08 page body remains |
+| Industries: cards, icons, hero, differ, FAQ | Connected (`differ.items` fetched, not rendered) | Content pending (`BBB` heading, no headlines or icons, duplicate record) | Slice 14/15; Designer decision on list slot |
+| Case Studies: listing, content, approach rows, units, headings, ordering | Connected | Content pending (`AAA` heading, no rows, units or order; `[...]` templates) | Slice 15; no `h1` until the hub heading is a real value |
+| Header, Footer, Legal strip, contact details, social | Connected | Content pending (footer links to section roots; vendor link lacks `?route=vendor`) | Slices 1–3 |
+| Legal pages | Connected | Content pending (Arabic needs client approval) | |
+| Insights, Blog | Connected for `insights`; Blog static posts + CMS `posts` (0 live) | Content pending (AR 0 insights) | Editorial sections static (PM-04) |
+| Per-page SEO title / description | Static (PM-04) | n/a | |
+| Contact form | Connected to the submissions API, disabled by guard | n/a | FE-05: service list is static |
+
+### 0.3 Backend contracts: delivered versus open
+
+| Contract | Status |
+|---|---|
+| BE-01, BE-02, BE-03 (Homepage Settings: hero, stats, section headings) | **Delivered, integrated (Slice 10).** Why Trust / What Changes / Three Ways remain static by PM-04 |
+| BE-05 (About Settings) | **Delivered, integrated (Slice 11)** |
+| BE-06 (Careers Settings) | **Delivered, integrated (Slice 12)** |
+| BE-04 (Partner classification, `row`) and BE-15 (`menuOrder`) | **Delivered, integrated (Slices 13–15)** |
+| BE-08, BE-09, BE-11 (Solutions and Industries fields, FAQ / CTA groups) | **Delivered 2026-11-15, integrated (Slice 14)** |
+| BE-10 (Case Studies `approachRows`, `unit`, hub heading accent) | **Delivered 2026-11-15, integrated (Slice 15)** |
+| BE-07 (`translations` populated and exposed) | Open: Polylang relations are empty for all clients (data or configuration to confirm) |
+| BE-12 (CORS, SVG icons only), BE-13 (Turnstile), BE-14 (reading time, author, `posts`), BE-16 (case-study filter) | Open, unchanged |
+| Managed Branch & Retail page body | Open (BE-08 remainder) |
+
+No Frontend or Backend defect is currently open for a delivered contract. Everything in 0.5 is **content**, not code.
+
+### 0.4 Frontend decisions and findings from the final verification
+
+- **No `h1` without CMS content (decision needed, PM/Designer):** About, Solutions and Case Studies render no `h1` while their CMS headline is empty or the CMS errors. This is the documented no-fallback behaviour, but it is an accessibility and SEO risk on any build that reads the current live CMS. Options: accept until content lands, or add a minimal accessible fallback heading.
+- **Test expectations updated in `3358053`:** the Arabic Partner CTA heading, the About hero `h1` and the Case Studies hero `h1` are CMS-owned, so the tests now derive them from the CMS stub and assert no `h1` when the CMS is empty or errored. These were outdated expectations, not rendering regressions. The About case predates `33ad1c5`; the Case Studies case came with Slice 15 (`1cf73ac`). No application code changed.
+- **`band-video`:** the failure in the Slice 15 report could not be reproduced (16/16 in isolation and in the full suite); treated as load-related timing.
+- **Not verified:** a literal `33ad1c5` baseline run was not possible (a worktree cannot share `node_modules`); the baseline conclusions come from git history.
+
+### 0.5 Content Team actions by page
+
+Detail stays in the slice handoffs; item IDs (CT-xx) are in section D. English and Arabic are separate groups and Arabic is never filled from English.
+
+| Page | Minimum content for a reviewable Preview (P0) | Reference |
+|---|---|---|
+| Home | Fill `homePage` and `homePageAr`: hero (headline, description, **own image per language**, alt, two CTAs with label and URL), four verified stats, section headings. Classify and order Partners (`clientType`, `row`, `menuOrder`) | [home-settings](../backend/home-settings-handoff.md), [clients-partners](../backend/clients-partners-handoff.md), CT-06 |
+| About | Fill `aboutPage` and `aboutPageAr` (all nine sections); replace the test Company Profile PDFs | [about-page](../backend/about-page-handoff.md), CT-04 |
+| Careers | Fill `careersPage` and `careersPageAr`; replace vacancy placeholders; complete Arabic vacancy fields | [careers-page](../backend/careers-page-handoff.md), CT-11 |
+| Solutions | Family, headline, summary, icon and `menuOrder` on every record; hub hero, Partner CTA and FAQ (EN and AR); create the Managed Branch & Retail record; fix CTA URLs | [solutions](../backend/solutions-cms-handoff.md), CT-03, CT-07 |
+| Industries | Headline, icon and `menuOrder`; replace the `BBB` hub heading; hub hero lead / accent / intro, differ, FAQ, CTA; remove the duplicate record; fix CTA URLs (CMS host; 5 of 7 point at one record) | [industries](../backend/industries-cms-handoff.md), CT-01..03 |
+| Case Studies | Replace the `AAA` hub heading and fill accent, intro and CTA; `approachRows`, `unit` and `menuOrder` on every record; remove `[...]` templates and duplicates | [case-studies](../backend/case-studies-cms-handoff.md), CT-02, CT-10 |
+| Clients (all pages) | Arabic logos or Polylang links from each Arabic client to its English original; alt text; remove duplicates | [clients](../backend/clients-cms-handoff.md), CT-08, CT-09 |
+| Header / Footer / Legal | Footer link targets, vendor link `?route=vendor`; client approval of Arabic legal text | CT-03, CT-16 |
+| Insights / Blog | Arabic insights; approve the featured article | CT-17 |
+| All | Remove placeholder and demo records and images; complete Arabic translations (Solutions 3 of 8, Industries 3 of 7, Careers 2, Insights 0) | CT-08, CT-12 |
+
+### 0.6 Unresolved design decisions and known visual differences
+
+- **Industries `differ.items`:** fetched, not rendered; the approved frame has a heading and paragraph only. Designer must approve a list slot (row 17).
+- **Case Studies:** no Figma reference for the result `unit` placement and the labelled approach rows; the `before` value and `heroImage` have no slot (DS-08). Not a failure.
+- **Clients / Partners:** known visual differences versus the approved frames are tracked in [clients-partners-handoff](../backend/clients-partners-handoff.md) (evidence section) and DS-04 / DS-07; they are reported separately from regressions and were not re-evaluated here.
+- **DS-02 / DS-10:** CMS-driven counts versus approved layouts (Solutions 8 vs nine, Home Industries rail at 8+ records) remain open.
+- **Parity claims:** none made for sections without reference frames. The Figma-diff suite (`npm run test:visual`) was **not** executed in this verification.
+
+### 0.7 Final verification results (HEAD `3358053`, local CMS stub, isolated build)
+
+| Check | Result |
+|---|---|
+| Unit (Vitest) | **1,592 passed** (86 files), 0 failed |
+| TypeScript (`npm run typecheck`) | clean |
+| ESLint | **0 errors**, 7 warnings (`no-img-element` in test files) |
+| Playwright (chromium + cms-scenarios, 2 workers) | **901 passed, 11 skipped, 0 failed** (the 11 skips are intentional spec skips) |
+| Live CMS probes | read-only; confirm the empty and placeholder content in 0.1 and 0.5 |
+| Not performed | Figma-diff suite, live Preview QA, real form submissions, Turnstile, email delivery |
+
+### 0.8 Conditions for the next Preview verification
+
+1. Content Team has entered the P0 items in 0.5 (or PM-08 approves the known gaps in writing).
+2. PM has decided the no-`h1` behaviour (0.4) and PM-04 scope.
+3. Re-run the read-only live probes and confirm the Home, About and Careers groups, hub headings, `menuOrder` and Arabic coverage are populated.
+4. On the release SHA, re-run lint, typecheck, Vitest and the full Playwright suite (chromium + cms-scenarios) with the isolation guard on.
+5. Deploy the candidate with forms disabled (`NEXT_PUBLIC_DISABLE_FORM_SUBMISSIONS=true`), no Turnstile and `CMS_ISOLATED` unset, then run live Preview QA: EN and AR, RTL, 1440 and 390, CTA navigation, reduced motion, video and console errors.
+6. Designer pass on the open decisions in 0.6, with real content.
+
+---
+
 ## A. Executive summary
 
 - **Engineering is complete only for what the CMS can currently express.** Every CMS contract that exists today is wired, tested against a CMS stub, and read-checked against live data. The remaining gaps are mostly *missing WordPress contracts*, not frontend work.
-- **Large parts of the site cannot be CMS-managed yet.** About (9 of 10 sections), Careers page body (5 of 6), Homepage (hero, stats, Why Trust, What Changes, Partners, Three Ways), and the FAQ / CTA / editorial blocks on Solutions and Industries have no WordPress source. They render approved copy from `locales/*.json`.
+- **Update (Slices 10–15):** Homepage, About and Careers page bodies, Partners, and the Solutions / Industries / Case Studies hub, FAQ, CTA and editorial fields are now wired to delivered contracts. Only the PM-04 editorial blocks (Why Trust, What Changes, Three Ways, Insights editorial sections, per-page SEO) and the Managed Branch & Retail page body remain static. The matrix and tables in sections B and C describe the state at `b80fd3e` except where marked updated.
 - **Live CMS content is not launch-grade.** Public pages would currently show a test heading `BBB` on Industries, a duplicate "…2" industry and case study, pillar copy copied across Solutions, `DEMO`-tagged images, CTA buttons pointing to the CMS host or to `/solutions/<pillar>/` URLs that 404, and one test PDF in both About download slots. Arabic has 3 of 8 solutions, 3 of 7 industries, 2 of 18 clients (no logos) and 0 Insights.
-- **Three independent dimensions must not be confused:** code (done for existing contracts), contracts (Backend pending), content (Content Team pending). Deployment (IT) is a fourth: nothing from the nine slices is deployed anywhere.
-- **Verdict:** ENGINEERING PARTIAL (complete for existing contracts) · BACKEND BLOCKED · CONTENT PENDING · **NOT PRODUCTION READY**. See section K.
+- **Three independent dimensions must not be confused:** code (done for every delivered contract), contracts (BE-01…06, BE-08…11 and BE-15 delivered; BE-07, BE-12…14, BE-16 open), content (Content Team pending). Deployment (IT) is a fourth: nothing from Slices 1–15 is deployed; the Personal Preview is older.
+- **Verdict (final, `3358053`):** engineering complete for all delivered contracts · remaining Backend items listed in 0.3 · **CONTENT PENDING** · Personal Preview **NO-GO** (section 0.1) · **NOT PRODUCTION READY**. See section K.
 
 Corrections to inherited statements, found while verifying:
 
@@ -42,21 +146,21 @@ Corrections to inherited statements, found while verifying:
 
 ## B. Full website integration coverage matrix
 
-Legend. Status (primary first; further relevant statuses follow): `CONNECTED` mounted UI consumes CMS data · `PARTIAL` some elements CMS, others static · `BACKEND_BLOCKED` no WordPress contract · `CONTENT_PENDING` contract works, live content missing or wrong · `FRONTEND_DEFECT` · `NOT_APPLICABLE` (no business content).
+Legend. Status (primary first; further relevant statuses follow): `CONNECTED` mounted UI consumes CMS data · `PARTIAL` some elements CMS, others static · `BACKEND_BLOCKED` no WordPress contract · `STATIC_PM04` intentionally static until PM-04 (not to be converted without PM authorization) · `CONTENT_PENDING` contract works, live content missing or wrong · `FRONTEND_DEFECT` · `NOT_APPLICABLE` (no business content).
 Verification: **U** unit test (Vitest) · **E** Playwright against CMS stub · **L** read-only live CMS probe 2026-11-11 · **C** code read only · **N** not verified here. "CONNECTED" was granted only after confirming that the mounted component receives CMS data (page passes the loader result, or the component calls the loader), not because a loader exists.
 Owner: BE Backend · CT Content Team · FE Frontend · DS Designer · IT IT/DevOps · PM PM/Client.
 
 | # | Page | Section | CMS source | Status | Contract gap | Content gap | Verification | Owner |
 |---|------|---------|------------|--------|--------------|-------------|--------------|-------|
-| 1 | Home | Hero (headline, copy, CTAs, photo) | none (`HomeV1.hero`) | BACKEND_BLOCKED | BE-01 | n/a | C, E | BE |
-| 2 | Home | Hero stats rail (22 yrs, 68, 400+, 6M+) | none | BACKEND_BLOCKED, CONTENT_PENDING | BE-02 | figures unverified (CT-06) | C, E | BE |
-| 3 | Home | Clients logos | `clients` | CONNECTED, CONTENT_PENDING | order/type: BE-04 | AR no logos, no WPML link, alt text, low-res, duplicates | U, E, L | CT |
-| 4 | Home | Why Trust | none (`HomeV1.whyTrust`) | BACKEND_BLOCKED | BE-03 (scope decision PM-04) | n/a | C | BE |
-| 5 | Home | What we do | `solutions` (title, summary, icon) | PARTIAL, CONTENT_PENDING | section copy: BE-03 ("Eight capabilities" wrong when count is not 8) | identical summaries, AR 3/8 | U, E, L | BE |
-| 6 | Home | Industries rail | `industries` | PARTIAL, CONTENT_PENDING (clip fixed, FE-02 resolved; large-count design review DS-10) | section copy: BE-03 | duplicate EN record, AR 3/7, AR placeholder images | U, E, L | FE |
-| 7 | Home | What changes | none | BACKEND_BLOCKED | BE-03 (PM-04) | n/a | C, E | BE |
-| 8 | Home | Partners marquee | none (static logo files) | BACKEND_BLOCKED | BE-04 | partner logos to classify (CT) | C, U | BE |
-| 9 | Home | Three ways | none | BACKEND_BLOCKED | BE-03 (PM-04) | n/a | C | BE |
+| 1 | Home | Hero (headline, copy, CTAs, photo) | `homeSettings.homePage(Ar).hero` | CONNECTED, CONTENT_PENDING (Slice 10) | BE-01 delivered | all hero fields empty; AR needs its own image | U, E, L | CT |
+| 2 | Home | Hero stats rail | `homeSettings` `stats` / `statsAr` | CONNECTED, CONTENT_PENDING (Slice 10) | BE-02 delivered | empty; figures need Client verification (CT-06) | U, E, L | CT |
+| 3 | Home | Clients logos | `clients` | CONNECTED, CONTENT_PENDING | BE-04 delivered | AR no logos, no Polylang link, alt text, low-res, duplicates | U, E, L | CT |
+| 4 | Home | Why Trust | none (`HomeV1.whyTrust`) | STATIC_PM04 | none until PM-04 | n/a | C | PM |
+| 5 | Home | What we do | `solutions` + `whatWeDoSection` heading | CONNECTED, CONTENT_PENDING (Slice 10, 14) | BE-03 delivered | section heading empty; identical summaries; AR 3/8 | U, E, L | CT |
+| 6 | Home | Industries rail | `industries` + `industriesSection` heading | CONNECTED, CONTENT_PENDING (FE-02 resolved; large-count design review DS-10) | BE-03 delivered | heading empty; duplicate EN record; AR 3/7, AR placeholder images | U, E, L | CT |
+| 7 | Home | What changes | none | STATIC_PM04 | none until PM-04 | n/a | C, E | PM |
+| 8 | Home | Partners marquee | `clients` (`clientType`, `row`, `menuOrder`) + `partnersSection` heading | CONNECTED, CONTENT_PENDING (Slice 13) | BE-04 delivered | no partner records classified or ordered; band hidden | U, E, L | CT |
+| 9 | Home | Three ways | none | STATIC_PM04 | none until PM-04 | n/a | C | PM |
 | 10 | Solutions | Hero (index rail + copy) | `solutions` titles + hub `hero` | CONNECTED, CONTENT_PENDING (Slice 14) | BE-08 delivered 2026-11-15 | hub hero empty EN and AR; no h1 until filled | U, E, L | CT |
 | 11 | Solutions | Catalogue cards | `solutions` (`serviceFamily`, `serviceHeadline`, `serviceSummary`, `menuOrder`) | CONNECTED, CONTENT_PENDING (icons fixed for PNG, FE-01 resolved) | BE-08 delivered | family/headline/summary empty, `menuOrder` unset, pillar copy on 7 EN + 3 AR, same photo/icon, AR no photo, CTA URLs 404 | U, E, L | CT |
 | 12 | Solutions | Managed Branch & Retail page | none (static, EN only); catalogue renders a published CMS record dynamically (Slice 14) | BACKEND_BLOCKED (page body) | BE-08 (record published by Content, page body fields) | no Arabic, record not yet published | C, E | BE |
@@ -65,29 +169,29 @@ Owner: BE Backend · CT Content Team · FE Frontend · DS Designer · IT IT/DevO
 | 15 | Solutions | Clients | `clients` | CONNECTED, CONTENT_PENDING | BE-04 | same as #3 | U, E, L | CT |
 | 16 | Industries | Hero | `industries` + hub `hubIntro`, `hubHeadingLead/Accent` | CONNECTED, CONTENT_PENDING (Slice 14) | BE-09 delivered | headline pair and `hubIntro` empty EN and AR | U, E, L | CT |
 | 17 | Industries | "How does CX differ" block | hub `differ` | CONNECTED, CONTENT_PENDING (Slice 14; Slice 15: `items` mapped but not rendered, no approved list slot, Designer approval required) | BE-11 delivered | empty EN and AR; block hidden | U, E, L | CT |
-| 18 | Industries | Sectors (cards) | `industries` (`industryHeadline`, `sectorIcon`, `menuOrder`) + hub heading | CONNECTED, CONTENT_PENDING (Slice 14) | BE-09 delivered | headline/icon empty, `menuOrder` unset, `BBB` heading, duplicate record, 10 CTA URLs on CMS host, AR 3/7, WPML mismatch | U, E, L | CT |
+| 18 | Industries | Sectors (cards) | `industries` (`industryHeadline`, `sectorIcon`, `menuOrder`) + hub heading | CONNECTED, CONTENT_PENDING (Slice 14) | BE-09 delivered | headline/icon empty, `menuOrder` unset, `BBB` heading, duplicate record, 10 CTA URLs on CMS host, AR 3/7, Polylang mismatch | U, E, L | CT |
 | 19 | Industries | Closing CTA band | hub `cta*` | CONNECTED, CONTENT_PENDING | none | all hub CTA fields empty, band hidden | U, E, L | CT |
 | 20 | Industries | FAQ | hub `faq` | CONNECTED, CONTENT_PENDING (Slice 14) | BE-11 delivered | empty EN and AR; section hidden | U, E, L | CT |
 | 21 | Industries | Clients | `clients` | CONNECTED, CONTENT_PENDING | BE-04 | same as #3 | U, E, L | CT |
 | 22 | Case Studies | Hero (headline + intro + movement rows) | hub `hubHeading` + `hubHeadingAccent`, hub intro, `caseStudies` | CONNECTED, CONTENT_PENDING (Slice 15) | BE-10 delivered | headline accent, hub intro empty; `hubHeading` is still the test value "AAA"; rows need real `featuredResult` + `resultMetric` | U, E, L | CT |
-| 23 | Case Studies | Chapters | `caseStudies` (`approachRows`, `results[].unit`, `menuOrder`) | CONNECTED, CONTENT_PENDING (Slice 15) | BE-10 and `menuOrder` delivered | `approachRows`, `unit` and `menuOrder` empty on every record; templates `[...]`, duplicates, AR English/templates, WPML mismatch | U, E, L | CT |
+| 23 | Case Studies | Chapters | `caseStudies` (`approachRows`, `results[].unit`, `menuOrder`) | CONNECTED, CONTENT_PENDING (Slice 15) | BE-10 and `menuOrder` delivered | `approachRows`, `unit` and `menuOrder` empty on every record; templates `[...]`, duplicates, AR English/templates, Polylang mismatch | U, E, L | CT |
 | 24 | Case Studies | Closing CTA band | hub `cta*` | CONNECTED, CONTENT_PENDING | none | hub CTA fields empty, `hubHeading` = "AAA" | U, E, L | CT |
-| 25 | About | Hero | none | BACKEND_BLOCKED | BE-05 | n/a | C, E | BE |
-| 26 | About | Who we are | none | BACKEND_BLOCKED | BE-05 | n/a | C | BE |
-| 27 | About | Accountability | none | BACKEND_BLOCKED | BE-05 | n/a | C | BE |
-| 28 | About | Scale | none | BACKEND_BLOCKED, CONTENT_PENDING | BE-05 | Lorem Ipsum heading/description; figures need Client sources (CT-05) | C | BE |
-| 29 | About | Credentials | none | BACKEND_BLOCKED, CONTENT_PENDING | BE-05 | placeholder content (PQA-012) | C | BE |
-| 30 | About | Vision | none | BACKEND_BLOCKED | BE-05 | n/a | C | BE |
-| 31 | About | Capability | none | BACKEND_BLOCKED | BE-05 | n/a | C | BE |
-| 32 | About | Leadership | none | BACKEND_BLOCKED | BE-05 | board content (PM/Client) | C | BE |
+| 25 | About | Hero | `aboutSettings.aboutPage(Ar)` | CONNECTED, CONTENT_PENDING (Slice 11) | BE-05 delivered | all fields empty; no h1 until the hero title is filled | U, E, L | CT |
+| 26 | About | Who we are | `aboutSettings.aboutPage(Ar)` | CONNECTED, CONTENT_PENDING (Slice 11) | BE-05 delivered | all fields empty | U, E, L | CT |
+| 27 | About | Accountability | `aboutSettings.aboutPage(Ar)` | CONNECTED, CONTENT_PENDING (Slice 11) | BE-05 delivered | all fields empty | U, E, L | CT |
+| 28 | About | Scale | `aboutSettings.aboutPage(Ar)` | CONNECTED, CONTENT_PENDING (Slice 11) | BE-05 delivered | all fields empty; figures need Client sources (CT-05) | U, E, L | CT |
+| 29 | About | Credentials | `aboutSettings.aboutPage(Ar)` | CONNECTED, CONTENT_PENDING (Slice 11) | BE-05 delivered | all fields empty | U, E, L | CT |
+| 30 | About | Vision | `aboutSettings.aboutPage(Ar)` | CONNECTED, CONTENT_PENDING (Slice 11) | BE-05 delivered | all fields empty | U, E, L | CT |
+| 31 | About | Capability | `aboutSettings.aboutPage(Ar)` | CONNECTED, CONTENT_PENDING (Slice 11) | BE-05 delivered | all fields empty | U, E, L | CT |
+| 32 | About | Leadership | `aboutSettings.aboutPage(Ar)` | CONNECTED, CONTENT_PENDING (Slice 11) | BE-05 delivered | all fields empty; board content (PM/Client) | U, E, L | CT |
 | 33 | About | Company documents | `aboutSettings.companyProfile(Ar)` | CONNECTED, CONTENT_PENDING | none | one test PDF in both slots | U, E, L | CT |
-| 34 | About | Closing CTA | none | BACKEND_BLOCKED | BE-05 | n/a | C | BE |
-| 35 | Careers | Hero | none | BACKEND_BLOCKED | BE-06 | n/a | C | BE |
-| 36 | Careers | Capability | none | BACKEND_BLOCKED | BE-06 | n/a | C | BE |
-| 37 | Careers | Learn / Why join | none (`benefits[]` unsplittable) | BACKEND_BLOCKED | BE-06 | n/a | C, E | BE |
-| 38 | Careers | Traits | none | BACKEND_BLOCKED | BE-06 | n/a | C | BE |
+| 34 | About | Closing CTA | `aboutSettings.aboutPage(Ar)` | CONNECTED, CONTENT_PENDING (Slice 11) | BE-05 delivered | all fields empty | U, E, L | CT |
+| 35 | Careers | Hero | `careersSettings.careersPage(Ar)` | CONNECTED, CONTENT_PENDING (Slice 12) | BE-06 delivered | empty | U, E, L | CT |
+| 36 | Careers | Capability | `careersSettings` | CONNECTED, CONTENT_PENDING (Slice 12) | BE-06 delivered | empty | U, E, L | CT |
+| 37 | Careers | Learn / Why join | `careersSettings` benefits | CONNECTED, CONTENT_PENDING (Slice 12) | BE-06 delivered | empty | U, E, L | CT |
+| 38 | Careers | Traits | `careersSettings` traits | CONNECTED, CONTENT_PENDING (Slice 12) | BE-06 delivered | empty | U, E, L | CT |
 | 39 | Careers | Vacancies | `careers` | CONNECTED, CONTENT_PENDING | none | placeholders on 4 records, AR 2 records missing location/discipline; Apply disabled (no destination) | U, E, L | CT |
-| 40 | Careers | Closing CTA ("Don't see your fit?") | none | BACKEND_BLOCKED | BE-06 | Talent Network destination (PM-02) | C | BE |
+| 40 | Careers | Closing CTA ("Don't see your fit?") | `careersSettings` | CONNECTED, CONTENT_PENDING (Slice 12) | BE-06 delivered | empty; Talent Network destination (PM-02) | U, E, L | CT |
 | 41 | Blog / Insights | Insights page: Formats cards | `insights` | CONNECTED, CONTENT_PENDING | reading time: BE-14 | AR has 0 insights (empty state, no static) | U, E, L | CT |
 | 42 | Blog / Insights | Insights page: Hero, Callout, Themes, Proof, Featured proof, CTA | none (editorial locale copy) | BACKEND_BLOCKED | PM-04 scope decision | AR CTA labels are English placeholders (PQA-010) | C, E | PM |
 | 43 | Blog / Insights | Blog listing (`/blog`) | `insights` (article type) | CONNECTED, CONTENT_PENDING | none | featured article not approved; Figma needs 6 cards (PQA-017) | U, E | CT |
@@ -107,6 +211,8 @@ Owner: BE Backend · CT Content Team · FE Frontend · DS Designer · IT IT/DevO
 | 57 | SEO / Settings | Sitemap (insights entries) | `insights` + static routes | PARTIAL | BE-14 (BLK-3 confirm) | CMS blog posts absent | U | BE |
 
 ### Coverage percentages and denominators
+
+> **Superseded by section 0.2.** The counts below were computed at `b80fd3e` (before Slices 10–15), are kept for history and were not recomputed.
 
 Computed from the matrix above by primary status (first status in the cell). Row 47 is `NOT_APPLICABLE` and excluded from the CMS-scope denominator.
 
@@ -128,6 +234,8 @@ These percentages measure *wiring coverage*, not content readiness. Only the "ex
 
 ### Remaining static business-content sources (should be CMS-managed, or explicitly decided otherwise)
 
+> **Update (Slices 10–15):** the Homepage hero/stats, Partners, About body and Careers body rows below are now CMS-driven (see 0.2). Still static: Why Trust / What Changes / Three Ways, the Insights editorial sections and Blog static posts, per-page SEO (PM-04), the Managed Branch & Retail body, and the contact service list (FE-05).
+
 | Source | Location | Verified | Note |
 |--------|----------|----------|------|
 | Homepage hero, stats, Why Trust, What Changes, Three Ways | `locales/*.json` `HomeV1.*` | C | PM-04, BE-01/02/03 |
@@ -147,23 +255,23 @@ Decorative assets (not editable business content, not a gap): hero and band back
 
 ## C. Backend Developer — Priority Requirements
 
-Grouped in the suggested implementation order. IDs and contract detail are those of the detailed table below; original IDs and priorities are unchanged except BE-12 (P1 to P3 conditional, see its row). "Missing" means a WordPress contract is absent; unfilled content is in section D.
+**Status update (Slices 10–15): BE-01…06, BE-08…11 and BE-15 are delivered and integrated (see 0.3); open items are BE-07, BE-12…14, BE-16 and the Managed Branch body.** Grouped in the suggested implementation order. IDs and contract detail are those of the detailed table below; original IDs and priorities are unchanged except BE-12 (P1 to P3 conditional, see its row). "Missing" means a WordPress contract is absent; unfilled content is in section D.
 
 | Order | ID | Pri | Affected page / section | Missing field, type or relationship | Required behavior | Current Backend dependency | Expected frontend integration after delivery |
 |---|----|-----|------------------------|-------------------------------------|-------------------|----------------------------|-----------------------------------------------|
-| 1 | BE-01 | P1 | Home hero | Home options page (headline lead/accent, description, image + alt, two CTAs, EN + AR) | readable via GraphQL per locale, no EN fallback | none | `lib/home` loader; `home-1/hero.tsx` reads CMS |
-| 1 | BE-02 | P1 | Home stats rail | ordered company facts `{value, unit?, label}` | 4 entered rows, not computed | Client-verified figures (CT-06) | stats component reads CMS |
-| 1 | BE-03 | P1 | Home section headings; Why Trust / What Changes / Three Ways if PM-04 says CMS-managed | optional eyebrow/title/description per section | per-locale strings | PM-04 scope decision | sections read CMS; "Eight capabilities" no longer hard-coded |
-| 2 | BE-05 | P1 | About (9 sections) | About options model: hero, who-we-are, accountability, scale, credentials, vision, capability, leadership, closing CTA | EN + `*Ar` groups; repeaters per detailed table | board/scale content from Client | one loader, nine components |
-| 3 | BE-06 | P1 | Careers hero, Why join, Traits, closing CTA | page-level `careersSettings`; `benefits[] {benefitTitle, benefitDescription}`; traits | one source per language, not per vacancy | portal destination (PM-02) | five sections read CMS |
-| 4 | BE-04 | P1 | Home Partners; Clients rows | `clientType` (or `partners` type), `displayOrder`, optional `row` | classification never inferred from names | none | Partners band reads CMS; static files removed |
-| 4 | BE-07 | P1 | Clients (AR), Industries, Case Studies, Solutions | confirm WPML `translations` is populated and exposed on every type (empty for all clients) | EN to AR links resolvable | CT-09 (the links) is Content's part | existing AR logo fallback starts working |
-| 5 | BE-08 | P1 | Solutions hero, rail, catalogue, Managed Branch | `serviceFamily`, `serviceHeadline`, `serviceSummary` (or confirm `heroSupportingDescription`), hub hero group, ninth service record with AR | per language | none | rail line, card headline, hero copy, Managed Branch from CMS |
-| 6 | BE-09 | P1 | Industries cards and hero | `industryHeadline`, `sectorIcon`, hub `hubHeadingLead/Accent` | per language | none | cards and H1 read CMS |
-| 7 | BE-10 | P1 | Case Studies hero, chapters | `hubHeadingAccent`, `approachRows[] {label,text}`, `results[].unit` | per language | decision on showing `before` | headline, labelled rows, unit word rendered |
-| 8 | BE-11 | P1 | Solutions Partner CTA + FAQ; Industries FAQ + Differ | reusable `faq[]` and `ctaBand` groups on page options | EN + `*Ar` | none | FAQ/CTA components read CMS |
-| 8 | BE-15 | P2 | Clients, Solutions, Industries, Case Studies | explicit order (`menu_order` exposed or `displayOrder`) | stable manual order | none | CMS order already respected |
-| 8 | BE-14 | P2 | Insights / Blog | reading time, author, WPML proof for `posts`, post lookup limit | per BLK-1/2 | PM-05 scope | cards and article header |
+| 1 | BE-01 **DELIVERED (Slice 10)** | P1 | Home hero | Home options page (headline lead/accent, description, image + alt, two CTAs, EN + AR) | readable via GraphQL per locale, no EN fallback | none | `lib/home` loader; `home-1/hero.tsx` reads CMS |
+| 1 | BE-02 **DELIVERED (Slice 10)** | P1 | Home stats rail | ordered company facts `{value, unit?, label}` | 4 entered rows, not computed | Client-verified figures (CT-06) | stats component reads CMS |
+| 1 | BE-03 **DELIVERED for headings (Slice 10); rest PM-04** | P1 | Home section headings; Why Trust / What Changes / Three Ways if PM-04 says CMS-managed | optional eyebrow/title/description per section | per-locale strings | PM-04 scope decision | sections read CMS; "Eight capabilities" no longer hard-coded |
+| 2 | BE-05 **DELIVERED (Slice 11)** | P1 | About (9 sections) | About options model: hero, who-we-are, accountability, scale, credentials, vision, capability, leadership, closing CTA | EN + `*Ar` groups; repeaters per detailed table | board/scale content from Client | one loader, nine components |
+| 3 | BE-06 **DELIVERED (Slice 12)** | P1 | Careers hero, Why join, Traits, closing CTA | page-level `careersSettings`; `benefits[] {benefitTitle, benefitDescription}`; traits | one source per language, not per vacancy | portal destination (PM-02) | five sections read CMS |
+| 4 | BE-04 **DELIVERED (Slice 13)** | P1 | Home Partners; Clients rows | `clientType` (or `partners` type), `displayOrder`, optional `row` | classification never inferred from names | none | Partners band reads CMS; static files removed |
+| 4 | BE-07 | P1 | Clients (AR), Industries, Case Studies, Solutions | confirm Polylang `translations` is populated and exposed on every type (empty for all clients) | EN to AR links resolvable | CT-09 (the links) is Content's part | existing AR logo fallback starts working |
+| 5 | BE-08 **DELIVERED (Slice 14); Managed Branch body open** | P1 | Solutions hero, rail, catalogue, Managed Branch | `serviceFamily`, `serviceHeadline`, `serviceSummary` (or confirm `heroSupportingDescription`), hub hero group, ninth service record with AR | per language | none | rail line, card headline, hero copy, Managed Branch from CMS |
+| 6 | BE-09 **DELIVERED (Slice 14)** | P1 | Industries cards and hero | `industryHeadline`, `sectorIcon`, hub `hubHeadingLead/Accent` | per language | none | cards and H1 read CMS |
+| 7 | BE-10 **DELIVERED (Slice 15)** | P1 | Case Studies hero, chapters | `hubHeadingAccent`, `approachRows[] {label,text}`, `results[].unit` | per language | decision on showing `before` | headline, labelled rows, unit word rendered |
+| 8 | BE-11 **DELIVERED (Slice 14)** | P1 | Solutions Partner CTA + FAQ; Industries FAQ + Differ | reusable `faq[]` and `ctaBand` groups on page options | EN + `*Ar` | none | FAQ/CTA components read CMS |
+| 8 | BE-15 **DELIVERED (Slices 14-15)** | P2 | Clients, Solutions, Industries, Case Studies | explicit order (`menu_order` exposed or `displayOrder`) | stable manual order | none | CMS order already respected |
+| 8 | BE-14 | P2 | Insights / Blog | reading time, author, Polylang proof for `posts`, post lookup limit | per BLK-1/2 | PM-05 scope | cards and article header |
 | 8 | BE-13 | P0 | all forms | Turnstile secret, enforcement, confirmed rejection payload | activate only after the frontend site key is deployed | IT-03, IT-05 | none (frontend ready) |
 | 8 | BE-12 | P3 conditional | Solutions icons | CORS header on uploads, only if SVG icons are used | see detailed row | none today | none for PNG |
 | 8 | BE-16 | P3 | Case Studies | `industrySectors` filter | only if a filter is designed | none | none |
@@ -175,20 +283,20 @@ Proposals are labelled **Proposal**. Nothing here is an API that exists today. "
 | ID | Pri | Affected page/component | Existing capability | Exact missing capability | Proposed contract (Proposal) | Why required by the approved design | Frontend dependency |
 |----|-----|-------------------------|---------------------|--------------------------|------------------------------|--------------------------------------|---------------------|
 | BE-12 | P3 | Solutions catalogue icon; any `mask-image` use | media served 200 | `Access-Control-Allow-Origin` on `/wp-content/uploads/` (verified absent). **No longer a launch blocker** for the current PNG icons since `08eb04d` (same-origin Next image URL). Needed only if CMS icons become SVG (Next does not optimize SVG, so `CmsIcon` keeps the original URL and the mask is dropped again) | conditional: add CORS header for the frontend origins before any SVG icon is uploaded (P1 in `9794602`, lowered on evidence) | Icons are CSS masks; masks need CORS unless proxied | none for PNG; SVG icons need this header |
-| BE-01 | P1 | Home hero | none (`pages` = legal + Sample Page; `siteGlobal` = contact/footer only) | Home hero model | ACF options page "Home Settings" (EN group + `*Ar` group): `heroHeadlineLead`, `heroHeadlineAccent`, `heroDescription`, `heroImage`+`heroImageAlt`, `primaryCtaLabel/Url`, `secondaryCtaLabel/Url` | Two-run headline, copy, photo, two CTAs are all in the approved hero | New `lib/home` loader + `home-1/hero.tsx` wiring |
-| BE-02 | P1 | Home stats rail | none | Ordered company facts | repeater (4 rows in design): `value`, `unit?`, `label` (EN/AR) | Four stats are in the approved rail; values are entered, not derived from record counts | stats component wiring |
-| BE-03 | P1 | Home section headings; Why Trust / What Changes / Three Ways (if PM-04 says CMS-managed) | none | Section copy | optional `eyebrow`, `title`, `description` per Clients, What we do, Industries, Why Trust, What Changes, Partners, Three Ways | "Eight capabilities" is hard-coded and wrong when the count differs (AR has 3) | wiring per section |
-| BE-04 | P1 | Home Partners; Clients rows (all pages) | `Client`: title, slug, featuredImage, date, language | classification, order, row; `translations` | `clientType` select (`client`/`partner`) or `partners` post type; `displayOrder` number; optional `row` (1/2) | Partners and Clients are two bands; neither may be inferred from names | Partners band reads CMS; remove static files |
-| BE-07 | P1 | Clients (AR), Industries, Case Studies, Solutions | `translations` field exists on `Client` | `Client.translations` returns empty for all 18 EN + 2 AR; confirm this is data, not a WPML configuration gap, and that `translations` is exposed on every type | confirm WPML translation groups and field exposure per type | AR logo fallback and EN/AR pairing depend on it | none (fallback already implemented) |
-| BE-05 | P1 | About: Hero, Who we are, Accountability, Scale, Credentials, Vision, Capability, Leadership, Closing CTA | only `aboutSettings.companyProfile(Ar)` | whole page content model | ACF options "About Settings" (EN + `*Ar`): hero (eyebrow/title/description + video/poster), who-we-are (heading, paragraphs, highlights, image), accountability (heading, intro, repeater), scale repeater `{value,label}`, credentials repeater `{title,issuer,description,logo}`, vision (heading, statement, pillars), capability (heading, intro, repeater), leadership repeater `{name,role,bio,photo}`, CTA label/url pairs. See [about handoff](../backend/about-cms-handoff.md) | each section is in the approved design | one loader + 9 component wirings |
-| BE-06 | P1 | Careers hero, Why join, Traits, CTA | vacancy-level `careersCoreContent` (headline, cultureStatement, benefits[] strings, employeeVoices, portal*) | page-level source; split benefits; traits; CTA band | options page `careersSettings` (EN + `*Ar`) with hero fields, `benefits[] {benefitTitle, benefitDescription, icon?}`, `traits[]`, closing CTA label/url | page copy currently repeats per vacancy and disagrees between records; designed cards need title + description | wiring of 5 sections |
-| BE-08 | P1 | Solutions hero, rail, catalogue, Managed Branch | `solutions` (title, `heroSupportingDescription`, icon, problemStatement, services[], image, ctaLabel/Url) | `serviceFamily`, `serviceHeadline`, `serviceSummary` (or confirmation that `heroSupportingDescription` is the card summary), hub hero group, ninth service record | add fields `serviceFamily`, `serviceHeadline`, `serviceSummary`; Solutions hub group `heroTitleLead`, `heroTitleAccent`, `heroDescription`, CTAs (+`*Ar`); create Managed Branch & Retail as a record with AR | rail line, bold card headline, hero copy and the ninth service are in the design | catalogue + hero wiring; managed-branch page to CMS |
-| BE-09 | P1 | Industries cards, hero, Differ | `industries` (title, `industryIntro`, procurementItems, featuredImage, cta*) + hub (`hubHeading`, `hubIntro`, `cta*`) | card headline, sector icon, headline lead/accent split | `industryHeadline`; `sectorIcon` image; hub `hubHeadingLead`/`hubHeadingAccent` | designed cards have a headline and icon; hero H1 is two typographic runs | sectors + hero wiring |
-| BE-10 | P1 | Case Studies hero, chapters | `caseStudies` incl. `results {measure,before,after}`, `approach` (single text), hub | `hubHeadingAccent`; approach rows; result `unit` | `approachRows[] {label,text}`; `results[].unit`; `hubHeadingAccent(+Ar)`; decide whether `before` shows | design has labelled People/Process/Technology rows and a blue unit word | chapters + hero wiring |
-| BE-11 | P1 | Solutions Partner CTA, Solutions FAQ, Industries FAQ, Industries Differ | none (`securityFaqs` is per-industry security FAQ, not page FAQ) | CMS-managed FAQ and CTA sections | reusable ACF group `faq[] {question, answer}` and `ctaBand {heading, description, primaryLabel/Url, secondaryLabel/Url}` on each page options (EN + `*Ar`) | all three blocks are in the approved design and must be editable | FAQ/CTA components read the group |
-| BE-15 | P2 | Clients, Solutions, Industries, Case Studies | none; CMS order = newest first | explicit order | `menu_order` exposed in GraphQL or ACF `displayOrder` | numbering `01…` and sequence are positional today | none (CMS order is already respected) |
+| BE-01 **DELIVERED (Slice 10)** | P1 | Home hero | none (`pages` = legal + Sample Page; `siteGlobal` = contact/footer only) | Home hero model | ACF options page "Home Settings" (EN group + `*Ar` group): `heroHeadlineLead`, `heroHeadlineAccent`, `heroDescription`, `heroImage`+`heroImageAlt`, `primaryCtaLabel/Url`, `secondaryCtaLabel/Url` | Two-run headline, copy, photo, two CTAs are all in the approved hero | New `lib/home` loader + `home-1/hero.tsx` wiring |
+| BE-02 **DELIVERED (Slice 10)** | P1 | Home stats rail | none | Ordered company facts | repeater (4 rows in design): `value`, `unit?`, `label` (EN/AR) | Four stats are in the approved rail; values are entered, not derived from record counts | stats component wiring |
+| BE-03 **DELIVERED for headings (Slice 10); rest PM-04** | P1 | Home section headings; Why Trust / What Changes / Three Ways (if PM-04 says CMS-managed) | none | Section copy | optional `eyebrow`, `title`, `description` per Clients, What we do, Industries, Why Trust, What Changes, Partners, Three Ways | "Eight capabilities" is hard-coded and wrong when the count differs (AR has 3) | wiring per section |
+| BE-04 **DELIVERED (Slice 13)** | P1 | Home Partners; Clients rows (all pages) | `Client`: title, slug, featuredImage, date, language | classification, order, row; `translations` | `clientType` select (`client`/`partner`) or `partners` post type; `displayOrder` number; optional `row` (1/2) | Partners and Clients are two bands; neither may be inferred from names | Partners band reads CMS; remove static files |
+| BE-07 | P1 | Clients (AR), Industries, Case Studies, Solutions | `translations` field exists on `Client` | `Client.translations` returns empty for all 18 EN + 2 AR; confirm this is data, not a Polylang configuration gap, and that `translations` is exposed on every type | confirm Polylang translation groups and field exposure per type | AR logo fallback and EN/AR pairing depend on it | none (fallback already implemented) |
+| BE-05 **DELIVERED (Slice 11)** | P1 | About: Hero, Who we are, Accountability, Scale, Credentials, Vision, Capability, Leadership, Closing CTA | only `aboutSettings.companyProfile(Ar)` | whole page content model | ACF options "About Settings" (EN + `*Ar`): hero (eyebrow/title/description + video/poster), who-we-are (heading, paragraphs, highlights, image), accountability (heading, intro, repeater), scale repeater `{value,label}`, credentials repeater `{title,issuer,description,logo}`, vision (heading, statement, pillars), capability (heading, intro, repeater), leadership repeater `{name,role,bio,photo}`, CTA label/url pairs. See [about handoff](../backend/about-cms-handoff.md) | each section is in the approved design | one loader + 9 component wirings |
+| BE-06 **DELIVERED (Slice 12)** | P1 | Careers hero, Why join, Traits, CTA | vacancy-level `careersCoreContent` (headline, cultureStatement, benefits[] strings, employeeVoices, portal*) | page-level source; split benefits; traits; CTA band | options page `careersSettings` (EN + `*Ar`) with hero fields, `benefits[] {benefitTitle, benefitDescription, icon?}`, `traits[]`, closing CTA label/url | page copy currently repeats per vacancy and disagrees between records; designed cards need title + description | wiring of 5 sections |
+| BE-08 **DELIVERED (Slice 14); Managed Branch body open** | P1 | Solutions hero, rail, catalogue, Managed Branch | `solutions` (title, `heroSupportingDescription`, icon, problemStatement, services[], image, ctaLabel/Url) | `serviceFamily`, `serviceHeadline`, `serviceSummary` (or confirmation that `heroSupportingDescription` is the card summary), hub hero group, ninth service record | add fields `serviceFamily`, `serviceHeadline`, `serviceSummary`; Solutions hub group `heroTitleLead`, `heroTitleAccent`, `heroDescription`, CTAs (+`*Ar`); create Managed Branch & Retail as a record with AR | rail line, bold card headline, hero copy and the ninth service are in the design | catalogue + hero wiring; managed-branch page to CMS |
+| BE-09 **DELIVERED (Slice 14)** | P1 | Industries cards, hero, Differ | `industries` (title, `industryIntro`, procurementItems, featuredImage, cta*) + hub (`hubHeading`, `hubIntro`, `cta*`) | card headline, sector icon, headline lead/accent split | `industryHeadline`; `sectorIcon` image; hub `hubHeadingLead`/`hubHeadingAccent` | designed cards have a headline and icon; hero H1 is two typographic runs | sectors + hero wiring |
+| BE-10 **DELIVERED (Slice 15)** | P1 | Case Studies hero, chapters | `caseStudies` incl. `results {measure,before,after}`, `approach` (single text), hub | `hubHeadingAccent`; approach rows; result `unit` | `approachRows[] {label,text}`; `results[].unit`; `hubHeadingAccent(+Ar)`; decide whether `before` shows | design has labelled People/Process/Technology rows and a blue unit word | chapters + hero wiring |
+| BE-11 **DELIVERED (Slice 14)** | P1 | Solutions Partner CTA, Solutions FAQ, Industries FAQ, Industries Differ | none (`securityFaqs` is per-industry security FAQ, not page FAQ) | CMS-managed FAQ and CTA sections | reusable ACF group `faq[] {question, answer}` and `ctaBand {heading, description, primaryLabel/Url, secondaryLabel/Url}` on each page options (EN + `*Ar`) | all three blocks are in the approved design and must be editable | FAQ/CTA components read the group |
+| BE-15 **DELIVERED (Slices 14-15)** | P2 | Clients, Solutions, Industries, Case Studies | none; CMS order = newest first | explicit order | `menu_order` exposed in GraphQL or ACF `displayOrder` | numbering `01…` and sequence are positional today | none (CMS order is already respected) |
 | BE-13 | P0 | all forms | forms API integrated, guard on | Turnstile secret and enforcement; confirmed rejection payload | per [activation runbook](../backend/turnstile-activation.md): enable enforcement only after FE deploys the site key | spam protection before public forms | IT-03/IT-05 |
-| BE-14 | P2 | Insights, Blog | `insights` with type/topic; `posts` empty | reading-time field; author field; BLK-1 (WPML filter proof for `posts`), BLK-2 (100-post lookup) | `readingMinutes`, `author {name, role, photo}` | PQA-009/017: designs show reading time and an author block | cards/article wiring |
+| BE-14 | P2 | Insights, Blog | `insights` with type/topic; `posts` empty | reading-time field; author field; BLK-1 (Polylang filter proof for `posts`), BLK-2 (100-post lookup) | `readingMinutes`, `author {name, role, photo}` | PQA-009/017: designs show reading time and an author block | cards/article wiring |
 | BE-16 | P3 | Case Studies | `industrySectors` filter missing on `caseStudies` | where-arg | add `industrySectors` filter | only if the page gains a filter | none today |
 
 ---
@@ -203,11 +311,11 @@ Every item below uses an **existing** contract or an existing locale-file string
 | CT-02 | P0 | Hubs options (Industries, Case Studies, Solutions) | Replace test values: Industries `hubHeading` "BBB" (renders as the public sectors title), Case Studies `hubHeading` "AAA"; fill Industries `hubIntro`, all hub CTA fields; fill Case Studies `hubIntro` + CTA; Solutions AR heading/intro (EN reads "Eight services", design says nine) |
 | CT-03 | P0 | `ctaUrl` on Industries (10 records), Solutions (CX Operations on CMS host; 7 EN + 3 AR `/solutions/<pillar>/` that 404), Case Studies (per-record CMS origin); Menus | Enter public site paths (e.g. `/contact`). Footer "Vendor registration" (EN 9968, AR 9996) → `/contact?route=vendor`. Footer groups: point Solutions/Industries/About/Partnership links at their intended pages or anchors |
 | CT-04 | P0 | About Settings: `profileEnFile`, `profileArFile` | Replace the one test PDF (`Infoline_API_Handover.docx.pdf`, in both slots) with the approved EN and AR PDFs; optionally fill headings and labels |
-| CT-05 | P0 | Locale files (no CMS contract; FE apply) | About "Scale & credentials": supply approved heading, description, figures with sources and credentials; replace the Lorem Ipsum (EN and AR) |
-| CT-06 | P1 | Locale files until BE-02 (FE apply) | Verify the Homepage stats (22, 68, 400+, 6M+) and About figures (e.g. "1,400+ employees") against Client-approved sources |
+| CT-05 | P0 | About Settings (`aboutPage` / `aboutPageAr`, Slice 11) | About "Scale & credentials": enter approved heading, description, figures with sources and credentials in the CMS (the old locale-file Lorem Ipsum is no longer rendered; with empty fields the section is omitted) |
+| CT-06 | P1 | Homepage Settings `stats` (Slice 10) and About Settings | Enter exactly four verified Homepage stats and verify About figures against Client-approved sources; the old hard-coded figures (22, 68, 400+, 6M+) were never verified and are not carried over |
 | CT-07 | P1 | Solutions | Replace pillar copy (7 EN + 3 AR records: `pillarLabel` "Pillar 03", quoted problem, 4 services); unique `heroSupportingDescription` per record; real photos (all EN use one `Rectangle-108.png`), per-service transparent monochrome icons (AR icon `download.png` 183x148 is opaque) |
 | CT-08 | P1 | Solutions, Industries, Case Studies, Clients, Careers, Insights, hubs (AR) | Arabic completeness: Solutions 5 of 8 missing; Industries 4 of 7 missing and the sector list undecided; Case Studies AR records are English/template text; Clients AR 2 of 18, no logos; AR hubs empty; AR Careers `location`/`discipline` empty; AR Insights 0 |
-| CT-09 | P1 | WPML translation links | Fix mispairs: AR Healthcare (9657) is linked to EN Banking (9603); EN "Service level up 26 points" ↔ AR "Gen-AI chatbot"; EN "A score that had not moved" ↔ AR "Cutting average handle time"; link all AR clients to EN originals |
+| CT-09 | P1 | Polylang translation links | Fix mispairs: AR Healthcare (9657) is linked to EN Banking (9603); EN "Service level up 26 points" ↔ AR "Gen-AI chatbot"; EN "A score that had not moved" ↔ AR "Cutting average handle time"; link all AR clients to EN originals |
 | CT-10 | P1 | Case Studies | Fill every `[...]` template (`featuredResult`, `resultMetric`, `clientName`, `scale`, quotes, results); fix self-contradicting figures (9501); real quotes (current text contains `DEMO`); a related service on every record |
 | CT-11 | P1 | Careers | Replace placeholders on EN 9707, 9706, 9625 and AR 9649 (`We empower.`, Lorem Ipsum, `benefit 1`, quote by `jo / web dev`); complete vacancy fields; remove leading tabs in benefits; confirm the application portal (PM-02) |
 | CT-12 | P2 | Media library (Clients, Industries, Solutions, Careers) | Alt text for all 18 client logos, industry `featuredImage`, solution photos, `cultureImage`; replace low-res logos (≤151 px wide; smallest 86x44); replace AR placeholder/DEMO industry images; fill `employeePhoto` if the design will show it |
@@ -225,7 +333,8 @@ Every item below uses an **existing** contract or an existing locale-file string
 |----|-----|------|--------|------------|
 | FE-01 | RESOLVED | Was verified defect | Solutions CMS icons were invisible (CSS mask + no CORS). `08eb04d` adds `CmsIcon`, which resolves the URL through the same-origin `next/image` optimizer; resolved for the PNG icons now in use. **Conditional dependency:** SVG icons are not optimized by Next, keep the original URL and need CORS (BE-12, P3). The fix also relies on the image optimizer working on the target host (see IT-06; the Company Demo optimizer currently returns 400) | resolved |
 | FE-02 | RESOLVED | Was verified defect | Industries rail clipping from 8 records. `08eb04d` narrows closed pills (108 to 56px) to keep the open card at its approved 488px, then scrolls horizontally beyond that; geometry unchanged up to 7 records, no record cap. Resolved for the validated layouts and counts (EN/AR, 1440/390). Designer review of the large-count scrolling is **open (DS-10)**; not labelled design-approved | DS-10 |
-| FE-03 | P1 | Follow-up | Wire each BE-01…BE-11 contract once delivered (sequence in J) | BE |
+| FE-03 | RESOLVED | Follow-up | All delivered contracts (BE-01…06, BE-08…11, BE-15) are wired (Slices 10–15); remaining wiring waits on BE-07, BE-12…14, BE-16 and PM-04 | resolved |
+| FE-13 | P2 | Decision | No `h1` on About, Solutions and Case Studies while the CMS headline is empty or the CMS errors (documented no-fallback behaviour; accessibility and SEO risk on a build reading today's live CMS). Accept until content lands, or add a minimal accessible fallback heading | PM / Designer |
 | FE-04 | P1 | Potential risk | CMS failure policy: menus, Home sections and listings are omitted on CMS error (no static fallback by design); header/footer vanish during an outage. Decide last-known-good cache or accept | PM |
 | FE-05 | P2 | Verified gap | Contact form service list reads static `Solutions.items`, not the CMS `solutions` records | none |
 | FE-06 | P2 | Potential risk | Cache: 300 s data-cache revalidation, no on-demand revalidation webhook, so edits show within ~5 minutes | IT-09 |
@@ -263,7 +372,7 @@ Parity classes: **Figma parity verified** (a Figma-diff spec exists in `tests/vi
 
 | ID | Pri | Action |
 |----|-----|--------|
-| IT-01 | P0 | The Personal Preview was built from `4515da7`; local HEAD `b80fd3e` adds nine CMS commits (Preview is behind). Redeploy a candidate when PM approves scope |
+| IT-01 | P0 | The Personal Preview was built from `4515da7`; local HEAD `3358053` adds Slices 1–15 (Preview is behind). **Do not redeploy until the 0.8 conditions are met** (NO-GO) |
 | IT-02 | P0 | Company Demo (last audited `a7bff33`) contains none of Sprints 1-5 or the nine slices. Deploy the approved SHA with the env from [company-demo-handoff §3A](company-demo-handoff.md), guard ON |
 | IT-03 | P0 | Turnstile: obtain keys, approve the domain, follow the activation order (frontend key deployed before backend enforcement) |
 | IT-04 | P0 | Authorize email delivery recipients and confirm delivery |
@@ -276,6 +385,10 @@ Parity classes: **Figma parity verified** (a Figma-diff spec exists in `tests/vi
 ---
 
 ## H. QA evidence and outstanding tests
+
+### Final full-suite run (HEAD `3358053`, 2026-11-18)
+
+Local, isolated build and CMS stub (`CMS_ISOLATED=1`, loopback endpoint), 2 Playwright workers. **Unit 1,592 passed (86 files); TypeScript clean; ESLint 0 errors, 7 warnings; Playwright chromium + cms-scenarios 901 passed, 11 skipped, 0 failed.** This supersedes the historical and post-stabilization figures below (the "complete run pending" note is closed). Not executed: Figma-diff suite, live Preview QA, real form submissions. See 0.4 for the test-expectation updates made in this run.
 
 ### Historical full-suite run (HEAD `b80fd3e`, before stabilization; tracked tree clean)
 
@@ -325,11 +438,11 @@ Local implementation QA ran against the CMS stub (`tests/support/cms-stub`, loop
 
 | # | Blocker | Evidence | Owner |
 |---|---------|----------|-------|
-| 1 | Nothing from the nine slices is deployed (Preview behind, Demo older) | git history vs handoff SHAs | IT-01, IT-02 |
+| 1 | Nothing from Slices 1–15 is deployed (Preview behind, Demo older); a new Preview is NO-GO until content lands | git history vs handoff SHAs; section 0.1 | IT-01, IT-02 |
 | 2 | Forms never verified end to end; Turnstile and email pending | Demo handoff gates 6, 7 | IT-03..05, BE-13 |
 | 3 | Test/placeholder content would render publicly (BBB, duplicates, pillar copy, DEMO images, test PDF) | live probe + slice handoffs | CT-01, CT-02, CT-04, CT-07 |
 | 4 | Broken CTA destinations (CMS host, 404 paths) | slice handoffs | CT-03 |
-| 5 | About Scale/Credentials show Lorem Ipsum (EN and AR) | `locales/*.json` lines 620-621 | CT-05 |
+| 5 | About is CMS-driven and entirely empty (no h1, no sections); the old Lorem Ipsum is no longer rendered | live probe 2026-11-18 | CT-05 |
 
 **Assumptions requiring validation (blockers only if PM confirms the scope)**
 
@@ -337,7 +450,7 @@ Local implementation QA ran against the CMS stub (`tests/support/cms-stub`, loop
 - Careers Apply must work at launch → needs PM-02 destination (now disabled).
 - Homepage and About must be CMS-managed at launch → BE-01…BE-05 become P0.
 - Editorial copy (Why Trust, Three Ways, Insights sections, per-page SEO) may stay developer-owned → PM-04.
-- CMS Blog/WPML in launch scope (BLK-1/2) → BE-14.
+- CMS Blog/Polylang in launch scope (BLK-1/2) → BE-14.
 - The Home statistics are accurate (CT-06) → remove or approve before launch.
 
 ---
@@ -345,7 +458,7 @@ Local implementation QA ran against the CMS stub (`tests/support/cms-stub`, loop
 ## J. Recommended implementation sequence after Backend contracts are delivered
 
 1. Icons: FE-01 is resolved for PNG. Only if SVG icons are planned, deliver BE-12 CORS first.
-2. BE-04 + BE-07: Client type/order and WPML; wire Partners; remove static partner files; re-run the clients specs.
+2. BE-04 + BE-07: Client type/order and Polylang; wire Partners; remove static partner files; re-run the clients specs.
 3. BE-01/02/03: Home Settings. Wire hero, stats, section copy. Confirm the Industries rail rule (FE-02) first.
 4. BE-08/09/10: add the missing card/hero/approach/unit fields; wire; renumber nothing without BE-15.
 5. BE-11: shared FAQ/CTA groups; wire Solutions and Industries.
@@ -360,10 +473,10 @@ Local implementation QA ran against the CMS stub (`tests/support/cms-stub`, loop
 
 | Dimension | Verdict |
 |-----------|---------|
-| Engineering (existing contracts) | **ENGINEERING PARTIAL**: every available contract is wired and tested; FE-01, FE-02 and FE-12 are resolved (`08eb04d`); the static contact service list (FE-05) and other open items remain; a new complete suite run is pending |
-| Backend | **BACKEND BLOCKED**: BE-01…BE-11 prevent a majority of designed sections from being CMS-managed |
+| Engineering (delivered contracts) | **COMPLETE**: every delivered contract is wired and the full suite passes at `3358053` (section 0.7); FE-05 (static contact service list) and FE-13 (no-`h1` decision) remain |
+| Backend | **CONTRACTS DELIVERED** for BE-01…06, BE-08…11, BE-15; open: BE-07, BE-12…14, BE-16, Managed Branch body |
 | Content | **CONTENT PENDING**: live records are test/placeholder grade and Arabic is incomplete |
-| Deployment | Not deployed; Preview and Demo are behind the local commits |
+| Deployment | Not deployed; Preview and Demo are behind the local commits. **Personal Preview: NO-GO** (section 0.1) |
 | Production | **NOT READY** |
 
 ---
@@ -376,7 +489,8 @@ Local implementation QA ran against the CMS stub (`tests/support/cms-stub`, loop
 | PM-02 | P1 | PM/Client | Careers destinations (4 Apply + Talent Network) and the real application portal; or consciously defer |
 | PM-03 | P1 | PM/Client | Decide the canonical domain |
 | PM-04 | P1 | PM | Decide which editorial blocks are CMS-managed (Why Trust, What Changes, Three Ways, Insights sections, per-page SEO) versus developer-owned |
-| PM-05 | P1 | PM | Confirm Arabic and CMS Blog/WPML are in launch scope (turns CT-08/09 and BE-14 into P0) |
+| PM-08 | P0 | PM | Approve or reject a Personal Preview with the known content gaps (0.1, 0.5) and decide the no-`h1` behaviour (FE-13); otherwise Preview stays NO-GO until content lands |
+| PM-05 | P1 | PM | Confirm Arabic and CMS Blog/Polylang are in launch scope (turns CT-08/09 and BE-14 into P0) |
 | PM-06 | P0 | PM/Client | Client content approval and written go-ahead for real form submissions (Go-Live gates 7 and 10) |
 | PM-07 | P2 | PM | Decide the CMS-failure policy (FE-04) |
 | QA-01 | P1 | QA | Live CMS Preview QA after redeploying an approved SHA (separate from local QA) |
@@ -384,6 +498,8 @@ Local implementation QA ran against the CMS stub (`tests/support/cms-stub`, loop
 | QA-03 | P2 | QA | Run the Figma-diff visual suite with final content; add Figma-parity specs for Solutions, Industries, Case Studies |
 
 ## M. Unresolved issues by owner and priority
+
+> **Counts below were recorded at `08eb04d` and not recomputed after Slices 10–15.** Rows now delivered (see 0.3) are closed; PM-08 and FE-13 are new. Treat section 0 as current.
 
 Open issues only, counted from the detailed tables in sections C to G and L (one row = one issue). Excluded as resolved in `08eb04d`: FE-01, FE-02, FE-12 (73 open before, 71 now). BE-12 moved from P1 to P3 (conditional on SVG icons). New open row: DS-10.
 
@@ -400,5 +516,5 @@ Open issues only, counted from the detailed tables in sections C to G and L (one
 
 ## N. Test-evidence note
 
-Counts for section H were recorded at the time of this audit and are not restated elsewhere. Prior handoffs deliberately avoided restating counts; this report records the actual run.
+The current figures are in 0.7. Counts for section H were recorded at the time of this audit and are not restated elsewhere. Prior handoffs deliberately avoided restating counts; this report records the actual run.
 

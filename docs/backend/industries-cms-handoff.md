@@ -5,7 +5,7 @@ Slice 14 integrates the contract the Backend delivered on 2026-11-15 (`Infoline_
 
 ## What is connected
 `/[locale]/industries` reads the `industries` listing (`getIndustries`, `lib/industries.ts`) and the Industries hub
-(`getHubs(locale).industries`). Locale is the WPML `language` filter; Arabic is never filled from English (Arabic reads only `industriesHubAr`).
+(`getHubs(locale).industries`). Locale is the Polylang `language` filter; Arabic is never filled from English (Arabic reads only `industriesHubAr`).
 **Order is the Content Team's `menuOrder`**: `where: { language, orderby: { field: MENU_ORDER, order: ASC } }` through the shared
 `ORDER_BY_MENU_ORDER` constant. Nothing re-sorts on the client, so the cards, hero index, `#sec-<slug>` anchors and the Homepage industries rail
 always agree and there is no record-count assumption (the Home rail and page grow with the data). Empty or invalid parts are omitted, never
@@ -66,7 +66,7 @@ Resolved in Slice 14: card headline, sector icon, lead/accent heading, "How does
 
 **Arabic (3 published; EN has 7)**
 - Missing Arabic records: Utilities, Logistics, Real estate, and the 7th record. Only Healthcare, Telecom and Government exist. The Arabic page therefore shows 3 sectors (the design shows 6).
-- `الرعاية الصحية` (healthcare, id 9657) is WPML-linked to the English **Banking** record (id 9603) and has no English Healthcare counterpart; the Arabic set (Healthcare, Telecom, Government) does not match the English six groups. Decide the sector list, then fix the translation links.
+- `الرعاية الصحية` (healthcare, id 9657) is Polylang-linked to the English **Banking** record (id 9603) and has no English Healthcare counterpart; the Arabic set (Healthcare, Telecom, Government) does not match the English six groups. Decide the sector list, then fix the translation links.
 - No Arabic featured image on any record; `heroImage` is a generic placeholder.
 - Arabic `tags` (procurement titles) are 3 items each; confirm.
 
