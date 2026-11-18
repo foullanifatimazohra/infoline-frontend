@@ -4,6 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const getHomeCapabilities = vi.fn();
 const getHomeIndustries = vi.fn();
+const getHomeSettingsSafe = vi.fn();
+vi.mock("@/lib/home-settings", () => ({ getHomeSettingsSafe: (l: string) => getHomeSettingsSafe(l) }));
 vi.mock("@/lib/home", () => ({
   getHomeCapabilities: (l: string) => getHomeCapabilities(l),
   getHomeIndustries: (l: string) => getHomeIndustries(l),
@@ -46,9 +48,18 @@ vi.mock("@/components/sections/home-1/industry-cards", () => ({
 import WhatWeDo from "@/components/sections/home-1/what-we-do";
 import Industries from "@/components/sections/home-1/industries";
 
+const noCopy = { eyebrow: null, title: null, description: null };
+const settingsWith = (over: Record<string, unknown> = {}) => ({
+  status: "ok",
+  issues: [],
+  settings: { whatWeDo: noCopy, industries: noCopy, ...over },
+});
+
 beforeEach(() => {
   getHomeCapabilities.mockReset();
   getHomeIndustries.mockReset();
+  getHomeSettingsSafe.mockReset();
+  getHomeSettingsSafe.mockResolvedValue(settingsWith());
 });
 afterEach(cleanup);
 
@@ -85,6 +96,40 @@ describe("Home › What we do (CMS)", () => {
   });
 });
 
+describe("Home › What we do heading (CMS Home Settings)", () => {
+  it("renders eyebrow, title and description from the settings of the page locale", async () => {
+    getHomeCapabilities.mockResolvedValue({ status: "ok", items: cap(2) });
+    getHomeSettingsSafe.mockResolvedValue(
+      settingsWith({ whatWeDo: { eyebrow: "ما نقدمه", title: "عنوان", description: "وصف" } }),
+    );
+    const { container } = render(await WhatWeDo());
+    expect(getHomeSettingsSafe).toHaveBeenCalledWith("ar");
+    expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("عنوان");
+    expect(container.textContent).toContain("ما نقدمه");
+    expect(container.textContent).toContain("وصف");
+  });
+
+  it("omits only the unfilled heading parts; cards still render", async () => {
+    getHomeCapabilities.mockResolvedValue({ status: "ok", items: cap(2) });
+    getHomeSettingsSafe.mockResolvedValue(settingsWith({ whatWeDo: { eyebrow: null, title: "Only title", description: null } }));
+    const { container } = render(await WhatWeDo());
+    expect(container.querySelectorAll("h2")).toHaveLength(1);
+    expect(container.querySelectorAll("section > div > div > p")).toHaveLength(0);
+    expect(container.querySelectorAll("ul > li")).toHaveLength(2);
+  });
+
+  it("renders no heading at all (and no static one) when the CMS has no copy or failed", async () => {
+    getHomeCapabilities.mockResolvedValue({ status: "ok", items: cap(2) });
+    for (const result of [settingsWith(), { status: "error", issues: [], settings: { whatWeDo: noCopy } }]) {
+      getHomeSettingsSafe.mockResolvedValue(result);
+      const { container, unmount } = render(await WhatWeDo());
+      expect(container.querySelector("h2")).toBeNull();
+      expect(container.querySelectorAll("ul > li")).toHaveLength(2);
+      unmount();
+    }
+  });
+});
+
 describe("Home › Industries (CMS)", () => {
   const items = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `i${i}`, title: `T${i}`, description: null, image: null, href: `/industries#sec-i${i}` }));
 
@@ -101,5 +146,21 @@ describe("Home › Industries (CMS)", () => {
     getHomeIndustries.mockResolvedValue({ status, items: [] });
     const { container } = render(await Industries());
     expect(container.innerHTML).toBe("");
+  });
+
+  it("takes the heading from Home Settings and omits it when unfilled", async () => {
+    getHomeIndustries.mockResolvedValue({ status: "ok", items: items(2) });
+    getHomeSettingsSafe.mockResolvedValue(
+      settingsWith({ industries: { eyebrow: "Sectors", title: "Pick a sector", description: "Intro" } }),
+    );
+    const first = render(await Industries());
+    expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("Pick a sector");
+    expect(first.container.textContent).toContain("Intro");
+    first.unmount();
+
+    getHomeSettingsSafe.mockResolvedValue(settingsWith());
+    const second = render(await Industries());
+    expect(second.container.querySelector("h2")).toBeNull();
+    expect(screen.getByTestId("rail").querySelectorAll("li")).toHaveLength(2);
   });
 });

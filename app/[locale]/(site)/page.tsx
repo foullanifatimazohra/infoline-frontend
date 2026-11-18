@@ -8,6 +8,8 @@ import WhatChanges from "@/components/sections/home-1/what-changes";
 import WhatChangesToggle from "@/components/sections/home-1/what-changes-toggle";
 import ThreeWays from "@/components/sections/home-1/three-ways";
 import { isHomeVariantPreviewEnabled, resolveHomeVariant } from "@/lib/home-variant";
+import { getHomeSettingsSafe } from "@/lib/home-settings";
+import { getLocale } from "next-intl/server";
 
 export default async function HomePage({
   searchParams,
@@ -17,6 +19,8 @@ export default async function HomePage({
   const variant = isHomeVariantPreviewEnabled()
     ? resolveHomeVariant((await searchParams).homeVariant)
     : "current";
+  // Same cached request the Hero and section headers use; only Partners needs it passed in.
+  const { settings } = await getHomeSettingsSafe((await getLocale()) === "ar" ? "ar" : "en");
 
   return (
     <main className="home-headings overflow-x-clip">
@@ -26,7 +30,7 @@ export default async function HomePage({
       <WhatWeDo />
       <Industries />
       {variant === "new" ? <WhatChangesToggle /> : <WhatChanges />}
-      <Partners />
+      <Partners copy={settings.partners} />
       <ThreeWays />
     </main>
   );

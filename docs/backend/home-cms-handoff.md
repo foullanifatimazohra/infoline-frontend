@@ -1,5 +1,7 @@
 # Homepage CMS handoff (Slice 9)
 
+> **Update, Slice 10 (2026-11-18):** Hero copy/image/CTAs, the stats rail and the Clients / What we do / Industries / Partners headings are now CMS-managed through `homeSettings`. See [home-settings-handoff.md](home-settings-handoff.md). Rows 1, 1b and the section-copy row below are superseded; Partners logos, Why Trust, What Changes and Three Ways are unchanged.
+
 Verified read-only against `https://cms.infoline.om/graphql` on 2026-11-11. Branch `feature/home-2-redesign`.
 
 ## Integration coverage per mounted Homepage section

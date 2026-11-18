@@ -1,9 +1,10 @@
 import Image from "next/image";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getLocale } from "next-intl/server";
 import { Stagger, StaggerItem } from "@/components/ui/motion";
 import { Eyebrow } from "./shared";
 import LogoMarquee from "@/components/ui/logo-marquee";
 import { getClientLogosSafe } from "@/lib/clients";
+import { getHomeSettingsSafe } from "@/lib/home-settings";
 
 /**
  * The approved Figma row holds 10 logos at ~135px each. Up to that count the
@@ -19,37 +20,46 @@ export const MAX_STATIC_ROW = 10;
  * (Figma `clients`); one row from lg, wraps below.
  */
 export default async function Clients() {
-  const [t, locale] = await Promise.all([getTranslations("HomeV1.clients"), getLocale()]);
-  const { logos } = await getClientLogosSafe(locale === "ar" ? "ar" : "en");
+  const locale = (await getLocale()) === "ar" ? "ar" : "en";
+  const [{ logos }, { settings }] = await Promise.all([getClientLogosSafe(locale), getHomeSettingsSafe(locale)]);
+  const copy = settings.clients;
   // No CMS logos (empty, failed or untranslated): omit the section rather than show static ones.
   if (!logos.length) return null;
   const ticker = logos.length > MAX_STATIC_ROW;
 
   return (
     <section className="bg-white py-12 text-[#1a1a1c] lg:py-[60px]">
+      {(copy.eyebrow || copy.title || copy.description) && (
       <div className="mx-auto w-full max-w-360 px-6 md:px-12 lg:px-20">
         <Stagger
           as="div"
           className="mx-auto flex max-w-[762px] flex-col items-center text-center"
           stagger={0.12}
         >
-          <StaggerItem distance={24}>
-            <Eyebrow>{t("eyebrow")}</Eyebrow>
-          </StaggerItem>
-          <StaggerItem
-            as="h2"
-            className="mt-[17px] text-[28px] leading-9 font-black text-slate-900 sm:text-[36px] sm:leading-11"
-          >
-            {t("title")}
-          </StaggerItem>
-          <StaggerItem
-            as="p"
-            className="mt-[17px] text-[16px] leading-6 text-slate-700"
-          >
-            {t("description")}
-          </StaggerItem>
+          {copy.eyebrow && (
+            <StaggerItem distance={24}>
+              <Eyebrow>{copy.eyebrow}</Eyebrow>
+            </StaggerItem>
+          )}
+          {copy.title && (
+            <StaggerItem
+              as="h2"
+              className="mt-[17px] text-[28px] leading-9 font-black text-slate-900 sm:text-[36px] sm:leading-11"
+            >
+              {copy.title}
+            </StaggerItem>
+          )}
+          {copy.description && (
+            <StaggerItem
+              as="p"
+              className="mt-[17px] text-[16px] leading-6 text-slate-700"
+            >
+              {copy.description}
+            </StaggerItem>
+          )}
         </Stagger>
       </div>
+      )}
 
       {ticker ? (
         <div className="mx-auto mt-7 w-full max-w-360" data-clients-layout="ticker">

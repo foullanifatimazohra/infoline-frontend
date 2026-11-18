@@ -14,6 +14,7 @@ export const ALLOWED_CMS_OPERATIONS: readonly string[] = [
   "CaseStudies", // /[locale]/case-studies (every case study, full story fields)
   "Solutions", // /[locale]/solutions and /managed-branch-retail (every service: card fields)
   "Industries", // /[locale]/industries (every industry: card fields)
+  "HomeSettings", // Home hero, stats rail and section headings (Home Settings options page)
   "Hubs", // /[locale]/case-studies, /[locale]/industries and /[locale]/solutions hub intro, heading, metadata description and closing CTA band
   "SiteSettings", // layout footer + /[locale]/contact (contact details, social links)
   "DefaultSocialImage", // root metadata: default Open Graph / Twitter image

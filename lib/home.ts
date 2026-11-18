@@ -8,9 +8,9 @@ import { toServices } from "@/lib/solutions";
  * order, same slugs), so a Homepage link and the section it targets can never
  * disagree. Nothing falls back to static content: no records means no section.
  *
- * Not CMS-driven (no contract yet): Hero copy/CTAs/stats, section headings,
- * Why Trust, What Changes, Three Ways, Partners. See
- * docs/backend/home-cms-handoff.md.
+ * Hero copy/CTAs/stats and the section headings come from lib/home-settings.ts.
+ * Not CMS-driven (no contract yet): Why Trust, What Changes, Three Ways and the
+ * Partners logos. See docs/backend/home-cms-handoff.md and home-settings-handoff.md.
  */
 
 export type HomeCapability = {

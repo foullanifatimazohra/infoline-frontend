@@ -1085,6 +1085,179 @@ function menuItems(location, variant) {
   return { menuItems: { nodes } };
 }
 
+/* ------------------------------ Home Settings ------------------------------ */
+
+/**
+ * Home Settings options page (EN `homePage`, AR `homePageAr`). TEST CONTENT
+ * ONLY: the live CMS fields are still empty (2026-11-18). The strings are the
+ * copy the Home sections used to ship statically, kept so Figma comparisons stay
+ * meaningful. Variants: empty = no options object; null-acf = both groups null;
+ * partial = groups exist but every leaf is null and the repeaters are null.
+ */
+export const HOME_SETTINGS_FIXTURE = {
+  "en": {
+    "hero": {
+      "headlineLead": "Customer operations built and managed in",
+      "headlineAccent": "Oman.",
+      "description": "CX operations, quality, training, workforce management, BI and technology — trusted, managed and delivered from Oman.",
+      "image": {
+        "node": {
+          "sourceUrl": "http://127.0.0.1:3199/stub-media/home-hero.webp",
+          "altText": ""
+        }
+      },
+      "imageAlt": "Infoline consultants leading a client workshop in Muscat",
+      "primaryLabel": "Talk to Our Team",
+      "primaryUrl": "/contact",
+      "secondaryLabel": "Book a CX Workshop",
+      "secondaryUrl": "/contact"
+    },
+    "stats": [
+      {
+        "value": "22",
+        "unit": "yrs",
+        "label": "Operating in Oman since 2004"
+      },
+      {
+        "value": "68",
+        "unit": null,
+        "label": "Clients across six sectors"
+      },
+      {
+        "value": "400+",
+        "unit": null,
+        "label": "Omani agents ready to assist you"
+      },
+      {
+        "value": "6M+",
+        "unit": null,
+        "label": "Customer transactions a year"
+      }
+    ],
+    "clientsSection": {
+      "eyebrow": "Trust built on proof",
+      "title": "Trusted by Oman's ministries, authorities and national institutions",
+      "description": "Contracted service relationships, grouped by sector. Public authorities carry the largest share of our delivered volume."
+    },
+    "whatWeDoSection": {
+      "eyebrow": "What we do",
+      "title": "Everything your operation needs.",
+      "description": "Eight capabilities. One accountable partner. From frontline operations to the technology behind them."
+    },
+    "industriesSection": {
+      "eyebrow": "Industries",
+      "title": "If you think in sectors, start here instead.",
+      "description": "Each sector page names the operations we already run there, the regulatory constraints we work inside, and the client results we can put in front of an evaluation committee."
+    },
+    "partnersSection": {
+      "eyebrow": "Partners",
+      "title": "Clients buy our service. Partners build the platform underneath it.",
+      "description": "Our technology partners bring the platforms, infrastructure and specialist expertise that support the services we deliver."
+    }
+  },
+  "ar": {
+    "heroAr": {
+      "headlineLead": "عمليات عملاء تُبنى وتُدار في",
+      "headlineAccent": "عُمان.",
+      "description": "عمليات تجربة العملاء والجودة والتدريب وإدارة القوى العاملة وذكاء الأعمال والتقنية — موثوقة ومُدارة ومقدَّمة من عُمان.",
+      "image": {
+        "node": {
+          "sourceUrl": "http://127.0.0.1:3199/stub-media/home-hero.webp",
+          "altText": ""
+        }
+      },
+      "imageAlt": "مستشارو إنفولاين يقودون ورشة عمل مع عميل في مسقط",
+      "primaryLabel": "تحدث إلى فريقنا",
+      "primaryUrl": "/contact",
+      "secondaryLabel": "احجز ورشة تجربة العملاء",
+      "secondaryUrl": "/contact"
+    },
+    "statsAr": [
+      {
+        "value": "22",
+        "unit": "سنة",
+        "label": "نعمل في عُمان منذ 2004"
+      },
+      {
+        "value": "68",
+        "unit": null,
+        "label": "عميلاً عبر ستة قطاعات"
+      },
+      {
+        "value": "400+",
+        "unit": null,
+        "label": "موظف جاهز لمساعدتك"
+      },
+      {
+        "value": "6M+",
+        "unit": null,
+        "label": "معاملة عملاء سنويًا"
+      }
+    ],
+    "clientsSectionAr": {
+      "eyebrow": "ثقة مبنية على الإثبات",
+      "title": "وزارات سلطنة عُمان وهيئاتها ومؤسساتها الوطنية تثق بنا",
+      "description": "علاقات خدمة تعاقدية مصنَّفة حسب القطاع. تحمل الجهات العامة أكبر حصة من حجم أعمالنا."
+    },
+    "whatWeDoSectionAr": {
+      "eyebrow": "ما نقوم به",
+      "title": "كل ما تحتاجه عملياتك.",
+      "description": "ثماني قدرات. شريك واحد مسؤول. من عمليات الخطوط الأمامية إلى التقنية التي تقف خلفها."
+    },
+    "industriesSectionAr": {
+      "eyebrow": "القطاعات",
+      "title": "إذا كنت تفكر بالقطاعات، ابدأ من هنا.",
+      "description": "تسمّي كل صفحة قطاع العمليات التي نشغّلها هناك، والقيود التنظيمية التي نعمل ضمنها، ونتائج العملاء التي نضعها أمام لجنة التقييم."
+    },
+    "partnersSectionAr": {
+      "eyebrow": "الشركاء",
+      "title": "العملاء يشترون خدمتنا. الشركاء يبنون المنصة التي تحتها.",
+      "description": "تسمي كل صفحة قطاع العمليات التي نشغّلها هناك، والقيود التنظيمية التي نعمل ضمنها، ونتائج العملاء التي نضعها أمام لجنة تقييم."
+    }
+  }
+};
+
+const HOME_PARTIAL_SECTION = { eyebrow: null, title: null, description: null };
+
+function homeSettings(variant) {
+  if (variant === "empty") return { homeSettings: null };
+  if (variant === "null-acf") return { homeSettings: { homePage: null, homePageAr: null } };
+  if (variant === "partial") {
+    const hero = {
+      headlineLead: null,
+      headlineAccent: null,
+      description: null,
+      image: null,
+      imageAlt: null,
+      primaryLabel: null,
+      primaryUrl: null,
+      secondaryLabel: null,
+      secondaryUrl: null,
+    };
+    return {
+      homeSettings: {
+        homePage: {
+          hero,
+          stats: null,
+          clientsSection: HOME_PARTIAL_SECTION,
+          whatWeDoSection: HOME_PARTIAL_SECTION,
+          industriesSection: HOME_PARTIAL_SECTION,
+          partnersSection: HOME_PARTIAL_SECTION,
+        },
+        homePageAr: {
+          heroAr: hero,
+          statsAr: null,
+          clientsSectionAr: HOME_PARTIAL_SECTION,
+          whatWeDoSectionAr: HOME_PARTIAL_SECTION,
+          industriesSectionAr: HOME_PARTIAL_SECTION,
+          partnersSectionAr: HOME_PARTIAL_SECTION,
+        },
+      },
+    };
+  }
+  return { homeSettings: { homePage: HOME_SETTINGS_FIXTURE.en, homePageAr: HOME_SETTINGS_FIXTURE.ar } };
+}
+
 /* ------------------------------- Resolution -------------------------------- */
 
 export const VARIANTS = ["full", "empty", "null-acf", "partial"];
@@ -1139,6 +1312,7 @@ const OPERATIONS = {
     ),
   }),
   Hubs: (_v, variant) => hubs("en", variant),
+  HomeSettings: (_v, variant) => homeSettings(variant),
   Careers: (v, variant) => ({
     careers: list(variant === "empty" ? [] : [career(localeOfLanguage(v), variant)]),
   }),

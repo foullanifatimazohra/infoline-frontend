@@ -1,9 +1,8 @@
 import Image from "next/image";
-import { useTranslations } from "next-intl";
+import { getLocale } from "next-intl/server";
 import { CountUp, Stagger, StaggerItem } from "@/components/ui/motion";
 import { PillButton } from "./shared";
-
-type Stat = { value: string; unit?: string; label: string };
+import { getHomeSettingsSafe } from "@/lib/home-settings";
 
 /**
  * Home-1 hero — full-bleed workshop photo under an ink wash, the headline on
@@ -11,25 +10,37 @@ type Stat = { value: string; unit?: string; label: string };
  *
  * RTL: the ink gradient that keeps the copy legible runs from the start edge,
  * so it is mirrored with `rtl:` (dark on the right in Arabic).
+ *
+ * Copy, photo, CTAs and the stats rail come from the CMS Home Settings (EN
+ * `homePage.hero` / AR `homePageAr.heroAr`). There is no static fallback: the
+ * section frame, washes and layout always render, and each element whose field
+ * the CMS has not filled (headline, description, photo, a CTA, the rail) is
+ * omitted individually. Without a photo the ink background shows.
  */
-export default function Hero() {
-  const t = useTranslations("HomeV1.hero");
-  const stats = t.raw("stats") as Stat[];
+export default async function Hero() {
+  const locale = await getLocale();
+  const {
+    status,
+    settings: { hero, stats },
+  } = await getHomeSettingsSafe(locale === "ar" ? "ar" : "en");
+  const hasHeadline = Boolean(hero.headlineLead || hero.headlineAccent);
 
   return (
     // From lg the Hero is the Figma frame (406:3782): 794px tall, copy anchored
     // 188px from the top, stats band 184px (36 + 48 + 8 + 56 + 36). Below lg it
     // fills the viewport (no Figma frame at those widths).
-    <section className="relative isolate flex min-h-svh flex-col overflow-hidden bg-ink text-white lg:min-h-[794px]">
+    <section data-home-settings={status} className="relative isolate flex min-h-svh flex-col overflow-hidden bg-ink text-white lg:min-h-[794px]">
       {/* Background photo + washes */}
-      <Image
-        src={t("image")}
-        alt={t("imageAlt")}
-        fill
-        priority
-        sizes="100vw"
-        className="-z-20 object-cover object-[70%_center]"
-      />
+      {hero.image && (
+        <Image
+          src={hero.image.src}
+          alt={hero.image.alt}
+          fill
+          priority
+          sizes="100vw"
+          className="-z-20 object-cover object-[70%_center]"
+        />
+      )}
       <div aria-hidden className="absolute inset-0 -z-10 bg-ink/60" />
       <div
         aria-hidden
@@ -50,40 +61,54 @@ export default function Hero() {
         >
           {/* Plain, unanimated h1 — it is the LCP element (same rule as the
               reference home), so it paints at full opacity immediately. */}
-          <h1 className="text-[40px] leading-[1.1] font-black tracking-normal sm:text-[52px] lg:text-[56px] lg:leading-[70px]">
-            {t("titleLead")}{" "}
-            <span className="text-brandblue-400">{t("titleAccent")}</span>
-          </h1>
+          {hasHeadline && (
+            <h1 className="text-[40px] leading-[1.1] font-black tracking-normal sm:text-[52px] lg:text-[56px] lg:leading-[70px]">
+              {hero.headlineLead}
+              {hero.headlineLead && hero.headlineAccent ? " " : null}
+              {hero.headlineAccent && (
+                <span className="text-brandblue-400">{hero.headlineAccent}</span>
+              )}
+            </h1>
+          )}
 
-          <StaggerItem
-            as="p"
-            className="mt-5 max-w-[641px] text-[15px] leading-6 text-slate-100 sm:text-[16px] lg:text-[18px] lg:leading-7"
-          >
-            {t("description")}
-          </StaggerItem>
+          {hero.description && (
+            <StaggerItem
+              as="p"
+              className="mt-5 max-w-[641px] text-[15px] leading-6 text-slate-100 sm:text-[16px] lg:text-[18px] lg:leading-7"
+            >
+              {hero.description}
+            </StaggerItem>
+          )}
 
-          <StaggerItem className="mt-9 flex flex-wrap items-center gap-4">
-            <PillButton
-              href={t("primaryCta.href")}
-              size="lg"
-              className="lg:text-[18px] lg:leading-7 lg:[&_svg]:size-6"
-            >
-              {t("primaryCta.label")}
-            </PillButton>
-            <PillButton
-              href={t("secondaryCta.href")}
-              size="lg"
-              variant="outline"
-              arrow={false}
-              className="[&:not(:hover)]:text-slate-700 lg:text-[18px] lg:leading-7"
-            >
-              {t("secondaryCta.label")}
-            </PillButton>
-          </StaggerItem>
+          {(hero.primaryCta || hero.secondaryCta) && (
+            <StaggerItem className="mt-9 flex flex-wrap items-center gap-4">
+              {hero.primaryCta && (
+                <PillButton
+                  href={hero.primaryCta.href}
+                  size="lg"
+                  className="lg:text-[18px] lg:leading-7 lg:[&_svg]:size-6"
+                >
+                  {hero.primaryCta.label}
+                </PillButton>
+              )}
+              {hero.secondaryCta && (
+                <PillButton
+                  href={hero.secondaryCta.href}
+                  size="lg"
+                  variant="outline"
+                  arrow={false}
+                  className="[&:not(:hover)]:text-slate-700 lg:text-[18px] lg:leading-7"
+                >
+                  {hero.secondaryCta.label}
+                </PillButton>
+              )}
+            </StaggerItem>
+          )}
         </Stagger>
       </div>
 
-      {/* Stats rail */}
+      {/* Stats rail: omitted until the CMS has at least one complete figure. */}
+      {stats.length > 0 && (
       <div className="bg-gradient-to-t from-[#041d2a]/54 to-transparent backdrop-blur-[8px]">
         <Stagger
           as="ul"
@@ -120,6 +145,7 @@ export default function Hero() {
           ))}
         </Stagger>
       </div>
+      )}
     </section>
   );
 }

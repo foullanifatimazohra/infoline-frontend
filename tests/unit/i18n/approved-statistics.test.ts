@@ -2,21 +2,15 @@ import { describe, expect, it } from "vitest";
 import en from "@/locales/en.json";
 import ar from "@/locales/ar.json";
 
-// Workstream A (design conformity #6-#8): Figma 406:3782 has four hero stats.
+// Home hero statistics moved to the CMS Home Settings (slice 10): the locale files must not
+// carry a second, static copy of company figures. Content lives in WordPress.
 describe("approved statistics content", () => {
   it.each([
     ["en", en],
     ["ar", ar],
-  ])("home hero has the four Figma statistics (%s)", (_l, msgs) => {
-    expect(msgs.HomeV1.hero.stats.map((s) => s.value)).toEqual(["22", "68", "400+", "6M+"]);
-  });
-
-  it("home hero English labels follow Figma 406:3795-3804", () => {
-    expect(en.HomeV1.hero.stats.slice(1).map((s) => s.label)).toEqual([
-      "Clients across six sectors",
-      "Omani agents ready to assist you",
-      "Customer transactions a year", // plural: Designer closure report, 7 Nov 2026
-    ]);
+  ])("home hero copy and statistics are not shipped as static locale content (%s)", (_l, msgs) => {
+    expect("hero" in msgs.HomeV1).toBe(false);
+    expect(JSON.stringify(msgs.HomeV1)).not.toContain('"stats"');
   });
 
   it("About Omanisation promotions year is 2026 in EN and AR, matching Careers", () => {
@@ -28,21 +22,9 @@ describe("approved statistics content", () => {
 
   // Designer review of 2026-11-05 (#7) supersedes the older Figma 406:3795 year.
   it("company founding year is 2004 in every locale and statistic", () => {
-    expect(en.HomeV1.hero.stats[0].label).toBe("Operating in Oman since 2004");
-    expect(ar.HomeV1.hero.stats[0].label).toBe("نعمل في عُمان منذ 2004");
     expect(en.Proof.stats[0].label).toBe("In continuous operation since 2004.");
     expect(ar.Proof.stats[0].label).toBe("في تشغيل متواصل منذ 2004.");
     expect(JSON.stringify(en)).not.toContain("since 2003");
     expect(JSON.stringify(ar)).not.toContain("منذ 2003");
-  });
-
-  it("flags Arabic labels that still need approved translations", () => {
-    // Arabic wording for the reworded English labels is not yet supplied; keep it unchanged.
-    expect(ar.HomeV1.hero.stats.map((s) => s.label)).toEqual([
-      "نعمل في عُمان منذ 2004",
-      "عميلاً عبر ستة قطاعات",
-      "موظف جاهز لمساعدتك",
-      "معاملة عملاء سنويًا",
-    ]);
   });
 });

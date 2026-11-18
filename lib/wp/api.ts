@@ -8,6 +8,7 @@ import {
   INDUSTRY_BY_URI,
   CLIENTS,
   HUBS,
+  HOME_SETTINGS,
   CAREERS,
   POSTS,
   POST_BY_SLUG,
@@ -507,6 +508,76 @@ export async function getHubs(locale: WpLocale = "en"): Promise<Hubs> {
       heading: pick(isAr ? solAr?.solutionsHeadingAr : sol?.solutionsHeading),
       intro: pick(isAr ? solAr?.solutionsIntroAr : sol?.solutionsIntro),
     },
+  };
+}
+
+/* ------------------------------ Home Settings ----------------------------- */
+
+export type RawHomeMedia = {
+  node?: { sourceUrl?: string | null; altText?: string | null } | null;
+} | null;
+export type RawHomeHero = {
+  headlineLead?: string | null;
+  headlineAccent?: string | null;
+  description?: string | null;
+  image?: RawHomeMedia;
+  imageAlt?: string | null;
+  primaryLabel?: string | null;
+  primaryUrl?: string | null;
+  secondaryLabel?: string | null;
+  secondaryUrl?: string | null;
+};
+export type RawHomeStat = { value?: string | null; unit?: string | null; label?: string | null };
+export type RawHomeSection = {
+  eyebrow?: string | null;
+  title?: string | null;
+  description?: string | null;
+};
+export type RawHomeLanguage = {
+  hero?: RawHomeHero | null;
+  stats?: RawHomeStat[] | null;
+  clientsSection?: RawHomeSection | null;
+  whatWeDoSection?: RawHomeSection | null;
+  industriesSection?: RawHomeSection | null;
+  partnersSection?: RawHomeSection | null;
+};
+export type RawHomeSettings = { en: RawHomeLanguage | null; ar: RawHomeLanguage | null };
+
+/**
+ * Raw Home Settings for both languages, with the Arabic `…Ar` groups renamed to
+ * the English group names so one mapper serves both. No merging: each language
+ * keeps only its own values. Rejects (never resolves empty) when the CMS fails;
+ * a missing `homeSettings` object resolves with both languages `null`.
+ */
+export async function getHomeSettings(): Promise<RawHomeSettings> {
+  const data = await wpFetch<{
+    homeSettings: {
+      homePage: RawHomeLanguage | null;
+      homePageAr: {
+        heroAr?: RawHomeHero | null;
+        statsAr?: RawHomeStat[] | null;
+        clientsSectionAr?: RawHomeSection | null;
+        whatWeDoSectionAr?: RawHomeSection | null;
+        industriesSectionAr?: RawHomeSection | null;
+        partnersSectionAr?: RawHomeSection | null;
+      } | null;
+    } | null;
+  }>(HOME_SETTINGS, {}, undefined, { roots: ["homeSettings"] });
+
+  const root = data.homeSettings;
+  const ar = root?.homePageAr;
+  return {
+    en: root?.homePage ?? null,
+    ar: ar
+      ? {
+          hero: ar.heroAr,
+          stats: ar.statsAr,
+          clientsSection: ar.clientsSectionAr,
+          whatWeDoSection: ar.whatWeDoSectionAr,
+          industriesSection: ar.industriesSectionAr,
+          partnersSection: ar.partnersSectionAr,
+        }
+      : null,
   };
 }
 

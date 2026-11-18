@@ -1,11 +1,12 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../e2e/support/fixtures";
-import { messages, type Locale } from "../e2e/support/messages";
+import type { Locale } from "../e2e/support/messages";
 import { compareImages, type Region } from "./support/compare";
 import { qaLedger, within } from "./support/qa";
 import { hexToRgb, loadReferences } from "./support/reference";
 import { hideOverlays, renderedFonts, settle } from "./support/stable";
+import { HOME_SETTINGS_FIXTURE } from "../support/cms-stub/fixtures.mjs";
 
 /**
  * Home Hero (components/sections/home-1/hero.tsx) against Figma 406:3782.
@@ -24,7 +25,9 @@ const ref = loadReferences("home-hero");
 const FRAME = { width: 1440, height: 794 }; // Figma 406:3782
 const GEO_TOLERANCE = 2; // px — "minor spacing offsets" the designer report leaves out
 
-const hero = messages.en.HomeV1.hero;
+// Hero content now comes from the CMS Home Settings; the stub serves this fixture (test content).
+// `badge` is a retired static element that must not render (designer review).
+const hero = { badge: "Part of Omantel group", stats: HOME_SETTINGS_FIXTURE.en.stats };
 
 function heroParts(page: Page) {
   const section = page.locator("main > section").first();
@@ -454,7 +457,7 @@ test.describe("Motion — reduced-motion contract", () => {
       requestAnimationFrame(tick);
     });
   }
-  const finalFigures = hero.stats.map((s) => s.value).join("|");
+  const finalFigures = hero.stats.map((s: { value: string }) => s.value).join("|");
   const read = (page: Page) => page.evaluate(() => (window as unknown as { __heroSamples: Sample[] }).__heroSamples);
   const settledRects = async (p: ReturnType<typeof heroParts>) =>
     JSON.stringify(await Promise.all([p.h1, p.description, p.primary, p.secondary, p.band, p.labels.first()].map((l) => rectIn(p.section, l))));

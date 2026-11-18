@@ -19,6 +19,7 @@
 //   GET /__health   GET /__requests   POST /__reset   POST /__scenario {scenario}
 
 import { createServer } from "node:http";
+import { readFileSync } from "node:fs";
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { BURIED_ARABIC, KNOWN_OPERATIONS, MANY_ARTICLES, MANY_CLIENTS, MANY_INDUSTRIES, MANY_SOLUTIONS, NO_ARABIC_INSIGHTS, VARIANTS, resolve } from "./fixtures.mjs";
@@ -176,6 +177,10 @@ export async function createCmsStub({ host = "127.0.0.1", port = 0, logFile } = 
 
     if (pathname.startsWith("/stub-media/") && method === "GET") {
       record({ ...base, kind: "media" });
+      // The Home hero fixture points at the real repo photo so visual runs keep its proportions.
+      if (pathname === "/stub-media/home-hero.webp") {
+        return send(res, 200, readFileSync(new URL("../../../public/assets/home-1/hero.webp", import.meta.url)), { "content-type": "image/webp" });
+      }
       return send(res, 200, PIXEL, { "content-type": "image/gif" });
     }
 

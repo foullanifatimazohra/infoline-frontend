@@ -3,6 +3,10 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import HomePage from "@/app/[locale]/(site)/page";
 
+vi.mock("next-intl/server", () => ({ getLocale: async () => "en" }));
+vi.mock("@/lib/home-settings", () => ({
+  getHomeSettingsSafe: async () => ({ status: "empty", issues: [], settings: { partners: { eyebrow: null, title: null, description: null } } }),
+}));
 vi.mock("@/components/sections/home-1/hero", () => ({
   default: () => <section data-testid="section-hero" />,
 }));

@@ -313,6 +313,106 @@ export const HUBS = /* GraphQL */ `
   }
 `;
 
+/* ----------------------------- Home Settings ------------------------------ */
+
+/**
+ * ACF options page "Home Settings" (live 2026-11-15). Both languages sit in one
+ * root: `homePage` (EN) and `homePageAr` (AR, every group suffixed `Ar`). The
+ * Arabic groups are never merged with or filled from the English ones.
+ */
+export const HOME_SETTINGS = /* GraphQL */ `
+  query HomeSettings {
+    homeSettings {
+      homePage {
+        hero {
+          headlineLead
+          headlineAccent
+          description
+          image {
+            node {
+              sourceUrl
+              altText
+            }
+          }
+          imageAlt
+          primaryLabel
+          primaryUrl
+          secondaryLabel
+          secondaryUrl
+        }
+        stats {
+          value
+          unit
+          label
+        }
+        clientsSection {
+          eyebrow
+          title
+          description
+        }
+        whatWeDoSection {
+          eyebrow
+          title
+          description
+        }
+        industriesSection {
+          eyebrow
+          title
+          description
+        }
+        partnersSection {
+          eyebrow
+          title
+          description
+        }
+      }
+      homePageAr {
+        heroAr {
+          headlineLead
+          headlineAccent
+          description
+          image {
+            node {
+              sourceUrl
+              altText
+            }
+          }
+          imageAlt
+          primaryLabel
+          primaryUrl
+          secondaryLabel
+          secondaryUrl
+        }
+        statsAr {
+          value
+          unit
+          label
+        }
+        clientsSectionAr {
+          eyebrow
+          title
+          description
+        }
+        whatWeDoSectionAr {
+          eyebrow
+          title
+          description
+        }
+        industriesSectionAr {
+          eyebrow
+          title
+          description
+        }
+        partnersSectionAr {
+          eyebrow
+          title
+          description
+        }
+      }
+    }
+  }
+`;
+
 /* --------------------------------- Careers -------------------------------- */
 
 /**

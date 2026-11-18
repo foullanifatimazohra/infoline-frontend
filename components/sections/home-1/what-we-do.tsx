@@ -1,10 +1,11 @@
-import { getLocale, getTranslations } from "next-intl/server";
+import { getLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import Image from "next/image";
 import { Stagger, StaggerItem } from "@/components/ui/motion";
 import { Eyebrow, sectionTitle } from "./shared";
 import GlowCard from "./glow-card";
 import { getHomeCapabilities } from "@/lib/home";
+import { getHomeSettingsSafe } from "@/lib/home-settings";
 
 /**
  * Section 3 — "Everything your operation needs." Dark capability grid.
@@ -12,25 +13,34 @@ import { getHomeCapabilities } from "@/lib/home";
  * that holds for any count: the first two items span 3, the rest span 2.
  */
 export default async function WhatWeDo() {
-  const [t, locale] = await Promise.all([getTranslations("HomeV1.whatWeDo"), getLocale()]);
-  const { items: list } = await getHomeCapabilities(locale === "ar" ? "ar" : "en");
+  const locale = (await getLocale()) === "ar" ? "ar" : "en";
+  const [{ items: list }, { settings }] = await Promise.all([getHomeCapabilities(locale), getHomeSettingsSafe(locale)]);
+  const copy = settings.whatWeDo;
   // No CMS solutions (empty or failed): omit the section rather than show static ones.
   if (!list.length) return null;
 
   return (
     <section className="relative isolate overflow-hidden bg-ink py-20 text-white sm:py-24 lg:pt-20 lg:pb-32">
       <div className="mx-auto w-full max-w-360 px-6 md:px-12 lg:px-20">
-        <Stagger as="div" className="mx-auto flex max-w-[655px] flex-col items-center text-center" stagger={0.12}>
-          <StaggerItem distance={24}>
-            <Eyebrow tone="dark">{t("eyebrow")}</Eyebrow>
-          </StaggerItem>
-          <StaggerItem as="h2" className={`mt-6 ${sectionTitle} font-medium`}>
-            {t("title")}
-          </StaggerItem>
-          <StaggerItem as="p" className="mt-6 max-w-[536px] text-[15px] leading-6 text-slate-100 sm:text-[16px]">
-            {t("description")}
-          </StaggerItem>
-        </Stagger>
+        {(copy.eyebrow || copy.title || copy.description) && (
+          <Stagger as="div" className="mx-auto flex max-w-[655px] flex-col items-center text-center" stagger={0.12}>
+            {copy.eyebrow && (
+              <StaggerItem distance={24}>
+                <Eyebrow tone="dark">{copy.eyebrow}</Eyebrow>
+              </StaggerItem>
+            )}
+            {copy.title && (
+              <StaggerItem as="h2" className={`mt-6 ${sectionTitle} font-medium`}>
+                {copy.title}
+              </StaggerItem>
+            )}
+            {copy.description && (
+              <StaggerItem as="p" className="mt-6 max-w-[536px] text-[15px] leading-6 text-slate-100 sm:text-[16px]">
+                {copy.description}
+              </StaggerItem>
+            )}
+          </Stagger>
+        )}
 
         <Stagger
           as="ul"

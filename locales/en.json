@@ -507,11 +507,6 @@
     "responseNote": "We respond within 1 business day.",
     "heroImageAlt": "Infoline customer operations team reviewing live performance dashboards"
   },
-  "Partners": {
-    "eyebrow": "Partners",
-    "title": "Clients buy our service. Partners build the platform underneath it.",
-    "description": "Our technology partners bring the platforms, infrastructure and specialist expertise that support the services we deliver."
-  },
   "Options": {
     "eyebrow": "Solutions",
     "title": "Three ways we take work off your operation.",
@@ -1460,41 +1455,6 @@
     "description": "Trusted CX operations, managed services and technology from Oman, built around clear accountability and measurable outcomes."
   },
   "HomeV1": {
-    "hero": {
-      "badge": "Part of Omantel group",
-      "titleLead": "Customer operations built and managed in",
-      "titleAccent": "Oman.",
-      "description": "CX operations, quality, training, workforce management, BI and technology — trusted, managed and delivered from Oman.",
-      "primaryCta": {
-        "label": "Talk to Our Team",
-        "href": "/contact"
-      },
-      "secondaryCta": {
-        "label": "Book a CX Workshop",
-        "href": "/contact"
-      },
-      "image": "/assets/home-1/hero.webp",
-      "imageAlt": "Infoline consultants leading a client workshop in Muscat",
-      "stats": [
-        {
-          "value": "22",
-          "unit": "yrs",
-          "label": "Operating in Oman since 2004"
-        },
-        {
-          "value": "68",
-          "label": "Clients across six sectors"
-        },
-        {
-          "value": "400+",
-          "label": "Omani agents ready to assist you"
-        },
-        {
-          "value": "6M+",
-          "label": "Customer transactions a year"
-        }
-      ]
-    },
     "whyTrust": {
       "eyebrow": "Why Infoline",
       "titleLines": [
@@ -1532,15 +1492,7 @@
         }
       ]
     },
-    "whatWeDo": {
-      "eyebrow": "What we do",
-      "title": "Everything your operation needs.",
-      "description": "Eight capabilities. One accountable partner. From frontline operations to the technology behind them."
-    },
     "industries": {
-      "eyebrow": "Industries",
-      "title": "If you think in sectors, start here instead.",
-      "description": "Each sector page names the operations we already run there, the regulatory constraints we work inside, and the client results we can put in front of an evaluation committee.",
       "exploreLabel": "Explore sector"
     },
     "whatChanges": {
@@ -1667,9 +1619,6 @@
       "image": "/assets/options/bg.jpg"
     },
     "clients": {
-      "eyebrow": "Trust built on proof",
-      "title": "Trusted by Oman's ministries, authorities and national institutions",
-      "description": "Contracted service relationships, grouped by sector. Public authorities carry the largest share of our delivered volume.",
       "logos": [
         {
           "src": "/assets/clients/moh.svg",

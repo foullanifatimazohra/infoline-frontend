@@ -1357,3 +1357,66 @@ for (const scenario of [
     }
   });
 }
+
+/**
+ * Home Settings (hero, stats, section headings) against each CMS state, on its
+ * own server and a cold data cache. The hero section reports what it got in
+ * `data-home-settings`: `ok` (content), `empty` (the CMS answered with none)
+ * or `error` (the CMS failed). In every state the page still renders, nothing
+ * static replaces the missing CMS fields, and the CMS-free sections are untouched.
+ */
+const HOME_FIXTURE_COPY = { lead: "Customer operations built and managed in", accent: "Oman." };
+function homeSettingsScenario(name: string, expected: "ok" | "empty" | "error") {
+  test.describe(`home settings, scenario ${name}`, () => {
+    test.describe.configure({ mode: "serial" });
+    test.beforeAll(async () => {
+      await useScenario(name);
+      await startServer();
+    });
+    test.afterAll(async () => {
+      await stopServer();
+      await stubAdmin("/__reset", {});
+    });
+
+    for (const locale of locales) {
+      test(`${locale}: hero is ${expected}, fresh CMS read, no static content, no client refetch`, async ({ page, request, consoleErrors }) => {
+        const res = await request.get(`/${locale}`, { timeout: 45_000 });
+        expect(res.status()).toBe(200);
+        const html = await res.text();
+        const asks = await stubOps("HomeSettings");
+        expect(asks.length).toBeGreaterThan(0);
+        for (const ask of asks) expect(ask.scenario).toBe(name);
+        if (expected === "ok") expect(asks).toHaveLength(1); // hero, headings and Partners share one read
+
+        expect(html).toContain(`data-home-settings="${expected}"`);
+        const staticHero = ["Part of Omantel group", HOME_FIXTURE_COPY.lead];
+        if (expected === "ok") {
+          expect(h1Text(html)).toContain(locale === "en" ? HOME_FIXTURE_COPY.lead : "عمليات عملاء");
+        } else {
+          // Hero frame stays, but there is no headline, image, CTA, stats rail or heading text.
+          expect(html).toMatch(/<section[^>]*data-home-settings/);
+          expect(html).not.toMatch(/<h1[\s>]/);
+          for (const text of staticHero) expect(html).not.toContain(text);
+          for (const text of ["Omani agents ready to assist you", "Trusted by Oman"]) {
+            expect(html).not.toContain(text);
+          }
+        }
+
+        const cmsRequests = trackRequests(page, isCmsRequest);
+        await page.goto(`/${locale}`, { timeout: 45_000 });
+        await waitForHydration(page);
+        await expect(page.locator("main > section").first()).toHaveAttribute("data-home-settings", expected);
+        expect(consoleErrors).toEqual([]);
+        expect(cmsRequests).toEqual([]);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+      });
+    }
+  });
+}
+homeSettingsScenario("ok", "ok");
+homeSettingsScenario("empty", "empty");
+homeSettingsScenario("null-acf", "empty");
+homeSettingsScenario("partial", "empty");
+homeSettingsScenario("graphql-error", "error");
+homeSettingsScenario("malformed-shape", "error");
+homeSettingsScenario("http-error", "error");

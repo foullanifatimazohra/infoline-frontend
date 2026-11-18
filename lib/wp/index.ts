@@ -22,6 +22,7 @@ export {
   getIndustries,
   getClients,
   getHubs,
+  getHomeSettings,
   getCareers,
   getPosts,
   getLatestPostCards,

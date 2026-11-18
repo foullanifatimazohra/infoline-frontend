@@ -1,7 +1,8 @@
+import { HOME_SETTINGS_FIXTURE } from "../support/cms-stub/fixtures.mjs";
 import { readFileSync, writeFileSync } from "node:fs";
 import type { Browser, Locator, Page, TestInfo } from "@playwright/test";
 import { expect, test, waitForHydration } from "../e2e/support/fixtures";
-import { messages, type Locale } from "../e2e/support/messages";
+import type { Locale } from "../e2e/support/messages";
 import { measureLayoutShift, scrollElementTo, waitForAnimationsSettled, waitForStableStyle } from "../e2e/support/motion";
 import { compareImages } from "./support/compare";
 import { IDENTITY_MARGIN, identityVerdict, inkGeometryMatches, measureInk, type CropBox } from "./support/ink";
@@ -246,7 +247,7 @@ async function gateB(
 test.describe("Clients — Gate A (EN 1440)", () => {
   test("typography, colours, geometry and assets vs Figma 406:4287", async ({ page }, testInfo) => {
     const s = await open(page, "en", 1440, clientsSection);
-    const copy = messages.en.HomeV1.clients;
+    const copy = HOME_SETTINGS_FIXTURE.en.clientsSection;
     await expect(s.locator("h2")).toHaveText(copy.title);
     const qa = qaLedger(testInfo, "en", "1440×900");
     const ref = clientsRef;
@@ -389,7 +390,7 @@ test.describe("Partners — Gate A (EN 1440)", () => {
     const ref = partnersRef;
     const px = (t: string) => `${ref.token(t)}px`;
     const h2 = s.locator("h2");
-    const p = s.locator("p").filter({ hasText: messages.en.Partners.description });
+    const p = s.locator("p").filter({ hasText: HOME_SETTINGS_FIXTURE.en.partnersSection.description });
     const eyebrow = s.locator("span.rounded-full").first();
 
     qa.match({ id: "P1", title: "Section height (frame 406:4226)", category: "layout" }, (await s.boundingBox())!.height, 643, within(TOL));
@@ -497,7 +498,7 @@ test.describe("Partners — Gate A (EN 1440)", () => {
     };
     const logoName = (src: string) => decodeURIComponent(/url=([^&]+)/.exec(src)?.[1] ?? src).split("/").pop()!.replace(/\.\w+$/, "");
     await addText("title", "406:4232", s.locator("h2"));
-    await addText("description", "406:4233", s.locator("p").filter({ hasText: messages.en.Partners.description }));
+    await addText("description", "406:4233", s.locator("p").filter({ hasText: HOME_SETTINGS_FIXTURE.en.partnersSection.description }));
     // Fully visible pills outside the 5% edge fade, matched to the live pill at the same x.
     const fade = 1440 * 0.05;
     const livePills = await s.locator("ul.partners-track").evaluateAll((tracks, sx) =>

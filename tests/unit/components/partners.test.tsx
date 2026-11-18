@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Partners, { MARQUEE_COPIES } from "@/components/sections/home/partners";
 import ar from "@/locales/ar.json";
 import en from "@/locales/en.json";
+import { HOME_SETTINGS_FIXTURE } from "../../support/cms-stub/fixtures.mjs";
 
 beforeEach(() => {
   vi.stubGlobal(
@@ -18,17 +19,22 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
+const copyOf = (locale: "en" | "ar") => {
+  const s = locale === "en" ? HOME_SETTINGS_FIXTURE.en.partnersSection : HOME_SETTINGS_FIXTURE.ar.partnersSectionAr;
+  return { eyebrow: s.eyebrow, title: s.title, description: s.description };
+};
+
 const renderPartners = (locale: "en" | "ar") =>
   render(
     <NextIntlClientProvider locale={locale} messages={locale === "en" ? en : ar}>
-      <Partners />
+      <Partners copy={copyOf(locale)} />
     </NextIntlClientProvider>,
   );
 
 describe("Home › Partners", () => {
   it.each(["en", "ar"] as const)("uses the Figma heading and body tokens (%s)", (locale) => {
     const { container } = renderPartners(locale);
-    const messages = locale === "en" ? en : ar;
+    const copy = copyOf(locale);
     const heading = container.querySelector("h2")!;
     const description = container.querySelector("section p")!;
 
@@ -37,12 +43,12 @@ describe("Home › Partners", () => {
     expect(heading.className).toContain("sm:text-[36px]");
     expect(heading.className).toContain("sm:leading-11");
     expect(heading.className).not.toContain("font-bold");
-    expect(heading.textContent).toBe(messages.Partners.title);
+    expect(heading.textContent).toBe(copy.title);
 
     // Figma content/base/inverse-tertiary: #90A4AE (--color-slate-300).
     expect(description.className).toContain("text-slate-300");
     expect(description.className).not.toContain("text-slate-400");
-    expect(description.textContent).toBe(messages.Partners.description);
+    expect(description.textContent).toBe(copy.description);
   });
 
   it("keeps two opposing, seamless rows of the 17 partner logos", () => {

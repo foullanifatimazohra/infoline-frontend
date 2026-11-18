@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { useTranslations } from "next-intl";
 import { Reveal, MaskText, Stagger, StaggerItem } from "@/components/ui/motion";
 import { Eyebrow } from "@/components/sections/home-1/shared";
 
@@ -80,9 +79,16 @@ function MarqueeRow({
  * Section 8 — "Clients buy our service. Partners build the platform
  * underneath it." Dark band with two opposing logo rows (Figma
  * `section#partners`). Rows pause on hover and stop under reduced motion.
+ *
+ * Heading copy is CMS-managed (Home Settings `partnersSection`); an unfilled
+ * field is omitted. The logo rows are still static: the CMS has no partner
+ * contract yet (see docs/backend/home-settings-handoff.md).
  */
-export default function Partners() {
-  const t = useTranslations("Partners");
+export default function Partners({
+  copy,
+}: {
+  copy: { eyebrow: string | null; title: string | null; description: string | null };
+}) {
 
   return (
     <section className="relative overflow-hidden bg-ink py-16 text-white lg:py-[90px]">
@@ -90,29 +96,37 @@ export default function Partners() {
         aria-hidden
         className="pointer-events-none absolute top-0 left-1/2 h-[300px] w-[635px] -translate-x-1/2 bg-[radial-gradient(ellipse,rgba(0,188,212,0.13)_0%,rgba(0,188,212,0)_70%)] blur-[13px]"
       />
-      <Stagger
-        as="div"
-        className="relative mx-auto flex w-full max-w-[1127px] flex-col items-center px-6 text-center"
-        stagger={0.12}
-        amount={0.4}
-      >
-        <StaggerItem distance={24}>
-          <Eyebrow tone="dark">{t("eyebrow")}</Eyebrow>
-        </StaggerItem>
-        <MaskText
-          as="h2"
-          className="mt-5 max-w-[867px] text-[28px] leading-9 font-black text-white sm:text-[36px] sm:leading-11"
-          segments={[{ text: t("title") }]}
-          amount={0.5}
-          duration={0.8}
-        />
-        <StaggerItem
-          as="p"
-          className="mt-6 max-w-[929px] text-[16px] leading-6 text-slate-300"
+      {(copy.eyebrow || copy.title || copy.description) && (
+        <Stagger
+          as="div"
+          className="relative mx-auto flex w-full max-w-[1127px] flex-col items-center px-6 text-center"
+          stagger={0.12}
+          amount={0.4}
         >
-          {t("description")}
-        </StaggerItem>
-      </Stagger>
+          {copy.eyebrow && (
+            <StaggerItem distance={24}>
+              <Eyebrow tone="dark">{copy.eyebrow}</Eyebrow>
+            </StaggerItem>
+          )}
+          {copy.title && (
+            <MaskText
+              as="h2"
+              className="mt-5 max-w-[867px] text-[28px] leading-9 font-black text-white sm:text-[36px] sm:leading-11"
+              segments={[{ text: copy.title }]}
+              amount={0.5}
+              duration={0.8}
+            />
+          )}
+          {copy.description && (
+            <StaggerItem
+              as="p"
+              className="mt-6 max-w-[929px] text-[16px] leading-6 text-slate-300"
+            >
+              {copy.description}
+            </StaggerItem>
+          )}
+        </Stagger>
+      )}
 
       <Reveal
         className="relative mt-10 flex flex-col gap-9 lg:mt-[48px]"
