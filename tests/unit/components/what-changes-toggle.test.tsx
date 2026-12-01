@@ -94,7 +94,6 @@ for (const locale of ["en", "ar"] as const) {
       expect(screen.getByText(copy.eyebrow)).toBeTruthy();
       expect(screen.getByText(header.description)).toBeTruthy();
       expect(screen.queryByText(copy.title)).toBeNull();
-      expect(screen.queryByText(copy.description)).toBeNull();
     });
 
     it("uses logical offsets and no motion beyond a colour transition (reduced-motion safe)", () => {

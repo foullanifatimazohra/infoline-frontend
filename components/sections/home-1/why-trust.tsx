@@ -29,7 +29,7 @@ const HAND_DEG = 35;
 const REVEAL_PORTION = 0.62;
 
 /**
- * Section 2 — "Built on trust. Proven under pressure."
+ * Section 2 — "Trust that shows up in the operation."
  *
  * Pinned storytelling modelled on the reference recording: a stacked step
  * counter on the reading-start side, a circular photo in the middle with a
@@ -48,7 +48,6 @@ const REVEAL_PORTION = 0.62;
 export default function WhyTrust() {
   const t = useTranslations("HomeV1.whyTrust");
   const points = t.raw("points") as Point[];
-  const titleLines = t.raw("titleLines") as string[];
   const reduce = useHydratedReducedMotion();
 
   return (
@@ -62,11 +61,7 @@ export default function WhyTrust() {
           <Eyebrow>{t("eyebrow")}</Eyebrow>
         </StaggerItem>
         <StaggerItem as="h2" className={`mt-8 ${sectionTitle}`}>
-          {titleLines.map((line) => (
-            <span key={line} className="block">
-              {line}
-            </span>
-          ))}
+          {t("title")}
         </StaggerItem>
         <StaggerItem
           as="p"

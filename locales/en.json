@@ -1166,12 +1166,9 @@
   },
   "HomeV1": {
     "whyTrust": {
-      "eyebrow": "Why Infoline",
-      "titleLines": [
-        "Built on trust.",
-        "Proven under pressure."
-      ],
-      "description": "One accountable operating partner, close to your customers, with the scale and governance to hold a service level under real demand.",
+      "eyebrow": "Why organisations trust Infoline",
+      "title": "Trust that shows up in the operation.",
+      "description": "Trust is more than a promise. It is clear ownership, local understanding and an operating model that connects people, process, technology and performance.",
       "stepLabel": "Reason",
       "ofLabel": "of",
       "goToLabel": "Go to reason",
@@ -1179,26 +1176,26 @@
         {
           "number": "01",
           "title": "Trusted in Oman, close to your customers and operating environment",
-          "image": "/assets/home-1/why-1.webp",
-          "imageAlt": "Modern architecture in Muscat at sunset"
+          "image": "/assets/home-1/why-trust-1.webp",
+          "imageAlt": "A colleague serving coffee to a seated Omani gentleman"
         },
         {
           "number": "02",
           "title": "One accountable model across people, process, technology and performance",
-          "image": "/assets/home-1/why-2.webp",
-          "imageAlt": "Team reviewing performance reports together"
+          "image": "/assets/home-1/why-trust-2.webp",
+          "imageAlt": "Two colleagues reviewing documents at a standing table"
         },
         {
           "number": "03",
           "title": "Operational scale that can flex with demand",
-          "image": "/assets/home-1/why-3.webp",
-          "imageAlt": "Operations leaders in a planning meeting"
+          "image": "/assets/home-1/why-trust-3.webp",
+          "imageAlt": "Three colleagues working together around a table"
         },
         {
           "number": "04",
           "title": "Human expertise strengthened by analytics, automation and AI",
-          "image": "/assets/home-1/why-4.webp",
-          "imageAlt": "Analyst working with an AI dashboard"
+          "image": "/assets/home-1/why-trust-4.webp",
+          "imageAlt": "Two colleagues reviewing a laptop at a standing table"
         }
       ]
     },
@@ -1206,13 +1203,12 @@
       "exploreLabel": "Explore sector"
     },
     "whatChanges": {
-      "eyebrow": "What changes with Infoline",
+      "eyebrow": "What changes with Infoline?",
       "title": "Less operating burden. More visibility. Clearer accountability.",
-      "description": "Four things an operations owner notices in the first quarter.",
       "columns": {
         "without": "Without Infoline",
         "with": "With Infoline",
-        "impact": "Business Impact"
+        "impact": "Business impact"
       },
       "rows": [
         {
@@ -1237,7 +1233,7 @@
         }
       ],
       "cta": {
-        "label": "Talk to an expert",
+        "label": "Talk to an Expert",
         "href": "/contact"
       }
     },
@@ -1287,32 +1283,32 @@
     },
     "threeWays": {
       "eyebrow": "Solutions",
-      "title": "Three ways we take work off your operation",
+      "title": "Three ways to engage",
       "description": "Pick the problem closest to yours. Each pillar groups the services that solve it, with the proof that we have solved it before.",
       "pillars": [
         {
           "id": "clients",
-          "title": "For Clients",
+          "title": "For clients",
           "description": "Work with a trusted operations partner",
-          "cta": "Talk to our team",
+          "cta": "Talk to Our Team",
           "href": "/contact",
           "image": "/assets/home-1/for-clients.webp",
           "imageAlt": "Infoline client representative"
         },
         {
           "id": "vendors",
-          "title": "For Vendors",
-          "description": "Introduce your capability and become a vendor",
-          "cta": "Become a vendor",
+          "title": "For vendors",
+          "description": "Introduce your capability",
+          "cta": "Become a Vendor",
           "href": "/contact",
           "image": "/assets/home-1/for-vendors.webp",
           "imageAlt": "Infoline vendor representative"
         },
         {
           "id": "partners",
-          "title": "For Partners",
-          "description": "Build something together with a trusted operations partner",
-          "cta": "Explore partnership",
+          "title": "For partners",
+          "description": "Build something together",
+          "cta": "Explore a Partnership",
           "href": "/contact",
           "image": "/assets/home-1/for-partners.webp",
           "imageAlt": "Infoline partner representative"

@@ -25,9 +25,6 @@ export default function WhatChanges() {
           <StaggerItem as="h2" className={`mt-6 ${sectionTitle}`}>
             {t("title")}
           </StaggerItem>
-          <StaggerItem as="p" className="mt-6 max-w-[536px] text-[15px] leading-6 text-slate-700 sm:text-[16px]">
-            {t("description")}
-          </StaggerItem>
         </Stagger>
 
         <Stagger
