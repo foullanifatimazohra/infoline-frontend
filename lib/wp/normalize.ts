@@ -350,8 +350,22 @@ type RawCareer = {
     location: string | null;
     discipline: string | null;
     jobType: string | null;
+    portalLabel?: string | null;
+    portalUrl?: string | null;
   } | null;
 };
+
+/** Absolute http(s) URL only (root-relative is not a portal). Anything else is "unavailable". */
+function portalHref(value: string | null | undefined): string | null {
+  const v = value?.trim();
+  if (!v) return null;
+  try {
+    const u = new URL(v);
+    return u.protocol === "https:" || u.protocol === "http:" ? u.href : null;
+  } catch {
+    return null;
+  }
+}
 
 export function normalizeCareer(raw: RawCareer | null): Career | null {
   if (!raw?.uri) return null;
@@ -365,6 +379,8 @@ export function normalizeCareer(raw: RawCareer | null): Career | null {
     location: c?.location?.trim() || null,
     discipline: c?.discipline?.trim() || null,
     jobType: c?.jobType?.trim() || null,
+    portalLabel: c?.portalLabel?.trim() || null,
+    portalUrl: portalHref(c?.portalUrl),
   };
 }
 

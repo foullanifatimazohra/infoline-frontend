@@ -28,6 +28,9 @@ export type Vacancy = {
   discipline: string | null;
   location: string | null;
   jobType: string | null;
+  /** External recruitment portal link from the CMS; null renders the safe unavailable state. */
+  portalUrl: string | null;
+  portalLabel: string | null;
 };
 
 export type VacanciesResult =
@@ -54,6 +57,8 @@ export function toVacancies(careers: Career[]): Vacancy[] {
       discipline: c.discipline,
       location: c.location,
       jobType: c.jobType,
+      portalUrl: c.portalUrl,
+      portalLabel: c.portalLabel,
     });
   }
   return roles;

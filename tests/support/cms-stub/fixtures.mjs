@@ -536,9 +536,16 @@ const career = (locale, variant) => ({
     variant === "null-acf"
       ? null
       : variant === "partial"
-        ? { location: null, discipline: null, jobType: null }
+        ? { location: null, discipline: null, jobType: null, portalLabel: null, portalUrl: null }
         : // Trailing whitespace is a documented CMS quirk (normalizeCareer trims it).
-          { location: "Muscat \n", discipline: " Operations", jobType: "Full-time " },
+          {
+            location: "Muscat \n",
+            discipline: " Operations",
+            jobType: "Full-time ",
+            portalLabel: " Apply ",
+            // Example host only: the stub never talks to a real portal.
+            portalUrl: "https://recruit.example.test/jobs ",
+          },
 });
 
 /* ------------------------------ Blog / insights --------------------------- */

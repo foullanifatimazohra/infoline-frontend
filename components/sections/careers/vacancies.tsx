@@ -1,10 +1,10 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { ArrowRight } from "lucide-react";
 import { Eyebrow } from "@/components/sections/home-1/shared";
 import { MaskText, Stagger, StaggerItem, Reveal } from "@/components/ui/motion";
-import type { VacanciesResult } from "@/lib/careers-vacancies";
+import type { VacanciesResult, Vacancy } from "@/lib/careers-vacancies";
 
 /** The CMS stores the type as free text ("Full Time"); the known value gets the localized label. */
 const FULL_TIME = /^full[\s-]?time$/i;
@@ -23,7 +23,11 @@ const FULL_TIME = /^full[\s-]?time$/i;
 export default function Vacancies({ result }: { result: VacanciesResult }) {
   const t = useTranslations("CareersPage");
   const col = (k: string) => t(`vacancies.columns.${k}`);
+  const locale = useLocale();
   const roles = result.status === "cms" ? result.roles : [];
+  /** English shows the CMS label (same on every job); Arabic keeps its localized column label (AR CMS labels are sentences, not a button). */
+  const applyLabel = (role: Vacancy) =>
+    locale === "en" && role.portalLabel ? role.portalLabel : col("apply");
 
   return (
     <section
@@ -145,17 +149,32 @@ export default function Vacancies({ result }: { result: VacanciesResult }) {
                         )}
                       </div>
 
-                      {/* Apply — no approved destination yet (PQA-033): rendered as an unavailable control, not a link. */}
+                      {/* Apply — external recruitment portal from the CMS (`portalUrl`, http(s) only).
+                          No valid URL: unavailable control, never an invented destination.
+                          This is plain navigation; it does not touch any form submission path. */}
                       <div className="sm:text-end">
-                        <button
-                          type="button"
-                          disabled
-                          aria-label={`${col("apply")} — ${role.title}`}
-                          className="inline-flex cursor-not-allowed items-center gap-2.5 whitespace-nowrap text-[16px] leading-6 font-medium text-brandblue-500 opacity-60"
-                        >
-                          {col("apply")}
-                          <ArrowRight className="size-[18px] rtl:rotate-180" />
-                        </button>
+                        {role.portalUrl ? (
+                          <a
+                            href={role.portalUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`${applyLabel(role)} — ${role.title}`}
+                            className="inline-flex items-center gap-2.5 whitespace-nowrap text-[16px] leading-6 font-medium text-brandblue-500 transition-colors duration-300 hover:text-brandblue-600 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brandblue-500"
+                          >
+                            {applyLabel(role)}
+                            <ArrowRight className="size-[18px] rtl:rotate-180" />
+                          </a>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled
+                            aria-label={`${col("apply")} — ${role.title}`}
+                            className="inline-flex cursor-not-allowed items-center gap-2.5 whitespace-nowrap text-[16px] leading-6 font-medium text-brandblue-500 opacity-60"
+                          >
+                            {col("apply")}
+                            <ArrowRight className="size-[18px] rtl:rotate-180" />
+                          </button>
+                        )}
                       </div>
                     </div>
                   </Reveal>

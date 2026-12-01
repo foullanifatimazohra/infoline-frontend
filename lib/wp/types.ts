@@ -282,10 +282,14 @@ export type Career = {
   location: string | null;
   discipline: string | null;
   jobType: string | null;
+  /** `portalLabel`: text of the external recruitment portal button. */
+  portalLabel: string | null;
+  /** `portalUrl`: external recruitment portal; http(s) only, otherwise null. */
+  portalUrl: string | null;
 };
 
 /* ------------------------------------------------------------------ */
-/* Blog / insights — WP posts                                          */
+/* Blog / insights — WP posts                                         */
 /* ------------------------------------------------------------------ */
 
 export type PostListItem = {

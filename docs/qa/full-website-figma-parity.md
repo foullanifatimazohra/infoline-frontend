@@ -294,3 +294,58 @@ Still CMS: duplicate test records; Arabic sector and service records (the Arabic
 | Arabic Home rail / Industries photo | 636:23757 (Telecom & Technology) | AR record `telecom-2` ("الاتصالات", id 9656, Polylang translation of `telecom-technology`) carries `/wp-content/uploads/2026/09/images.png`, a 500x613 stock vector reading "DEMO" | Exact pair (`telecom-2`, that file) → the Figma Telecom & Technology photo, alt = the record title (`lib/cms-placeholders.ts`, `lib/industries.ts`); applies to the Home rail and the Industries page | Any other file or a later CMS photo on `telecom-2`, or `images.png` on any other record, is kept; no record is created or translated | 3 industries unit tests + 1 Home test (AR) | FIXED_AND_VERIFIED (that record) |
 | Arabic `healthcare-2` ("الرعاية الصحية", id 9657) | none | Carries the same DEMO `images.png` | **Not mapped**: Figma has no Healthcare sector and its Polylang link (banking-insurance-fintech) contradicts its title | — | explicit test that it is left alone | CMS_CONTENT_REQUIRED: upload a real photo, or unpublish the record, or link it to the right English record |
 | Arabic `government-public-authorities-2` (id 9655) | 636:23580 | Carries a lightbulb icon (`download-removebg-preview.png`, 183x148) | Not part of the reported DEMO image, so unchanged | — | explicit test that it is left alone | CMS_CONTENT_REQUIRED (the Figma Government photo is the counterpart; a one-line extension of the same rule if requested) |
+
+---
+
+## PM feedback: Home clients logo quality and Careers Apply button
+
+Frontend only, uncommitted. No WordPress mutation, no `.env.local` change, no deployment. English is the priority; Arabic was only regression-checked.
+
+### Home clients carousel: low-quality logos
+
+**Root cause.** The CMS media is genuinely low resolution, not a wrong GraphQL variant or a Next.js/CSS defect: `mediaItemUrl` and `sourceUrl` are the same file, and the uploaded logos are 86x44 (the 8 partner-classified records) and 111x57 to 151x77 (the 10 real clients). The Figma row (636:23080) holds the same ten logos as 400x205 raster originals (raw fills, not vector; `svgAssets` is empty). Because a populated CMS image always won, the Figma-quality static list was never shown (CMS-first with fallback only when the CMS is empty). `next/image` does not degrade them (the CMS ones are simply too small, shown at 2x = blurry).
+
+**Change** (`lib/clients.ts`, `preferFigmaOriginal`). Exactly ten known low-resolution CMS upload paths (`/wp-content/uploads/2026/09/...`) are replaced by their Figma original already in `/assets/clients/`. The ten assets are byte-identical (SHA-1) to the current Figma raw exports, so no new files were added. Name, alt, order and ids stay the CMS's. Any other file, including a better future upload for the same record, is kept (CMS wins). Applies to Home, Solutions and Industries clients. Carousel component, marquee, speed, direction, hover, reduced motion: untouched (`git diff` shows none of those files).
+
+Also fixed the scrambled **alt text** of three fallback entries (`ncsi.svg`, `manpower.svg`, `paew.svg` hold other logos than their names say); alt now matches the image (EN and AR locale files, 3 lines each).
+
+| Client (image content) | Figma raw | CMS record / previous upload | New asset | Format | Verified |
+|---|---|---|---|---|---|
+| Ministry of Health | 636:23087 | 9709 `Ministry-of-Health-Oman.png` 111x57 | `moh.svg` | SVG wrapper of 400x205 PNG | visual 1:1 + live decode |
+| Telecom. Regulatory Authority | 636:23089 | 9711 `Telecommunications-Regulatory-Authority.png` 115x59 | `tra.svg` | same | same |
+| Asyad | 636:23093 | 9713 `Asyad.png` 111x57 | `asyad.svg` | same | same |
+| Public Authority for Electricity & Water | 636:23095 | 9714 `...Authority-1.png` 115x59 | `electricity-water.png` | PNG 400x205 | same |
+| National Centre for Statistics & Information | 636:23099-23109 row | 9715 `Asyad-1.png` 111x57 | `paew.svg` (misnamed file) | SVG wrapper | same |
+| Oman Post | row | 9716 `div.png` 119x88 | `oman-post.svg` | same | same |
+| Ministry of Manpower | row | 9720 `Asyad-2.png` 151x77 | `ncsi.svg` (misnamed file) | same | same |
+| Public Authority for Social Insurance | row | 9723 `Asyad-3.png` 143x73 | `manpower.svg` (misnamed file) | same | same |
+| Al Raffd Fund | row | 9725 `Asyad-4.png` 115x59 | `al-raffd-fund.svg` | same | same |
+| Public Authority for Consumer Protection | row | 9727 `Asyad-5.png` 135x69 | `consumer-protection.svg` | same | same |
+
+(The Figma frames 636:23099-23109 are all named "Asyad"; the match is by visual comparison of each CMS file against each Figma raw image, not by name.)
+
+**Remaining CMS dependencies (not changed on purpose).**
+1. 8 technology-partner records (Ducont, Dubai Technologies, Dion, CX, Avaya, Aspect, Konnect Insights, and 9729 titled "Asyad" that shows the Elevatus logo) are classified `clientType: client` in the CMS. Figma shows only the 10 above, so the carousel runs as a ticker of 18 and these 8 (86x44) lead it and still look soft. Fix in WordPress: reclassify them as `partner` (with `row` 1/2). Not guessed or filtered in code; one option if the owner wants it is an explicit allow-list, which would be an editorial rule.
+2. Record titles/alt do not match their images for 9727 ("Asyad" shows Consumer Protection), 9723 ("Authority for Social Security"), 9725 ("Wealth Fund" shows Al Raffd Fund); CMS-owned alt text is kept.
+
+### Careers Apply button
+
+**Root cause.** `components/sections/careers/vacancies.tsx` rendered every Apply as a hard-coded `<button disabled>` ("no approved destination yet", PQA-033), and the Careers query never selected the portal fields. It was not a form guard, feature flag or Turnstile check; those are unrelated and untouched.
+
+**Fields** (verified read-only against `https://cms.infoline.om/graphql`, `careers.careersCoreContent`): `portalLabel`, `portalUrl` (also `portalDescription`, not used). Current values: record 9707 "Quality Assurance Specialist" `portalLabel: "Apply"`, `portalUrl: "https://cms.infoline.om/"`; 9706, 9625 same; 9636 `https://cms.infoline.om/careers/`; Arabic 9649 / 9648 carry Arabic sentences as label.
+
+**Change.** Query selects both fields (`lib/wp/queries.ts`); `normalizeCareer` trims the label and keeps the URL only if it is an absolute `http(s)` URL (javascript:, mailto:, root-relative, protocol-relative, blank become null); `Vacancy` carries them; the row renders `<a href target="_blank" rel="noopener noreferrer">` with the same classes (plus hover colour and focus ring). No URL: the previous disabled control stays (safe unavailable state). Nothing is hard-coded; a changed CMS URL needs no code change. English shows the CMS label; Arabic keeps its localized column label (the Arabic CMS labels are sentences, not a button label). It is plain navigation: no form, mutation, Turnstile or submission path was touched, and the form-submission restrictions are unchanged.
+
+### Verification
+
+- Unit: 1,694 passed (new: URL validation table, Apply link/disabled/Arabic render, Figma override incl. CMS-precedence, stub fixture shape).
+- E2E (isolated stub): careers + home clients, 44 passed incl. marquee motion allowed / reduced; Apply spec now checks the link, `rel`, single line, no overflow and click + Enter navigation to the CMS URL (route intercepted, portal never contacted).
+- Live CMS, local dev, read-only: QA Specialist Apply `href` = `https://cms.infoline.om/` exactly; click and Enter each opened that URL (intercepted); 0 forms; 390px no horizontal overflow; Arabic `dir=rtl`, localized label, same URLs. Home carousel: the ten Figma assets decode (SVG wrappers over 400x205 PNG; one PNG via optimizer 256x131 at 135 css px), no broken images.
+- `tsc --noEmit` clean, eslint 0 errors (pre-existing warnings), `npm run build` succeeds.
+- Not done: a pixel-level high-DPR screenshot comparison; sharpness rests on the 400px source being about 3x the 135px display size.
+
+### Clients carousel, final correction (temporary exclusion of misclassified partners)
+
+`lib/clients.ts`, `MISCLASSIFIED_PARTNERS` / `isMisclassifiedPartner`. Eight records are classified `client` in WordPress but are technology partners (not in Figma 636:23080): 9743 Ducont, 9741 Dubai Technologies, 9739 Dion, 9737 CX, 9735 Avaya, 9733 Aspect, 9731 Konnect Insights, 9729 (titled "Asyad", shows the Elevatus logo). A record is dropped from the **Clients** list only while it is exactly that record id (or the id of its Polylang English translation) AND still carries the recorded upload file (`/wp-content/uploads/2026/09/<file>.png`). Never by name. It is inert once the CMS is corrected (reclassified as `partner`, or a different logo uploaded), new client records are unaffected, and Partners / other collections are not touched. **Remove the block when the CMS is fixed.** Result: ten approved logos, static row (not ticker), the carousel component and motion code are unchanged.
+
+Also: when a Figma original replaces a known low-resolution upload, the alt describes that image (verified locale alt list) because some CMS titles name another organisation (9727 "Asyad" holds the Consumer Protection logo). Any other CMS alt is kept. The `/assets/clients/*.svg` files are SVG wrappers around 400x205 raster PNGs, not vector artwork; the three misnamed files were not renamed.

@@ -28,8 +28,8 @@ const renderVacancies = (result: VacanciesResult, locale: "en" | "ar" = "en") =>
   );
 
 const roles = [
-  { id: 1, title: "CMS Role One", discipline: "Ops", location: "Sohar", jobType: "Full Time" },
-  { id: 2, title: "CMS Role Two", discipline: null, location: null, jobType: null },
+  { id: 1, title: "CMS Role One", discipline: "Ops", location: "Sohar", jobType: "Full Time", portalUrl: "https://careers.example.org/apply", portalLabel: "Apply now" },
+  { id: 2, title: "CMS Role Two", discipline: null, location: null, jobType: null, portalUrl: null, portalLabel: null },
 ];
 
 describe("Careers › Vacancies", () => {
@@ -57,12 +57,26 @@ describe("Careers › Vacancies", () => {
     expect(second.textContent).not.toContain(ar.CareersPage.vacancies.fullTime);
   });
 
-  it("keeps every Apply control disabled, never a link or form", () => {
+  it("Apply is an external link to the CMS portal URL; no URL means a disabled control; never a form", () => {
     const { container } = renderVacancies({ status: "cms", roles });
+    const links = container.querySelectorAll("li a");
+    expect(links).toHaveLength(1);
+    const a = links[0] as HTMLAnchorElement;
+    expect(a.getAttribute("href")).toBe("https://careers.example.org/apply");
+    expect(a.getAttribute("target")).toBe("_blank");
+    expect(a.getAttribute("rel")).toBe("noopener noreferrer");
+    expect(a.textContent).toBe("Apply now"); // CMS label (English)
     const buttons = container.querySelectorAll("li button");
-    expect(buttons).toHaveLength(2);
-    buttons.forEach((b) => expect(b).toHaveProperty("disabled", true));
-    expect(container.querySelectorAll("li a, form")).toHaveLength(0);
+    expect(buttons).toHaveLength(1);
+    expect(buttons[0]).toHaveProperty("disabled", true);
+    expect(container.querySelectorAll("form")).toHaveLength(0);
+  });
+
+  it("Arabic keeps the localized Apply label for the same CMS portal link", () => {
+    const { container } = renderVacancies({ status: "cms", roles }, "ar");
+    const a = container.querySelector("li a")!;
+    expect(a.getAttribute("href")).toBe("https://careers.example.org/apply");
+    expect(a.textContent).toBe(ar.CareersPage.vacancies.columns.apply);
   });
 
   it.each([

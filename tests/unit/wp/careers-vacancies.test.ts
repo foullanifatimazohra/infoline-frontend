@@ -20,14 +20,16 @@ const career = (over: Partial<Career> & { databaseId: number }): Career => ({
   location: "Muscat, Oman",
   discipline: "Operations",
   jobType: "Full Time",
+  portalLabel: "Apply",
+  portalUrl: "https://careers.example.org/",
   ...over,
 });
 
 describe("toVacancies", () => {
   it("maps English records in CMS order without inventing fields", () => {
     expect(toVacancies([career({ databaseId: 2 }), career({ databaseId: 1, discipline: null })])).toEqual([
-      { id: 2, title: "Role 2", discipline: "Operations", location: "Muscat, Oman", jobType: "Full Time" },
-      { id: 1, title: "Role 1", discipline: null, location: "Muscat, Oman", jobType: "Full Time" },
+      { id: 2, title: "Role 2", discipline: "Operations", location: "Muscat, Oman", jobType: "Full Time", portalUrl: "https://careers.example.org/", portalLabel: "Apply" },
+      { id: 1, title: "Role 1", discipline: null, location: "Muscat, Oman", jobType: "Full Time", portalUrl: "https://careers.example.org/", portalLabel: "Apply" },
     ]);
   });
 

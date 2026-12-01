@@ -520,6 +520,8 @@ export const CAREERS = /* GraphQL */ `
           location
           discipline
           jobType
+          portalLabel
+          portalUrl
         }
       }
     }

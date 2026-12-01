@@ -135,6 +135,20 @@ describe("defaults", () => {
     expect(normalizeClient(null)).toBeNull();
   });
 
+  it.each([
+    ["https://careers.example.org/apply?x=1", "https://careers.example.org/apply?x=1"],
+    ["  http://careers.example.org/  ", "http://careers.example.org/"],
+    ["javascript:alert(1)", null],
+    ["mailto:hr@example.org", null],
+    ["/careers/", null],
+    ["//evil.example", null],
+    ["   ", null],
+    [null, null],
+  ])("career portalUrl %j -> %j (http(s) absolute only)", (raw, expected) => {
+    const c = normalizeCareer({ uri: "/c/", careersCoreContent: { portalUrl: raw, portalLabel: " Apply " } } as never);
+    expect(c).toMatchObject({ portalUrl: expected, portalLabel: "Apply" });
+  });
+
   it("career trims and nulls blank values", () => {
     const c = normalizeCareer({
       uri: "/c/",
