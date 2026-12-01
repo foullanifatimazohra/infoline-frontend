@@ -32,8 +32,8 @@ import Clients, { MAX_STATIC_ROW } from "@/components/sections/home-1/clients";
 
 const logos = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `${i}`, src: `/l${i}.png`, alt: `Logo ${i}` }));
 
-async function renderClients(n: number) {
-  getClientLogosSafe.mockResolvedValue({ status: n ? "ok" : "empty", logos: logos(n) });
+async function renderClients(n: number, status: string = n ? "ok" : "empty") {
+  getClientLogosSafe.mockResolvedValue({ status, logos: logos(n) });
   return render(await Clients()).container;
 }
 
@@ -50,7 +50,7 @@ describe("Home clients: variable logo counts keep the approved single-row struct
     expect(MAX_STATIC_ROW).toBe(10);
   });
 
-  it.each([1, 4, 10])("%i logos: the original static row (one nowrap row from lg, no ticker)", async (n) => {
+  it.each([1, 4, 9])("%i CMS logos: the original static row (one nowrap row from lg, no ticker)", async (n) => {
     const c = await renderClients(n);
     expect(c.querySelector("[data-clients-layout=ticker]")).toBeNull();
     const row = c.querySelector("section > ul")!;
@@ -61,7 +61,13 @@ describe("Home clients: variable logo counts keep the approved single-row struct
     expect(row.querySelector("li")!.className).toContain("lg:flex-1");
   });
 
-  it.each([11, 18, 40])("%i logos: still one row, as the existing ticker (not shrunk, not wrapped)", async (n) => {
+  it("10 logos from the empty-CMS fallback keep the original static row", async () => {
+    const c = await renderClients(10, "empty");
+    expect(c.querySelector("[data-clients-layout=ticker]")).toBeNull();
+    expect(c.querySelector("section > ul")!.querySelectorAll("li")).toHaveLength(10);
+  });
+
+  it.each([10, 11, 18, 40])("%i CMS logos: still one row, as the existing ticker (not shrunk, not wrapped)", async (n) => {
     const c = await renderClients(n);
     const ticker = c.querySelector("[data-clients-layout=ticker]")!;
     expect(ticker).not.toBeNull();

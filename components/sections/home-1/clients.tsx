@@ -21,11 +21,14 @@ export const MAX_STATIC_ROW = 10;
  */
 export default async function Clients() {
   const locale = (await getLocale()) === "ar" ? "ar" : "en";
-  const [{ logos }, { settings }] = await Promise.all([getClientLogosResolved(locale), getHomeSettingsSafe(locale)]);
+  const [{ logos, status }, { settings }] = await Promise.all([getClientLogosResolved(locale), getHomeSettingsSafe(locale)]);
   const copy = settings.clients;
   // CMS logos first; with none (empty, failed or untranslated) the approved static list (lib/clients-fallback.ts).
   if (!logos.length) return null;
-  const ticker = logos.length > MAX_STATIC_ROW;
+  // Live CMS logos keep the existing ticker from the Figma count (10) up, so the approved ten
+  // still move as before the misclassified partners were excluded. The static fallback list
+  // (CMS empty/failed) and short CMS lists keep the original static row.
+  const ticker = status === "ok" ? logos.length >= MAX_STATIC_ROW : logos.length > MAX_STATIC_ROW;
 
   return (
     <section className="bg-white py-12 text-[#1a1a1c] lg:py-[60px]">
