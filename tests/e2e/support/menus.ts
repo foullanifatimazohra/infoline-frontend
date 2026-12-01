@@ -7,6 +7,15 @@ import type { Locale } from "./messages";
  * instead of the locale files.
  */
 export const headerLabels = (locale: Locale): string[] => MENU_LABELS[locale].header;
+/**
+ * Footer column titles as the site DISPLAYS them: the stub mirrors the live CMS,
+ * whose last column is still "Get in Touch", and the footer shows the Figma wording
+ * "Get in touch" for that exact label (lib/menu-model.ts, Figma 636:22757).
+ */
+const DISPLAYED_TITLE: Record<string, string> = { "Get in Touch": "Get in touch" };
 export const footerGroups = (locale: Locale): { title: string; links: string[] }[] =>
-  (MENU_LABELS[locale].groups as [string, string[]][]).map(([title, links]) => ({ title, links }));
+  (MENU_LABELS[locale].groups as [string, string[]][]).map(([title, links]) => ({
+    title: DISPLAYED_TITLE[title] ?? title,
+    links,
+  }));
 export const legalLabels = (locale: Locale): string[] => MENU_LABELS[locale].legal;

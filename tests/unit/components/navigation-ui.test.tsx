@@ -176,7 +176,8 @@ describe("Footer (CMS menus)", () => {
     expect(within(footer).queryByRole("link", { name: "Soon" })).toBeNull();
     expect(within(footer).getByText("Soon").tagName).toBe("SPAN");
     const titles = [...footer.querySelectorAll("p.mb-6")].map((p) => p.textContent);
-    expect(titles).toEqual(["Company", "Get in Touch"]);
+    // The CMS still labels this column "Get in Touch"; the footer shows the Figma wording (636:22757).
+    expect(titles).toEqual(["Company", "Get in touch"]);
   });
 
   it("renders legal links from the CMS and a placeholder as text", () => {

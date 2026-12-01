@@ -140,6 +140,28 @@ describe("getHomeIndustries", () => {
     expect(r.items[0].image).toBe(sectorPhoto(r.items[0].id)?.src ?? null);
   });
 
+  it("the exact known non-Figma CMS photo of its record becomes the Figma photo; another CMS photo wins", async () => {
+    const known = await getHomeIndustries("en", {
+      industries: industries([industry({ featuredImage: { src: `${CMS}/wp-content/uploads/2026/09/Rectangle-109.png`, alt: "" } })]),
+    });
+    expect(known.items[0].image).toBe("/assets/industries/sectors/telecom-technology.webp");
+    const own = await getHomeIndustries("en", {
+      industries: industries([industry({ featuredImage: { src: `${CMS}/wp-content/uploads/2026/12/new-telecom.jpg`, alt: "" } })]),
+    });
+    expect(own.items[0].image).toBe(`${CMS}/wp-content/uploads/2026/12/new-telecom.jpg`);
+  });
+
+  it("Arabic rail: telecom-2 with the DEMO file shows the Figma photo; healthcare-2 with it is left alone", async () => {
+    const demo = { src: `${CMS}/wp-content/uploads/2026/09/images.png`, alt: "" };
+    const r = await getHomeIndustries("ar", {
+      industries: industries([
+        industry({ databaseId: 2, uri: "/ar/industry/telecom-2/", title: "الاتصالات", featuredImage: null, image: demo }),
+        industry({ databaseId: 3, uri: "/ar/industry/healthcare-2/", title: "الرعاية الصحية", featuredImage: null, image: demo }),
+      ]),
+    });
+    expect(r.items.map((i) => i.image)).toEqual(["/assets/industries/sectors/telecom-technology.webp", demo.src]);
+  });
+
   it("does not use a missing image as a reason to drop the record", async () => {
     const r = await getHomeIndustries("ar", { industries: industries([industry({ featuredImage: null })]) });
     expect(r.status).toBe("ok");

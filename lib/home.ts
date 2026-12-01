@@ -1,5 +1,5 @@
 import { getIndustries, getSolutions, type WpLocale } from "@/lib/wp/api";
-import { sectorPhoto, toSectors } from "@/lib/industries";
+import { sectorPhoto, toSectors, withoutKnownMismatchedSectorPhotos } from "@/lib/industries";
 import { HOME_SERVICE_ORDER, baseSlug, toServices } from "@/lib/solutions";
 import enMessages from "@/locales/en.json";
 import arMessages from "@/locales/ar.json";
@@ -75,7 +75,7 @@ export async function getHomeIndustries(
   deps: { industries: typeof getIndustries } = { industries: getIndustries },
 ): Promise<HomeList<HomeIndustry>> {
   try {
-    const items = toSectors((await deps.industries(locale)).items).map((s) => ({
+    const items = withoutKnownMismatchedSectorPhotos(toSectors((await deps.industries(locale)).items)).map((s) => ({
       id: s.id,
       title: s.title,
       description: s.summary,

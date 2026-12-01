@@ -349,6 +349,33 @@ function withHeroFallback(cms: SolutionsHero, fb: SolutionsHero): SolutionsHero 
   };
 }
 
+/**
+ * The live CMS still holds the superseded heading below (2026-12-01); Figma
+ * Solutions AFTER (636:18980) says nine services. Only this exact string is
+ * replaced, with the exact Figma wording; any other CMS heading (including an
+ * edited version of this one) is kept as is.
+ */
+const STALE_CATALOGUE_HEADING = "Eight services, one operating model";
+const FIGMA_CATALOGUE_HEADING = "Nine services, one operating model";
+
+export function correctedCatalogueHeading(heading: string | null): string | null {
+  return heading === STALE_CATALOGUE_HEADING ? FIGMA_CATALOGUE_HEADING : heading;
+}
+
+/**
+ * Same rule for the intro: the live CMS value below (2026-12-01) differs from
+ * Figma Solutions AFTER (636:18982) only in "eight" / "nine". Only this exact
+ * string is replaced, with the exact Figma wording.
+ */
+const STALE_CATALOGUE_INTRO =
+  "Infoline's service catalogue is built around eight modular services. Each can be delivered independently or combined into one operating model, with agreed measures, governance and accountability.";
+const FIGMA_CATALOGUE_INTRO =
+  "Infoline's service catalogue is built around nine modular services. Each can be delivered independently or combined into one operating model, with agreed measures, governance and accountability.";
+
+export function correctedCatalogueIntro(intro: string | null): string | null {
+  return intro === STALE_CATALOGUE_INTRO ? FIGMA_CATALOGUE_INTRO : intro;
+}
+
 export async function getSolutionsPageData(
   locale: WpLocale = "en",
   deps: { solutions: typeof getSolutions; hubs: typeof getHubs } = { solutions: getSolutions, hubs: getHubs },
@@ -358,8 +385,8 @@ export async function getSolutionsPageData(
   const hub = hubs.status === "fulfilled" ? hubs.value.solutions : null;
   const fb = solutionsFallback(locale);
   const base = {
-    heading: cleanText(hub?.heading),
-    intro: cleanText(hub?.intro),
+    heading: correctedCatalogueHeading(cleanText(hub?.heading)),
+    intro: correctedCatalogueIntro(cleanText(hub?.intro)),
     hero: withHeroFallback(toHero(hub), fb.hero),
     // Sections are replaced only when the CMS has none (no merged rows).
     partnerCta: toPartnerCta(hub) ?? fb.partnerCta,

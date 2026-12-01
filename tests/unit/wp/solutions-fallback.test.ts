@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { APPROVED_SERVICE_ORDER, toServices, withServiceFallback, withoutPlaceholderPhotos } from "@/lib/solutions";
+import { correctedCatalogueHeading, correctedCatalogueIntro, APPROVED_SERVICE_ORDER, toServices, withServiceFallback, withoutPlaceholderPhotos } from "@/lib/solutions";
 import type { Solution } from "@/lib/wp/types";
 
 const record = (slug: string, over: Partial<Solution> = {}): Solution => ({
@@ -95,5 +95,42 @@ describe("per-service fallback", () => {
   it("does not touch a record it has no copy for", () => {
     const [other] = toServices([record("zz-new")]);
     expect(withServiceFallback(other, "en")).toEqual(other);
+  });
+});
+
+describe("catalogue heading (Figma 636:18980)", () => {
+  it("replaces only the exact stale CMS heading with the Figma wording", () => {
+    expect(correctedCatalogueHeading("Eight services, one operating model")).toBe("Nine services, one operating model");
+  });
+
+  it.each([
+    "Nine services, one operating model",
+    "Eight services, one operating model.",
+    "eight services, one operating model",
+    "Ten services, one operating model",
+    "ثمانية خدمات، نموذج تشغيل واحد",
+    null,
+  ])("keeps every other CMS heading: %s", (h) => {
+    expect(correctedCatalogueHeading(h)).toBe(h);
+  });
+});
+
+describe("catalogue intro (Figma 636:18982)", () => {
+  const stale = "Infoline's service catalogue is built around eight modular services. Each can be delivered independently or combined into one operating model, with agreed measures, governance and accountability.";
+  const figma = "Infoline's service catalogue is built around nine modular services. Each can be delivered independently or combined into one operating model, with agreed measures, governance and accountability.";
+
+  it("replaces only the exact stale CMS intro with the exact Figma wording", () => {
+    expect(correctedCatalogueIntro(stale)).toBe(figma);
+  });
+
+  it.each([
+    figma,
+    stale.replace("eight", "ten"),
+    stale + " ",
+    stale.replace("Infoline's", "Infoline’s"),
+    "Our catalogue is built around eight modular services.",
+    null,
+  ])("keeps every other CMS intro: %s", (v) => {
+    expect(correctedCatalogueIntro(v)).toBe(v);
   });
 });

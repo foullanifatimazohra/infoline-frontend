@@ -151,7 +151,21 @@ export function buildMenuTree(raw: readonly RawMenuItem[], extraOwnHosts?: reado
   return build(null);
 }
 
+/**
+ * The live FOOTER menu still labels its last column "Get in Touch" (2026-12-01);
+ * Figma (636:22757) says "Get in touch". Only that exact top-level title is
+ * corrected, and only its text: the item, its destination and its children stay
+ * the CMS's. Any other label, or an edited version of this one, is kept as is.
+ */
+const STALE_FOOTER_COLUMN_TITLE = "Get in Touch";
+const FIGMA_FOOTER_COLUMN_TITLE = "Get in touch";
+
 /** Footer columns are the top-level groups; their children are the column links. */
 export function toFooterColumns(tree: readonly MenuNode[]): FooterColumn[] {
-  return tree.map((node) => ({ id: node.id, title: node.label, target: node.target, links: node.children }));
+  return tree.map((node) => ({
+    id: node.id,
+    title: node.label === STALE_FOOTER_COLUMN_TITLE ? FIGMA_FOOTER_COLUMN_TITLE : node.label,
+    target: node.target,
+    links: node.children,
+  }));
 }

@@ -3,7 +3,7 @@ import { resolveCmsImageSrc } from "@/lib/cms-html";
 import { cleanText, resolveCtaHref } from "@/lib/case-studies";
 import { toFaqSection, type FaqSection } from "@/lib/hub-content";
 import type { Hubs, IndustryListItem } from "@/lib/wp/types";
-import { isPlaceholderText } from "@/lib/cms-placeholders";
+import { isKnownMismatchedSectorPhoto, isPlaceholderText, knownMismatchedArabicSectorPhoto } from "@/lib/cms-placeholders";
 import enMessages from "@/locales/en.json";
 import arMessages from "@/locales/ar.json";
 
@@ -88,16 +88,31 @@ export function inSectorOrderWhenUnset(items: IndustryListItem[]): IndustryListI
 }
 
 /** Figma Industries AFTER sector photos (`Rectangle 109` fills 636:23552–23757, exported directly from Figma). */
-export function sectorPhoto(id: string): { src: string; alt: string } | null {
+export function sectorPhoto(id: string, alt = ""): { src: string; alt: string } | null {
   const slug = sectorBase(id);
   return (APPROVED_SECTOR_ORDER as readonly string[]).includes(slug)
-    ? { src: `/assets/industries/sectors/${slug}.webp`, alt: "" }
+    ? { src: `/assets/industries/sectors/${slug}.webp`, alt }
     : null;
+}
+
+/**
+ * Drops a sector photo only when it is the exact known non-Figma file of that
+ * exact record (lib/cms-placeholders.ts); the Figma photo then fills in.
+ */
+export function withoutKnownMismatchedSectorPhotos(sectors: SectorCard[]): SectorCard[] {
+  return sectors.map((s) => {
+    if (!s.image) return s;
+    // Arabic record carrying the verified DEMO file: the Figma photo of its counterpart.
+    const arabic = knownMismatchedArabicSectorPhoto(s.id, s.image.src);
+    if (arabic) return { ...s, image: sectorPhoto(arabic, s.title) };
+    return isKnownMismatchedSectorPhoto(sectorBase(s.id), s.image.src) ? { ...s, image: null } : s;
+  });
 }
 
 export function withSectorFallback(s: SectorCard, locale: WpLocale): SectorCard {
   const fb = INDUSTRIES_FALLBACK[locale].sectors[sectorBase(s.id)];
-  const image = s.image ?? sectorPhoto(s.id);
+  // Alt text follows the CMS convention: the record title when the photo has none.
+  const image = s.image ?? sectorPhoto(s.id, s.title);
   if (!fb) return { ...s, image };
   return {
     ...s,
@@ -321,8 +336,8 @@ export async function getIndustriesPageData(
   };
 
   if (list.status === "rejected") return { status: "error", sectors: [], ...base };
-  // CMS sector photos always win (a photo reused by two sectors is a CMS correction, not a placeholder).
-  const sectors = toSectors(list.value.items).map((s) => withSectorFallback(s, locale));
+  // CMS photos win, except the exact known non-Figma file of its exact record.
+  const sectors = withoutKnownMismatchedSectorPhotos(toSectors(list.value.items)).map((s) => withSectorFallback(s, locale));
   return { status: sectors.length ? "cms" : "empty", sectors, ...base };
 }
 

@@ -28,7 +28,7 @@ export default async function Industries() {
               </StaggerItem>
             )}
             {copy.title && (
-              <StaggerItem as="h2" direction="start" className="mt-5 text-[28px] leading-9 font-extrabold tracking-normal text-[#263238] sm:text-[32px] sm:leading-10 lg:text-[36px] lg:leading-[44px]">
+              <StaggerItem as="h2" direction="start" className="mt-5 text-[28px] leading-9 font-extrabold tracking-normal text-[#263238] sm:text-[32px] sm:leading-10 lg:max-w-[500px] lg:text-[36px] lg:leading-[44px]">
                 {copy.title}
               </StaggerItem>
             )}

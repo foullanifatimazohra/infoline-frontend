@@ -108,6 +108,19 @@ describe("buildMenuTree", () => {
     expect(cols[0].title).toBe("Company");
     expect(cols[0].links.map((l) => l.label)).toEqual(["About"]);
   });
+
+  it("corrects only the exact stale column title \"Get in Touch\" (Figma 636:22757), keeping target and links", () => {
+    const tree = buildMenuTree([
+      item(1, null, 1, "Get in Touch", "/contact"),
+      item(2, 1, 2, "Partnership inquiry", "/contact?route=partnership"),
+      item(3, null, 2, "Get in Touch Today", "#"),
+      item(4, null, 3, "Get in touch", "#"),
+    ]);
+    const cols = toFooterColumns(tree);
+    expect(cols.map((c) => c.title)).toEqual(["Get in touch", "Get in Touch Today", "Get in touch"]);
+    expect(cols[0].target).toEqual(tree[0].target);
+    expect(cols[0].links.map((l) => l.label)).toEqual(["Partnership inquiry"]);
+  });
 });
 
 describe("loadNavigation", () => {
