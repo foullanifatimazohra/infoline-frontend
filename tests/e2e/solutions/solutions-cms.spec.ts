@@ -49,8 +49,8 @@ for (const locale of locales) {
             : page.locator("#catalogue [id^='cat-panel-m-']").first();
         await expect(detail).toContainText(exp.titles[0]);
         await expect(detail).toContainText(exp.summaries[0]);
-        await expect(detail).toContainText(s.catalogue.coversLabel);
-        for (const p of exp.paragraphs[0]) await expect(detail).toContainText(p);
+        // Figma 636:21781: "What this covers" and its paragraphs are removed from the panel.
+        await expect(detail).not.toContainText(s.catalogue.coversLabel);
         for (const tag of exp.tags[0]) await expect(detail).toContainText(tag);
         await expect(detail.getByRole("link", { name: exp.ctaLabels[0] })).toHaveAttribute("href", /\/contact$/);
       });

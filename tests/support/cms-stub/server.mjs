@@ -42,6 +42,9 @@ const ABOUT_MEDIA = {
   "/stub-media/careers-icon-2.png": ["careers/learn/2.svg", "image/png", "png", 96, 96],
   "/stub-media/careers-icon-3.png": ["careers/learn/3.svg", "image/png", "png", 96, 96],
   "/stub-media/careers-icon-4.png": ["careers/learn/4.svg", "image/png", "png", 96, 96],
+  // Solutions catalogue fixture: a representative service icon (raster, 96 px) and photo (repo assets).
+  "/stub-media/solution-icon.jpg": ["solutions/s1.svg", "image/png", "png", 96, 96],
+  "/stub-media/solution.jpg": ["about/who-full.jpg", "image/jpeg"],
 };
 
 export const LOOPBACK_HOSTS = ["127.0.0.1", "localhost", "[::1]", "::1"];
@@ -202,6 +205,15 @@ export async function createCmsStub({ host = "127.0.0.1", port = 0, logFile } = 
       // The Home hero fixture points at the real repo photo so visual runs keep its proportions.
       if (pathname === "/stub-media/home-hero.webp") {
         return send(res, 200, readFileSync(new URL("../../../public/assets/home-1/hero.webp", import.meta.url)), { "content-type": "image/webp" });
+      }
+      // Optional override for manual visual checks only: CMS_STUB_SOLUTION_PHOTO names a local photo file for
+      // the Solutions panel. Unset in every normal run, which serves the repo asset above.
+      if (pathname === "/stub-media/solution.jpg" && process.env.CMS_STUB_SOLUTION_PHOTO) {
+        try {
+          return send(res, 200, readFileSync(process.env.CMS_STUB_SOLUTION_PHOTO), { "content-type": "image/jpeg" });
+        } catch {
+          /* fall through to the repo asset */
+        }
       }
       // About fixture media are repo assets, so visual runs keep the approved proportions.
       const aboutMedia = ABOUT_MEDIA[pathname];

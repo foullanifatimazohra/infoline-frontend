@@ -178,9 +178,9 @@ describe("Solutions catalogue (family, headline, summary)", () => {
       />,
     );
 
-  it("shows the rail family line under the title, the headline and the summary, in that order", () => {
+  it("shows the headline and the summary under the title in that order; the rail is single-line (no family subtitle)", () => {
     const { container } = render9({ family: "CX & BPO", headline: "Own the customer", summary: "Summary text" });
-    expect(container.querySelector("#cat-btn-s1")!.textContent).toContain("CX & BPO");
+    expect(container.querySelector("#cat-btn-s1")!.textContent).toBe("01S1");
     const detail = container.querySelectorAll("h2")[1].parentElement!;
     const texts = [...detail.querySelectorAll("h2, p")].map((n) => n.textContent);
     expect(texts.slice(0, 3)).toEqual(["S1", "Own the customer", "Summary text"]);

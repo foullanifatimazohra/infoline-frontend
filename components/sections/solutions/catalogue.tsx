@@ -28,7 +28,6 @@ export default function Catalogue({
   intro: string | null;
 }) {
   const t = useTranslations("SolutionsPage");
-  const coversLabel = t("catalogue.coversLabel");
   const managed = useTranslations("SolutionsPage.managedBranch");
   const reduce = useReducedMotion();
 
@@ -171,7 +170,7 @@ export default function Catalogue({
                     onClick={() => setActiveId(s.id)}
                     id={`cat-btn-${s.id}`}
                     aria-pressed={isActive}
-                    className={`group relative flex shrink-0 flex-col items-start border-s-2 p-4 text-start transition-colors lg:w-full lg:shrink lg:border-b lg:border-b-[#cfd8dc] lg:last:border-b-0 ${
+                    className={`group relative flex shrink-0 flex-col items-start border-s-2 px-[18px] py-4 text-start transition-colors lg:h-13 lg:w-full lg:shrink lg:border-b lg:border-b-[#cfd8dc] lg:last:border-b-0 ${
                       isActive
                         ? "border-brandblue-500"
                         : "border-transparent hover:bg-slate-50"
@@ -198,9 +197,6 @@ export default function Catalogue({
                       </span>
                       <span className="text-slate-900">{s.title}</span>
                     </span>
-                    {s.family ? (
-                      <span className="relative z-10 ps-6 text-[13px] leading-5 text-slate-400">{s.family}</span>
-                    ) : null}
                   </button>
                 );
               })}
@@ -217,16 +213,13 @@ export default function Catalogue({
                   </span>
                   <span className="text-slate-900">{managed("title")}</span>
                 </span>
-                <span className="relative z-10 ps-6 text-[13px] leading-5 text-slate-400">
-                  {managed("family")}
-                </span>
               </Link>
               ) : null}
             </div>
           </div>
 
           {/* MIDDLE — detail copy, changes per service */}
-          <div className="relative flex min-h-110 flex-col gap-10 overflow-hidden p-6 lg:flex-row lg:justify-between lg:gap-12 lg:p-8">
+          <div className="relative flex min-h-117 flex-col gap-10 overflow-hidden p-6 lg:flex-row lg:justify-between lg:gap-12 lg:py-6 lg:ps-8 lg:pe-6">
             <Image
               src="/assets/solutions/ellipse-17.svg"
               alt=""
@@ -247,9 +240,9 @@ export default function Catalogue({
               <motion.div
                 key={active.id}
                 {...detailMotion}
-                className="relative max-w-[622px] flex-1"
+                className="relative max-w-[622px] flex-1 lg:pt-2"
               >
-                <DetailBody service={active} coversLabel={coversLabel} titleAs="h2" />
+                <DetailBody service={active} titleAs="h2" />
               </motion.div>
             </AnimatePresence>
             {active.image ? <ServicePhoto image={active.image} /> : null}
@@ -279,7 +272,6 @@ export default function Catalogue({
                       </span>
                       <span className="text-slate-900">{s.title}</span>
                     </span>
-                    {s.family ? <span className="ps-6 text-[13px] leading-5 text-slate-400">{s.family}</span> : null}
                     <ChevronDown
                       aria-hidden
                       className={`absolute end-4 top-1/2 size-5 -translate-y-1/2 transition-transform duration-300 motion-reduce:transition-none ${
@@ -299,7 +291,7 @@ export default function Catalogue({
                     className="relative flex flex-col gap-10 overflow-hidden border-t border-[#cfd8dc] p-6"
                   >
                     <div className="relative">
-                      <DetailBody service={s} coversLabel={coversLabel} titleAs="p" />
+                      <DetailBody service={s} titleAs="p" />
                     </div>
                     {s.image ? <ServicePhoto image={s.image} /> : null}
                   </motion.div>
@@ -316,7 +308,6 @@ export default function Catalogue({
               <span className="tabular-nums text-slate-400">{managedNumber}</span>
               <span className="text-slate-900">{managed("title")}</span>
             </span>
-            <span className="ps-6 text-[13px] leading-5 text-slate-400">{managed("family")}</span>
             <ArrowRight
               aria-hidden
               className="absolute end-4 top-1/2 size-5 -translate-y-1/2 text-slate-400 rtl:rotate-180"
@@ -331,17 +322,20 @@ export default function Catalogue({
 
 function DetailBody({
   service: s,
-  coversLabel,
   titleAs,
 }: {
   service: Service;
-  coversLabel: string;
   titleAs: "h2" | "p";
 }) {
   const Title = titleAs;
   return (
     <>
-      {s.icon ? <CmsIcon src={s.icon} className="size-6 text-brandblue-500" aria-hidden /> : null}
+      {/* flex wrapper: the icon is inline-block, whose line box would add ~7px under it */}
+      {s.icon ? (
+        <div className="flex">
+          <CmsIcon src={s.icon} className="size-6 text-brandblue-500" aria-hidden />
+        </div>
+      ) : null}
       <Title className="mt-4 text-[24px] leading-7 font-extrabold text-slate-900">
         {s.title}
       </Title>
@@ -349,22 +343,7 @@ function DetailBody({
       {s.summary ? (
         <p className={`${s.headline ? "mt-1.5" : "mt-6"} text-[14px] leading-5 text-slate-500`}>{s.summary}</p>
       ) : null}
-      {s.body.length || s.summary || s.headline ? <hr className="mt-6 border-[#cfd8dc]" /> : null}
-
-      {s.body.length ? (
-        <>
-          <p className="mt-6 text-[12px] leading-4 font-medium uppercase tracking-[1.5px] text-slate-400">
-            {coversLabel}
-          </p>
-          <div className="mt-4 space-y-5">
-            {s.body.map((para, i) => (
-              <p key={i} className="text-[14px] leading-5 text-slate-600">
-                {para}
-              </p>
-            ))}
-          </div>
-        </>
-      ) : null}
+      {s.summary || s.headline ? <hr className="mt-6 border-[#cfd8dc]" /> : null}
 
       {/* Channel / capability tags */}
       {s.tags.length ? (
@@ -399,11 +378,11 @@ function DetailBody({
 
 function ServicePhoto({ image }: { image: { src: string; alt: string } }) {
   return (
-    <div className="relative h-[420px] w-full overflow-hidden rounded-2xl lg:h-[528px] lg:w-[290px] lg:shrink-0 lg:self-start">
+    <div className="relative h-[420px] w-full overflow-hidden rounded-2xl lg:h-[420px] lg:w-[290px] lg:shrink-0 lg:self-start">
       <Image
         src={image.src}
         alt={image.alt}
-        height={528}
+        height={420}
         width={290}
         className="size-full object-cover"
       />

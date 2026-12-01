@@ -17,13 +17,13 @@ Pages are dynamic with the established 300 s data-cache revalidation: content ch
 |---|---|---|
 | Hero index + rail entries (`01`…) | `title`; number = position in served order | |
 | Anchor `#cat-<slug>` | slug of `uri` (decoded for Arabic) | |
-| **Rail secondary line** ("CX & BPO") | `solutionContent.serviceFamily` | omitted when empty |
+| ~~Rail secondary line~~ | `solutionContent.serviceFamily` | **no longer rendered** (Batch 2, Figma 636:21781: rail rows are single-line); field is still read |
 | **Card headline** (bold line under the title) | `solutionContent.serviceHeadline` | omitted when empty |
 | **Summary line** | `solutionContent.serviceSummary` | replaces the old `heroSupportingDescription` mapping (field no longer requested) |
-| "What this covers" paragraphs | `problemStatement`, one paragraph per blank-line-separated block | label stays in locale files |
+| ~~"What this covers" paragraphs~~ | `problemStatement` | **no longer rendered** (Batch 2: block removed in the approved design); field is still read |
 | Capability tags | `services[].service` | |
 | Icon | `solutionContent.icon` | colour mask: needs a transparent PNG/SVG |
-| Photo (290x528) | `featuredImage`; alt = media alt, else decorative | column omitted without image |
+| Photo (shown 290x420, centre `object-cover`) | `featuredImage`; alt = media alt, else decorative | column omitted without image |
 | Button | `ctaLabel` + `ctaUrl` | both required, public destination only |
 | Catalogue title / intro | hub `solutionsHeading` / `solutionsIntro` (`*Ar` for AR) | |
 | **Page hero** | hub `hero`: `titleLead` + `titleAccent` (h1 segments), `description`, `primaryLabel/Url`, `secondaryLabel/Url` (AR: `heroAr`) | each part omitted when empty; no h1 renders while both title parts are empty; `<title>`/description use the same values |
