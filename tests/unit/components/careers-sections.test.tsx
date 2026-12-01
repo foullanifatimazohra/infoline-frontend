@@ -96,10 +96,10 @@ describe("Careers › Capability", () => {
     const two = render(<Capability data={{ heading: null, intro: null, items: [one, one] }} />).container.querySelector("ul")!;
     expect(two.className).not.toContain("207px_303px_207px");
   });
-  it("renders only the fixed label when empty", () => {
+  // No fallback (figures await HR / MarCom approval): an empty band is omitted.
+  it("is omitted when empty", () => {
     const { container } = render(<Capability data={EMPTY.capability} />);
-    expect(container.querySelector("h2, p, ul")).toBeNull();
-    expect(screen.getByText("[capability.eyebrow]")).toBeTruthy();
+    expect(container.innerHTML).toBe("");
   });
 });
 

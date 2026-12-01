@@ -55,13 +55,15 @@ export default function Hero({ contact }: { contact: ContactDetails }) {
               >
                 <span className="absolute inset-x-0 top-1/2 mx-auto size-[320px] -translate-y-1/2 rounded-full bg-[#74C0E7]/30 lg:end-auto lg:start-[-92px] lg:mx-0 lg:size-[499px]" />
                 <span className="absolute inset-x-0 top-1/2 mx-auto size-[280px] -translate-y-1/2 rounded-full bg-[#74C0E7] lg:end-auto lg:start-[-59px] lg:mx-0 lg:size-[433px]" />
+                {/* Figma Contact AFTER 636:21523: a transparent cut-out shown as a
+                    498 x 498 cover square at (-91, -75), the circles' origin. */}
                 <Image
-                  src="/assets/contact/agent.png"
+                  src="/assets/contact/contact-team.webp"
                   alt=""
-                  width={326}
-                  height={326}
-                  sizes="326px"
-                  className="absolute inset-x-0 top-[-19px] mx-auto size-[260px] lg:end-auto lg:start-[21px] lg:mx-0 lg:size-[326px]"
+                  width={498}
+                  height={498}
+                  sizes="(min-width: 1024px) 498px, 260px"
+                  className="absolute inset-x-0 top-[-19px] mx-auto size-[260px] lg:end-auto lg:start-[-91px] lg:top-[-75px] lg:mx-0 lg:size-[498px]"
                 />
               </div>
               <div className="relative flex flex-col justify-center p-8 pt-6 lg:min-h-[252px] lg:py-[43px] lg:ps-[454px] lg:pe-10">

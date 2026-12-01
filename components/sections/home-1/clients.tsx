@@ -3,7 +3,7 @@ import { getLocale } from "next-intl/server";
 import { Stagger, StaggerItem } from "@/components/ui/motion";
 import { Eyebrow } from "./shared";
 import LogoMarquee from "@/components/ui/logo-marquee";
-import { getClientLogosSafe } from "@/lib/clients";
+import { getClientLogosResolved } from "@/lib/clients-fallback";
 import { getHomeSettingsSafe } from "@/lib/home-settings";
 
 /**
@@ -21,9 +21,9 @@ export const MAX_STATIC_ROW = 10;
  */
 export default async function Clients() {
   const locale = (await getLocale()) === "ar" ? "ar" : "en";
-  const [{ logos }, { settings }] = await Promise.all([getClientLogosSafe(locale), getHomeSettingsSafe(locale)]);
+  const [{ logos }, { settings }] = await Promise.all([getClientLogosResolved(locale), getHomeSettingsSafe(locale)]);
   const copy = settings.clients;
-  // No CMS logos (empty, failed or untranslated): omit the section rather than show static ones.
+  // CMS logos first; with none (empty, failed or untranslated) the approved static list (lib/clients-fallback.ts).
   if (!logos.length) return null;
   const ticker = logos.length > MAX_STATIC_ROW;
 

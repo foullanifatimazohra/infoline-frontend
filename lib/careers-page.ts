@@ -8,6 +8,8 @@ import {
   type WpLocale,
 } from "@/lib/wp/api";
 import { resolveMenuTarget } from "@/lib/menu-model";
+import enMessages from "@/locales/en.json";
+import arMessages from "@/locales/ar.json";
 
 /**
  * Server-side Careers page content (ACF options page `careersSettings`, EN
@@ -15,9 +17,10 @@ import { resolveMenuTarget } from "@/lib/menu-model";
  * Hero, Capability, Why join, Traits and the closing CTA. The vacancies table has
  * its own loader (`lib/careers-vacancies.ts`) and is not touched by this one.
  *
- * There is NO static fallback: a field the CMS has not filled maps to `null`
- * (or an empty list) and the component omits that element. Arabic never borrows
- * English values. Section frames and decoration always render.
+ * The CMS mapping has no static values: a field the CMS has not filled maps to
+ * `null` (or an empty list). `getCareersPageSafe` then completes missing fields
+ * from the approved fallback of the same language ("Static fallback" below); an
+ * element is omitted only when neither has a value. Arabic never borrows English.
  *
  * `status` separates the situations the Content Team and Backend care about:
  * - `error`  the CMS request failed (nothing is known about content);
@@ -282,4 +285,93 @@ export async function loadCareersPage(
  * One read per render pass shared by `generateMetadata` and the page (React
  * `cache`); the Next data cache behind `wpFetch` handles the rest.
  */
-export const getCareersPageSafe = cache((locale: WpLocale = "en") => loadCareersPage(locale));
+/* ------------------------------ Static fallback ----------------------------- */
+
+/**
+ * Approved fallback (owner direction 2026-12-01: CMS first, static fallback per
+ * field). Copy: `CareersPage.fallback` (Figma Careers AFTER 636:21144; Arabic from
+ * the accepted pre-CMS copy 2e09116^).
+ * Sources (PM direction 2026-12-01: Figma is the only source): English copy is
+ * the Figma AFTER text; Arabic is previously accepted pre-CMS copy only (Figma
+ * has no Arabic), and is left empty where none exists (a listed translation gap).
+ * Not covered: Capability (Omanisation statistics, awaiting approval) and the
+ * Talent Network (PM-02). The closing CTA goes to /contact.
+ */
+type CareersFallbackCopy = {
+  hero: { eyebrow: string; title: string; description: string };
+  whyJoin: { heading: string; intro: string; benefits: string[] };
+  traits: { heading: string; items: string[] };
+  closingCta: { heading: string; description: string; primaryLabel: string };
+};
+
+export function toCareersFallback(copy: CareersFallbackCopy): CareersPageContent {
+  return {
+    hero: { eyebrow: text(copy.hero.eyebrow), title: text(copy.hero.title), description: text(copy.hero.description), image: null },
+    capability: EMPTY_CAREERS_PAGE.capability,
+    whyJoin: {
+      heading: text(copy.whyJoin.heading),
+      intro: text(copy.whyJoin.intro),
+      // Pre-CMS card icons, in order (public/assets/careers/learn/1-4.svg).
+      benefits: copy.whyJoin.benefits
+        .filter((b) => text(b))
+        .map((title, i) => ({ title, description: null, icon: i < 4 ? { src: `/assets/careers/learn/${i + 1}.svg`, alt: "" } : null })),
+    },
+    traits: {
+      heading: text(copy.traits.heading),
+      intro: null,
+      items: copy.traits.items.filter((t) => text(t)).map((title) => ({ title, description: null })),
+    },
+    closingCta: {
+      heading: text(copy.closingCta.heading),
+      description: text(copy.closingCta.description),
+      primary: text(copy.closingCta.primaryLabel) ? { label: copy.closingCta.primaryLabel.trim(), href: "/contact" } : null,
+      secondary: null,
+    },
+  };
+}
+
+const CAREERS_FALLBACK: Record<WpLocale, CareersPageContent> = {
+  en: toCareersFallback(enMessages.CareersPage.fallback as CareersFallbackCopy),
+  ar: toCareersFallback(arMessages.CareersPage.fallback as CareersFallbackCopy),
+};
+
+export function careersFallback(locale: WpLocale): CareersPageContent {
+  return CAREERS_FALLBACK[locale];
+}
+
+const pick = <T,>(cms: T[], fb: T[]): T[] => (cms.length > 0 ? cms : fb);
+
+/** Field-level merge; lists are replaced only when the CMS has none (never merged). */
+export function withCareersFallback(cms: CareersPageContent, fb: CareersPageContent): CareersPageContent {
+  return {
+    hero: {
+      eyebrow: cms.hero.eyebrow ?? fb.hero.eyebrow,
+      title: cms.hero.title ?? fb.hero.title,
+      description: cms.hero.description ?? fb.hero.description,
+      image: cms.hero.image ?? fb.hero.image,
+    },
+    capability: cms.capability,
+    whyJoin: {
+      heading: cms.whyJoin.heading ?? fb.whyJoin.heading,
+      intro: cms.whyJoin.intro ?? fb.whyJoin.intro,
+      benefits: pick(cms.whyJoin.benefits, fb.whyJoin.benefits),
+    },
+    traits: {
+      heading: cms.traits.heading ?? fb.traits.heading,
+      intro: cms.traits.intro ?? fb.traits.intro,
+      items: pick(cms.traits.items, fb.traits.items),
+    },
+    closingCta: {
+      heading: cms.closingCta.heading ?? fb.closingCta.heading,
+      description: cms.closingCta.description ?? fb.closingCta.description,
+      primary: cms.closingCta.primary ?? fb.closingCta.primary,
+      secondary: cms.closingCta.secondary ?? fb.closingCta.secondary,
+    },
+  };
+}
+
+/** `status` / `issues` describe the CMS alone; `content` is completed by the fallback. */
+export const getCareersPageSafe = cache(async (locale: WpLocale = "en") => {
+  const result = await loadCareersPage(locale);
+  return { ...result, content: withCareersFallback(result.content, careersFallback(locale)) };
+});

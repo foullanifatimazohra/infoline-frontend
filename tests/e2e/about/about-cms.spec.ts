@@ -86,7 +86,8 @@ for (const motion of ["reduce", "no-preference"] as const) {
           await expect(vision.getByText(cms.vision.statement!, { exact: true })).toBeVisible();
           await expect(vision.locator("p span")).toContainText(cms.vision.pillars![0].title!);
           await expect(vision.getByTestId("about-vision-capsule")).toBeAttached();
-          await expect(vision.getByTestId("about-vision-cross")).toHaveCount(3);
+          // About AFTER Group 15 (636:23307): two crosses.
+          await expect(vision.getByTestId("about-vision-cross")).toHaveCount(2);
 
           // Capability: heading, intro, figure over caption.
           const cap = sectionWith(page, 2, cms.capability.heading!);

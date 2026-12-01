@@ -59,8 +59,11 @@ export default function ThreeWays() {
                 <article
                   className={`group relative flex h-full min-h-[440px] flex-col overflow-hidden rounded-2xl border border-[#e6ebee] bg-gradient-to-b ${tone.bg} to-white to-78% transition-[transform,box-shadow] duration-500 [transition-timing-function:cubic-bezier(.16,1,.3,1)] hover:-translate-y-1.5 hover:shadow-[0_40px_70px_-40px_rgba(13,22,27,0.35)] lg:min-h-[492px]`}
                 >
-                  {/* Portrait (does not flip — it is a photo), fades at the bottom */}
-                  <div className="pointer-events-none absolute end-0 top-6 h-[82%] w-[56%] [mask-image:linear-gradient(to_bottom,#000_12%,transparent_88%)]">
+                  {/* Portrait (does not flip — it is a photo), fades at the bottom. From lg the
+                      box is the Figma mask (Home AFTER 636:22948: 223x486, 2px from the top,
+                      flush with the end edge); the images are the designer crops of stock
+                      35 / 39 / 20 at 2x, and the fade is the same 11.5%-87.75% alpha mask. */}
+                  <div className="pointer-events-none absolute end-0 top-6 h-[82%] w-[56%] lg:top-0.5 lg:h-[486px] lg:w-[223px] [mask-image:linear-gradient(to_bottom,#000_12%,transparent_88%)]">
                     <Image
                       src={p.image}
                       alt={p.imageAlt}

@@ -134,13 +134,16 @@ describe("About › Scale and Capability", () => {
     expect(container.querySelector("dt")?.textContent).toBe("Omanisation");
     expect(screen.getByText("I")).toBeTruthy();
   });
-  it.each([
-    ["Scale", () => <Scale data={EMPTY.scale} />],
-    ["Capability", () => <Capability data={EMPTY.capability} />],
-  ])("%s keeps its frame and drops empty content", (_n, node) => {
-    const { container } = render(node());
+  it("Capability keeps its frame and drops empty content", () => {
+    const { container } = render(<Capability data={EMPTY.capability} />);
     expect(container.querySelector("section")).toBeTruthy();
     expect(container.querySelector("h2, p, dl")).toBeNull();
+  });
+  // Scale has no fallback (figures await approval): with no content the band is
+  // omitted instead of an empty dark section (owner direction 2026-12-01).
+  it("Scale is omitted when it has no content", () => {
+    const { container } = render(<Scale data={EMPTY.scale} />);
+    expect(container.innerHTML).toBe("");
   });
 });
 
@@ -195,7 +198,8 @@ describe("About › Vision", () => {
     for (const id of ["about-vision-pattern", "about-vision-capsule", "about-vision-photo", "about-vision-overlay"]) {
       expect(screen.getByTestId(id)).toBeTruthy();
     }
-    expect(screen.getAllByTestId("about-vision-cross")).toHaveLength(3);
+    // About AFTER Group 15 (636:23307) has two crosses (636:23312 / 636:23315).
+    expect(screen.getAllByTestId("about-vision-cross")).toHaveLength(2);
   });
 });
 

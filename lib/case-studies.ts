@@ -2,7 +2,27 @@ import { getCaseStudies, getHubs, type WpLocale } from "@/lib/wp/api";
 import { resolveCmsHref } from "@/lib/cms-html";
 import { isRoutableInternalPath } from "@/lib/routes";
 import type { CaseStudy, Hubs } from "@/lib/wp/types";
+import { isPlaceholderText } from "@/lib/cms-placeholders";
+import enMessages from "@/locales/en.json";
+import arMessages from "@/locales/ar.json";
 
+/**
+ * Hero headline fallback (owner direction 2026-12-01): the accepted pre-CMS
+ * headline (33ad1c5^), used while the hub has no usable headline. The live hub
+ * holds the test value "AAA", which `isPlaceholderText` treats as empty.
+ */
+const HEADLINE_FALLBACK: Record<WpLocale, { headingLead: string; headingAccent: string }> = {
+  en: enMessages.CaseStudiesPage.fallback,
+  ar: arMessages.CaseStudiesPage.fallback,
+};
+
+function heroHeadline(hub: Hubs["caseStudies"] | null | undefined, locale: WpLocale) {
+  const lead = isPlaceholderText(hub?.heading) ? null : cleanText(hub?.heading);
+  const accent = isPlaceholderText(hub?.headingAccent) ? null : cleanText(hub?.headingAccent);
+  if (lead || accent) return { headingLead: lead, headingAccent: accent };
+  const fb = HEADLINE_FALLBACK[locale];
+  return { headingLead: cleanText(fb.headingLead), headingAccent: cleanText(fb.headingAccent) };
+}
 /**
  * Server-side data for /[locale]/case-studies. Every value shown on the page
  * comes from WordPress (`caseStudies` + the Case Studies hub options); there is
@@ -181,8 +201,7 @@ export async function getCaseStudiesPageData(
   const [list, hubs] = await Promise.allSettled([deps.caseStudies(locale), deps.hubs(locale)]);
   const hub = hubs.status === "fulfilled" ? hubs.value.caseStudies : null;
   const base = {
-    headingLead: cleanText(hub?.heading),
-    headingAccent: cleanText(hub?.headingAccent),
+    ...heroHeadline(hub, locale),
     intro: cleanText(hub?.intro),
     cta: toCta(hub),
   };
@@ -211,11 +230,8 @@ export async function getCaseStudiesMeta(
 ): Promise<{ headline: string | null; intro: string | null }> {
   try {
     const hub = (await getHubs(locale)).caseStudies;
-    return {
-      headline: caseStudiesHeadline({ headingLead: cleanText(hub.heading), headingAccent: cleanText(hub.headingAccent) }),
-      intro: cleanText(hub.intro),
-    };
+    return { headline: caseStudiesHeadline(heroHeadline(hub, locale)), intro: cleanText(hub.intro) };
   } catch {
-    return { headline: null, intro: null };
+    return { headline: caseStudiesHeadline(heroHeadline(null, locale)), intro: null };
   }
 }

@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  industriesFallback,
+  withSectorFallback,
   getIndustriesPageData,
   industriesHeadline,
   toDiffer,
@@ -204,9 +206,9 @@ describe("getIndustriesPageData", () => {
     expect(h).toHaveBeenCalledWith("ar");
   });
 
-  it("empty: no records means no sectors and no static fallback", async () => {
+  it("empty: no records means no sectors (cards are never invented); the hub intro falls back", async () => {
     const data = await getIndustriesPageData("ar", { industries: list([]), hubs: hubs({ ...fullHub, heading: "", intro: "" }) });
-    expect(data).toMatchObject({ status: "empty", sectors: [], intro: null, heading: null });
+    expect(data).toMatchObject({ status: "empty", sectors: [], intro: industriesFallback("ar").intro, heading: null });
   });
 
   it("error: an industries failure is reported and the hub still maps", async () => {
@@ -216,7 +218,8 @@ describe("getIndustriesPageData", () => {
 
   it("a hub failure never hides the industries", async () => {
     const data = await getIndustriesPageData("en", { industries: list([EN_LIVE]), hubs: failing<typeof getHubs>() });
-    expect(data).toMatchObject({ status: "cms", intro: null, heading: null, cta: null });
+    const fb = industriesFallback("en");
+    expect(data).toMatchObject({ status: "cms", intro: fb.intro, heading: "Six sector groups", cta: fb.cta });
     expect(data.sectors).toHaveLength(1);
   });
 
@@ -225,7 +228,8 @@ describe("getIndustriesPageData", () => {
       industries: failing<typeof getIndustries>(),
       hubs: failing<typeof getHubs>(),
     });
-    expect(data).toMatchObject({ status: "error", sectors: [], intro: null, heading: null, cta: null });
+    const fb = industriesFallback("en");
+    expect(data).toMatchObject({ status: "error", sectors: [], intro: fb.intro, heading: "Six sector groups", cta: fb.cta });
   });
 });
 
@@ -286,32 +290,46 @@ describe("Industries hub groups", () => {
     expect(industriesHeadline(data)).toBe("Lead Accent");
   });
 
-  it("the lead and the accent are independent, and absent without a value (no static headline)", async () => {
+  it("the lead and the accent are independent; an empty hub takes the approved fallback headline", async () => {
     expect(industriesHeadline({ headingLead: null, headingAccent: "Accent" })).toBe("Accent");
     expect(industriesHeadline({ headingLead: null, headingAccent: null })).toBeNull();
     const data = await getIndustriesPageData("en", {
       industries: vi.fn(async () => ({ items: [EN_LIVE], nextPage: null })) as unknown as typeof getIndustries,
       hubs: vi.fn(async () => ({ industries: hubValue() }) as Awaited<ReturnType<typeof getHubs>>) as unknown as typeof getHubs,
     });
-    expect(data).toMatchObject({ headingLead: null, headingAccent: null, differ: null, faq: null });
+    const fb = industriesFallback("en");
+    expect(data).toMatchObject({ headingLead: "Trusted operations, shaped for your sector", headingAccent: null, differ: fb.differ, faq: fb.faq });
   });
 
-  it("FAQ rows missing a question or an answer never reach the page", async () => {
+  it("FAQ rows missing a question or an answer never reach the page (the approved FAQ is shown instead)", async () => {
     const hub = hubValue({ faq: { heading: "FAQ", items: [{ question: "Q", answer: "" }, { question: "[Q]", answer: "A" }] } });
     const data = await getIndustriesPageData("en", {
       industries: vi.fn(async () => ({ items: [], nextPage: null })) as unknown as typeof getIndustries,
       hubs: vi.fn(async () => ({ industries: hub }) as Awaited<ReturnType<typeof getHubs>>) as unknown as typeof getHubs,
     });
-    expect(data.faq).toBeNull();
+    expect(data.faq).toEqual(industriesFallback("en").faq);
   });
 
-  it("a CMS failure leaves the new sections empty instead of throwing", async () => {
+  it("a CMS failure falls back for the hub sections instead of throwing", async () => {
     const data = await getIndustriesPageData("en", {
       industries: vi.fn(async () => ({ items: [EN_LIVE], nextPage: null })) as unknown as typeof getIndustries,
       hubs: vi.fn(async () => {
         throw new Error("down");
       }) as unknown as typeof getHubs,
     });
-    expect(data).toMatchObject({ status: "cms", headingLead: null, differ: null, faq: null });
+    const fb = industriesFallback("en");
+    expect(data).toMatchObject({ status: "cms", headingLead: fb.headingLead, differ: fb.differ, faq: fb.faq });
+  });
+
+  it("orders sectors by Figma while no menuOrder is set; a test duplicate sorts after its original", () => {
+    const rec = (slug: string) => ({ ...EN_LIVE, uri: `/industries/${slug}/`, title: slug, menuOrder: null });
+    const ids = toSectors([rec("banking-insurance-fintech-2"), rec("real-estate-commercial-consumer"), rec("banking-insurance-fintech"), rec("telecom-technology")]).map((s) => s.id);
+    expect(ids).toEqual(["telecom-technology", "banking-insurance-fintech", "banking-insurance-fintech-2", "real-estate-commercial-consumer"]);
+  });
+
+  it("an empty card headline / button takes the client-document copy; CMS values win", () => {
+    const [s] = toSectors([{ ...EN_LIVE, uri: "/industries/telecom-technology/", headline: null, cta: { label: null, url: null } }]);
+    expect(withSectorFallback(s, "en")).toMatchObject({ headline: "High-volume service needs an operating model that holds under pressure", cta: { label: "Explore Telecom CX", href: "/contact" } });
+    expect(withSectorFallback({ ...s, headline: "CMS" }, "en").headline).toBe("CMS");
   });
 });

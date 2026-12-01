@@ -94,6 +94,9 @@ function DashedSection({
  */
 export default function Leadership({ data }: { data: AboutLeadership }) {
   const t = useTranslations("AboutPage");
+  // Names, titles and portraits await HR / Company Secretariat approval, so there
+  // is no fallback: with no CMS content the section is omitted, not left empty.
+  if (!data.heading && !data.intro && data.members.length === 0) return null;
 
   return (
     <section className="bg-white py-24 text-ink lg:py-32">

@@ -3,6 +3,9 @@ import { resolveCmsImageSrc } from "@/lib/cms-html";
 import { cleanText, resolveCtaHref } from "@/lib/case-studies";
 import { toFaqSection, type FaqSection } from "@/lib/hub-content";
 import type { Hubs, IndustryListItem } from "@/lib/wp/types";
+import { isPlaceholderText } from "@/lib/cms-placeholders";
+import enMessages from "@/locales/en.json";
+import arMessages from "@/locales/ar.json";
 
 /**
  * Server-side data for /[locale]/industries. Every CMS-managed value on the page
@@ -27,6 +30,103 @@ import type { Hubs, IndustryListItem } from "@/lib/wp/types";
  *   closing band    <- Industries hub CTA group
  * Arabic reads only the Arabic hub group; English is never substituted.
  */
+
+/* ------------------------------ Static fallback ----------------------------- */
+
+/**
+ * Approved fallback (owner direction 2026-12-01: CMS first, static fallback per
+ * field). Copy: `IndustriesPage.fallback` (Figma Industries AFTER 636:23524;
+ * Arabic from the accepted pre-CMS copy 33ad1c5^). Sector cards stay CMS
+ * records; only an empty headline / button / photo takes the fallback, matched
+ * by base slug. While no record has a `menuOrder`, the cards follow the Figma
+ * order (01–06). Buttons go to /contact.
+ * Sources (PM direction 2026-12-01: Figma is the only source): English copy is
+ * the Figma AFTER text; Arabic is previously accepted pre-CMS copy only (Figma
+ * has no Arabic), and is left empty where none exists (a listed translation gap).
+ */
+type IndustriesFallbackCopy = {
+  hero: { headingLead: string; headingAccent: string; intro: string };
+  differ: { heading: string; description: string };
+  sectorsDescription: string;
+  sectorsHeading: string;
+  sectors: Record<string, { headline: string; ctaLabel: string }>;
+  cta: { heading: string; description: string; label: string };
+  faq: { heading: string; items: { question: string; answer: string }[] };
+};
+
+const INDUSTRIES_FALLBACK: Record<WpLocale, IndustriesFallbackCopy> = {
+  en: enMessages.IndustriesPage.fallback as IndustriesFallbackCopy,
+  ar: arMessages.IndustriesPage.fallback as IndustriesFallbackCopy,
+};
+
+export const APPROVED_SECTOR_ORDER = [
+  "telecom-technology",
+  "government-public-services",
+  "banking-insurance-fintech",
+  "utilities-energy-environment",
+  "logistics-transport-tourism",
+  "real-estate-commercial-consumer",
+] as const;
+
+const sectorBase = (slug: string) => slug.replace(/-\d+$/, "");
+
+/** Exact slug first, then a suffixed copy of it (`-2`), then unknown records; served order breaks ties. */
+export function inSectorOrderWhenUnset(items: IndustryListItem[]): IndustryListItem[] {
+  if (items.some((i) => i.menuOrder)) return items;
+  const order = APPROVED_SECTOR_ORDER as readonly string[];
+  const rank = (i: IndustryListItem) => {
+    const slug = slugFromUri(i.uri);
+    const exact = order.indexOf(slug);
+    if (exact !== -1) return exact;
+    const base = order.indexOf(sectorBase(slug));
+    return base === -1 ? order.length : base + 0.5;
+  };
+  return items
+    .map((item, i) => ({ item, i }))
+    .sort((a, b) => rank(a.item) - rank(b.item) || a.i - b.i)
+    .map((x) => x.item);
+}
+
+/** Figma Industries AFTER sector photos (`Rectangle 109` fills 636:23552–23757, exported directly from Figma). */
+export function sectorPhoto(id: string): { src: string; alt: string } | null {
+  const slug = sectorBase(id);
+  return (APPROVED_SECTOR_ORDER as readonly string[]).includes(slug)
+    ? { src: `/assets/industries/sectors/${slug}.webp`, alt: "" }
+    : null;
+}
+
+export function withSectorFallback(s: SectorCard, locale: WpLocale): SectorCard {
+  const fb = INDUSTRIES_FALLBACK[locale].sectors[sectorBase(s.id)];
+  const image = s.image ?? sectorPhoto(s.id);
+  if (!fb) return { ...s, image };
+  return {
+    ...s,
+    image,
+    headline: s.headline ?? cleanText(fb.headline),
+    cta: s.cta ?? (cleanText(fb.ctaLabel) ? { label: fb.ctaLabel.trim(), href: "/contact" } : null),
+  };
+}
+
+export function industriesFallback(locale: WpLocale) {
+  const c = INDUSTRIES_FALLBACK[locale];
+  return {
+    headingLead: cleanText(c.hero.headingLead),
+    headingAccent: cleanText(c.hero.headingAccent),
+    intro: cleanText(c.hero.intro),
+    sectorsDescription: cleanText(c.sectorsDescription),
+    sectorsHeading: cleanText(c.sectorsHeading),
+    differ: { heading: cleanText(c.differ.heading), description: cleanText(c.differ.description), items: [] } satisfies IndustriesDiffer,
+    // No approved heading (e.g. Arabic): no band.
+    cta: cleanText(c.cta.heading)
+      ? ({
+          heading: c.cta.heading.trim(),
+          description: cleanText(c.cta.description),
+          button: cleanText(c.cta.label) ? { label: c.cta.label.trim(), href: "/contact" } : null,
+        } satisfies IndustriesCta)
+      : null,
+    faq: { heading: cleanText(c.faq.heading), items: c.faq.items } satisfies FaqSection,
+  };
+}
 
 export type SectorCard = {
   /** Stable anchor id (CMS slug); the card is `#sec-<id>`. */
@@ -73,6 +173,8 @@ export type IndustriesPageData = {
   /** Omitted (null) without at least one complete question and answer. */
   faq: FaqSection | null;
   cta: IndustriesCta | null;
+  /** Sectors section intro: no CMS field exists; the client-document copy (static). */
+  sectorsDescription: string | null;
 };
 
 /** Origin of the configured CMS endpoint, or null. */
@@ -140,7 +242,7 @@ function toImage(item: IndustryListItem, title: string): SectorCard["image"] {
 
 export function toSectors(items: IndustryListItem[], origin: string | null = cmsOrigin()): SectorCard[] {
   const ids = new Set<string>();
-  return usableIndustries(items).map((item, index) => {
+  return usableIndustries(inSectorOrderWhenUnset(items)).map((item, index) => {
     const title = item.title.trim();
     let id = slugFromUri(item.uri) || `industry-${item.databaseId || index + 1}`;
     if (ids.has(id)) id = `${id}-${item.databaseId || index + 1}`;
@@ -201,18 +303,26 @@ export async function getIndustriesPageData(
   // Independent requests: a Hub failure must not hide industries and vice versa.
   const [list, hubs] = await Promise.allSettled([deps.industries(locale), deps.hubs(locale)]);
   const hub = hubs.status === "fulfilled" ? hubs.value.industries : null;
+  const fb = industriesFallback(locale);
+  const lead = cleanText(hub?.headingLead);
+  const accent = cleanText(hub?.headingAccent);
   const base = {
-    intro: cleanText(hub?.intro),
-    heading: cleanText(hub?.heading),
-    headingLead: cleanText(hub?.headingLead),
-    headingAccent: cleanText(hub?.headingAccent),
-    differ: toDiffer(hub),
-    faq: toFaqSection(hub?.faq),
-    cta: toCta(hub),
+    intro: cleanText(hub?.intro) ?? fb.intro,
+    // The live hub heading is the test value "BBB" (isPlaceholderText): treated as empty.
+    heading: (isPlaceholderText(hub?.heading) ? null : cleanText(hub?.heading)) ?? fb.sectorsHeading,
+    // The headline pair resolves together, never half CMS and half fallback.
+    headingLead: lead || accent ? lead : fb.headingLead,
+    headingAccent: lead || accent ? accent : fb.headingAccent,
+    // Blocks are replaced only when the CMS has none (no merged rows).
+    differ: toDiffer(hub) ?? fb.differ,
+    faq: toFaqSection(hub?.faq) ?? fb.faq,
+    cta: toCta(hub) ?? fb.cta,
+    sectorsDescription: fb.sectorsDescription,
   };
 
   if (list.status === "rejected") return { status: "error", sectors: [], ...base };
-  const sectors = toSectors(list.value.items);
+  // CMS sector photos always win (a photo reused by two sectors is a CMS correction, not a placeholder).
+  const sectors = toSectors(list.value.items).map((s) => withSectorFallback(s, locale));
   return { status: sectors.length ? "cms" : "empty", sectors, ...base };
 }
 
@@ -228,14 +338,18 @@ export function industriesHeadline(data: Pick<IndustriesPageData, "headingLead" 
 export async function getIndustriesMeta(
   locale: WpLocale = "en",
 ): Promise<{ title: string | null; description: string | null }> {
+  const fb = industriesFallback(locale);
+  const fallback = { title: industriesHeadline(fb), description: fb.intro };
   try {
     const hub = (await getHubs(locale)).industries;
+    const lead = cleanText(hub.headingLead);
+    const accent = cleanText(hub.headingAccent);
     return {
-      title: industriesHeadline({ headingLead: cleanText(hub.headingLead), headingAccent: cleanText(hub.headingAccent) }),
-      description: cleanText(hub.intro),
+      title: lead || accent ? industriesHeadline({ headingLead: lead, headingAccent: accent }) : fallback.title,
+      description: cleanText(hub.intro) ?? fallback.description,
     };
   } catch {
-    return { title: null, description: null };
+    return fallback;
   }
 }
 

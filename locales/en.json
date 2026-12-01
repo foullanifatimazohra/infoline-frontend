@@ -143,7 +143,7 @@
           }
         }
       ],
-      "summaryLabel": "what we run here"
+      "summaryLabel": "More detail"
     },
     "faq": {
       "eyebrow": "Common questions"
@@ -185,6 +185,67 @@
     "states": {
       "empty": "No sectors are published yet. Please check back soon.",
       "unavailable": "Sectors are temporarily unavailable. Please try again shortly."
+    },
+    "fallback": {
+      "hero": {
+        "headingLead": "Trusted operations, shaped for your sector",
+        "headingAccent": "",
+        "intro": "Every sector has different service, regulatory and demand pressures. We bring local understanding and a trusted operating model shaped around your reality, not a generic template"
+      },
+      "differ": {
+        "heading": "How does CX differ by industry?",
+        "description": "The disciplines stay the same, service level, quality, workforce, data, governance and technology, but the pressures change. Telecom carries high volume and retention, government carries citizen trust and access, financial services carry regulation and data confidence, utilities carry billing and outage spikes. The operating model is shaped around those realities rather than a template."
+      },
+      "sectorsDescription": "Service level, quality, workforce, data, governance and technology stay constant as disciplines, but how they are applied changes by sector. Infoline’s current portfolio spans six sector groups.",
+      "sectors": {
+        "telecom-technology": {
+          "headline": "High-volume service needs an operating model that holds under pressure",
+          "ctaLabel": "Explore Telecom CX"
+        },
+        "government-public-services": {
+          "headline": "Citizen experience depends on trust, access and consistency",
+          "ctaLabel": "Discuss Citizen Experience"
+        },
+        "banking-insurance-fintech": {
+          "headline": "Control, consistency and customer confidence in every interaction",
+          "ctaLabel": "Discuss Financial Services CX"
+        },
+        "utilities-energy-environment": {
+          "headline": "When demand spikes, service cannot become unpredictable",
+          "ctaLabel": "Explore Utilities Operations"
+        },
+        "logistics-transport-tourism": {
+          "headline": "Time-sensitive journeys need service that can respond in the moment",
+          "ctaLabel": "Discuss Service Operations"
+        },
+        "real-estate-commercial-consumer": {
+          "headline": "Customer expectations move quickly. Operations have to move with them",
+          "ctaLabel": "Explore Customer Operations"
+        }
+      },
+      "cta": {
+        "heading": "Your sector. Your operating reality",
+        "description": "Tell us where service is under pressure and we will start from there",
+        "label": "Talk to an Expert"
+      },
+      "faq": {
+        "heading": "Questions buyers usually ask",
+        "items": [
+          {
+            "question": "Which sectors does Infoline work with?",
+            "answer": "Six sector groups: telecom and technology, government and public services, banking and insurance and fintech, utilities and energy, logistics and transport and tourism, and real estate and commercial and consumer."
+          },
+          {
+            "question": "Does the operating model change by sector?",
+            "answer": "The disciplines stay constant, but their application changes. Telecom carries volume and retention pressure, government carries citizen trust and access, financial services carry regulation and data confidence, utilities carry billing and outage spikes."
+          },
+          {
+            "question": "Can you support Arabic and English service?",
+            "answer": "Yes. Live service languages include Arabic, English and Urdu."
+          }
+        ]
+      },
+      "sectorsHeading": "Six sector groups"
     }
   },
   "SolutionsPage": {
@@ -262,6 +323,84 @@
     "states": {
       "empty": "No services are published yet. Please check back soon.",
       "unavailable": "Services are temporarily unavailable. Please try again shortly."
+    },
+    "fallback": {
+      "hero": {
+        "titleLead": "Trusted operations. Nine ways to improve performance.",
+        "titleAccent": "",
+        "description": "Choose the full operating model or the capability you need most. Every service is built around clear ownership, trusted delivery and a measurable outcome.",
+        "primaryLabel": "Talk to Our Team",
+        "secondaryLabel": "Book a CX Workshop"
+      },
+      "services": {
+        "cx-operations": {
+          "headline": "You own the customer. We run the operation.",
+          "summary": "End-to-end operations, service level, quality, workforce and governance.",
+          "ctaLabel": "Discuss Your CX Operation"
+        },
+        "cx-transformation": {
+          "headline": "Turn customer friction into a prioritised improvement plan.",
+          "summary": "Benchmark, diagnose, redesign, enable and sustain.",
+          "ctaLabel": "Book a CX Workshop"
+        },
+        "quality-as-a-service": {
+          "headline": "Quality you can defend.",
+          "summary": "Scorecards, sampling, calibration, root cause and re-score closure.",
+          "ctaLabel": "Discuss Quality"
+        },
+        "training-as-a-service": {
+          "headline": "Train for the floor, not the classroom.",
+          "summary": "Needs analysis, curriculum, certification and effectiveness.",
+          "ctaLabel": "Build a Training Programme"
+        },
+        "business-intelligence": {
+          "headline": "One version of the numbers.",
+          "summary": "Unified data, governed KPIs, dashboards and root-cause analysis.",
+          "ctaLabel": "Discuss BI & Reporting"
+        },
+        "workforce-management": {
+          "headline": "Staff to demand, not averages.",
+          "summary": "Forecasting, capacity, scheduling, adherence and scenario planning.",
+          "ctaLabel": "Discuss Workforce Planning"
+        },
+        "technology-services": {
+          "headline": "Connect the channels. Keep accountability clear.",
+          "summary": "Omnichannel, analytics, AI-assisted quality scoring (flags 100% of interactions and coaching opportunities within 24 hours), integration, hosting and support.",
+          "ctaLabel": "Explore Technology Services"
+        },
+        "hr-outsourcing": {
+          "headline": "You direct the work. We carry the employment administration.",
+          "summary": "Recruit/hire or employer-of-record style support, payroll and HR administration.",
+          "ctaLabel": "Discuss HR Outsourcing"
+        }
+      },
+      "partnerCta": {
+        "heading": "Build trusted solutions with Infoline",
+        "description": "Explore a technology or strategic partnership with our team.",
+        "primaryLabel": "Explore a Partnership",
+        "secondaryLabel": "Partner with Infoline"
+      },
+      "faq": {
+        "heading": "Questions buyers usually ask",
+        "items": [
+          {
+            "question": "Can Infoline run only part of our operation?",
+            "answer": "Yes. Each of the nine services can be delivered on its own or combined into one operating model. Delivery can sit fully at Infoline, inside your premises, or be applied to your existing team through Infoline’s management model."
+          },
+          {
+            "question": "How is performance measured?",
+            "answer": "Against metrics agreed before go-live. Weekly operational reviews, monthly performance reviews and quarterly business reviews use the same numbers, with an escalation ladder defined up front so nothing is measured after the fact."
+          },
+          {
+            "question": "Which channels are supported?",
+            "answer": "Voice, live chat, WhatsApp, IVR, email and ticketing run on one connected platform, integrated with your systems so agents and reporting see a single customer."
+          },
+          {
+            "question": "Can data stay inside Oman?",
+            "answer": "Yes. In-country hosting options are available where data residency matters, and the arrangement is agreed as part of the operating model and its governance."
+          }
+        ]
+      }
     }
   },
   "Solutions": {
@@ -548,6 +687,67 @@
           "cta": "Download"
         }
       ]
+    },
+    "fallback": {
+      "hero": {
+        "eyebrow": "About Infoline",
+        "title": "Running customer operations from Oman since 2004",
+        "description": "Part of Omantel Group, based at Knowledge Oasis Muscat"
+      },
+      "whoWeAre": {
+        "heading": "About Infoline, Journey and Commitment",
+        "paragraphs": [
+          "Since 2004, Infoline has built its role as a trusted operations partner in Oman. Today, we combine local understanding, operational expertise and technology to help organisations deliver with greater confidence and measurable performance."
+        ],
+        "imageAlt": ""
+      },
+      "accountability": {
+        "heading": "Built on trust. Proven through operations.",
+        "intro": "Our story is no longer only about outsourced capacity. It is about taking accountability for outcomes, service level, quality, workforce performance, customer feedback and the operating model behind them. We work with government and enterprise organisations across customer operations, CX transformation, quality, training, business intelligence, workforce management, technology services and HR outsourcing.",
+        "items": [
+          "We operate, not only advise.",
+          "We measure performance against agreed numbers.",
+          "We build Omani capability and careers.",
+          "We connect people, data and technology in one operating model."
+        ]
+      },
+      "credentials": {
+        "heading": "ISO 9001:2015 quality management, with COPC-certified personnel embedded across operations",
+        "description": "Infoline operates under an ISO 9001:2015 certified quality management system and has COPC-certified personnel embedded across operations. COPC applies to certified personnel, not as a company-wide certification.",
+        "items": [
+          {
+            "title": "ISO 9001:2015",
+            "issuer": "Quality management",
+            "logoAlt": "ISO 9001:2015"
+          },
+          {
+            "title": "COPC Certified",
+            "issuer": "COPC certified personnel",
+            "logoAlt": "COPC Certified"
+          }
+        ]
+      },
+      "vision": {
+        "heading": "To make customer and business operations more trusted, intelligent and measurable, from Oman",
+        "statement": "For organisations that expect better service and stronger performance.",
+        "pillars": [
+          {
+            "title": "Our mission",
+            "description": "we bring together people, process, technology and data to run and improve customer and business operations, building local capability while delivering outcomes organisations can see and measure."
+          }
+        ]
+      },
+      "capability": {
+        "heading": "Building capability in Oman, from entry level to leadership",
+        "intro": "Infoline’s people model is built around developing capability locally, from entry-level customer operations through supervisory, quality, training, workforce and management roles.",
+        "items": []
+      },
+      "closingCta": {
+        "heading": "Want to know how we can support your organisation?",
+        "description": "Start with your current operation and the outcome you need.",
+        "primaryLabel": "Talk to Our Team",
+        "secondaryLabel": "Explore Our Capabilities"
+      }
     }
   },
   "CaseStudiesPage": {
@@ -569,6 +769,10 @@
     "states": {
       "empty": "No case studies are published yet. Please check back soon.",
       "unavailable": "Case studies are temporarily unavailable. Please try again shortly."
+    },
+    "fallback": {
+      "headingLead": "Three operations, three",
+      "headingAccent": "numbers that moved"
     }
   },
   "CareersPage": {
@@ -674,6 +878,39 @@
         "title": "Thanks — your application is with our HR team.",
         "description": "We'll review it and reply to {email} within 1 business day if there's a fit.",
         "again": "Send another application"
+      }
+    },
+    "fallback": {
+      "hero": {
+        "eyebrow": "Careers",
+        "title": "Build your career with a trusted team.",
+        "description": "At Infoline, trust starts with our people. Join teams that run real customer operations, solve real service challenges and grow through learning, responsibility and progression."
+      },
+      "whyJoin": {
+        "heading": "Learn customer operations by doing the work",
+        "intro": "Infoline is a place to learn customer operations by doing the work: serving customers, understanding performance, improving quality, building knowledge and growing into specialist and leadership roles.",
+        "benefits": [
+          "Real operational responsibility",
+          "Learning tied to the job",
+          "Paths into quality, training, workforce, operations and technology",
+          "A workplace focused on building Omani capability"
+        ]
+      },
+      "traits": {
+        "heading": "Service mindset, and the ability to work to measurable standards",
+        "items": [
+          "Service mindset",
+          "Language & communication",
+          "Learning agility",
+          "Resilience",
+          "Accuracy",
+          "Digital confidence"
+        ]
+      },
+      "closingCta": {
+        "heading": "Don’t see your fit?",
+        "description": "Reach out anyway, tell us what you do and where you’d like to grow.",
+        "primaryLabel": "Send a general application"
       }
     }
   },
@@ -856,7 +1093,7 @@
     "hero": {
       "eyebrow": "Contact",
       "titleLead": "Talk to a trusted",
-      "titleAccent": "partner in Oman",
+      "titleAccent": "partner in Oman.",
       "description": "Whether you want to improve an operation, introduce a supplier capability or explore a partnership, start with the Infoline team that can take it forward.",
       "bannerTitle": "How do I contact Infoline for business, vendor or partnership enquiries?",
       "bannerBody": "Choose the route that fits. Clients discussing an operation, a CX workshop or a capability session use the enquiry form. Vendors introduce a company profile and capability to Procurement. Technology and strategic partners route to Business Development. Candidates apply through Careers. Email {email} or call {phone}."
@@ -1292,7 +1529,7 @@
           "description": "Work with a trusted operations partner",
           "cta": "Talk to Our Team",
           "href": "/contact",
-          "image": "/assets/home-1/for-clients.webp",
+          "image": "/assets/home-1/engage-clients.webp",
           "imageAlt": "Infoline client representative"
         },
         {
@@ -1301,7 +1538,7 @@
           "description": "Introduce your capability",
           "cta": "Become a Vendor",
           "href": "/contact",
-          "image": "/assets/home-1/for-vendors.webp",
+          "image": "/assets/home-1/engage-vendors.webp",
           "imageAlt": "Infoline vendor representative"
         },
         {
@@ -1310,14 +1547,14 @@
           "description": "Build something together",
           "cta": "Explore a Partnership",
           "href": "/contact",
-          "image": "/assets/home-1/for-partners.webp",
+          "image": "/assets/home-1/engage-partners.webp",
           "imageAlt": "Infoline partner representative"
         }
       ]
     },
     "cta": {
-      "title": "Start with the outcome you need",
-      "description": "Tell us what needs to improve. We will start from the operation, not from a product",
+      "title": "Start with the outcome you need.",
+      "description": "Tell us what needs to improve. We will start from the operation, not from a product.",
       "cta": {
         "label": "Talk to an expert",
         "href": "/contact"
@@ -1367,6 +1604,46 @@
           "alt": "Public Authority for Consumer Protection"
         }
       ]
+    },
+    "fallback": {
+      "hero": {
+        "headlineLead": "Customer operations built and managed in",
+        "headlineAccent": "Oman.",
+        "description": "CX operations, quality, training, workforce management, BI and technology — trusted, managed and delivered from Oman.",
+        "primaryLabel": "Talk to Our Team",
+        "secondaryLabel": "Book a CX Workshop",
+        "imageAlt": ""
+      },
+      "clients": {
+        "eyebrow": "Trust built on proof",
+        "title": "Trusted by Oman’s ministries, authorities and national institutions",
+        "description": "Contracted service relationships, grouped by sector. Public authorities carry the largest share of our delivered volume."
+      },
+      "whatWeDo": {
+        "eyebrow": "What we do",
+        "title": "Everything your operation needs.",
+        "description": "Nine capabilities. One accountable partner. From frontline operations to the technology behind them."
+      },
+      "industries": {
+        "eyebrow": "Industries",
+        "title": "If you think in sectors, start here instead.",
+        "description": "Each sector page names the operations we already run there, the regulatory constraints we work inside, and the client results we can put in front of an evaluation committee."
+      },
+      "partners": {
+        "eyebrow": "Partners",
+        "title": "Clients buy our service. Partners build the platform underneath it.",
+        "description": "Our technology partners bring the platforms, infrastructure and specialist expertise that support the services we deliver."
+      },
+      "capabilities": {
+        "cx-operations": "You own the customer. We run the operation.",
+        "cx-transformation": "Find the gaps. Fix what matters. Stay accountable for improvement.",
+        "quality-as-a-service": "Quality you can defend, not just report.",
+        "training-as-a-service": "Build capability, certify it, then prove it on the floor.",
+        "business-intelligence": "One version of the numbers. Clearer decisions.",
+        "workforce-management": "Right people. Right interval. Right service level.",
+        "technology-services": "Connected channels, in-country options and AI where it helps.",
+        "hr-outsourcing": "You direct the work. We manage the employment."
+      }
     }
   },
   "ErrorPages": {

@@ -353,7 +353,10 @@ describe("getCaseStudiesPageData", () => {
       headingLead: "Three operations, three",
       headingAccent: "numbers that moved",
     });
-    expect(await run({ heading: "[HEADING]", headingAccent: "  " })).toMatchObject({ headingLead: null, headingAccent: null });
+    // No usable run (template, blank, or the live test value "AAA"): the accepted pre-CMS headline.
+    const fallback = { headingLead: "Three operations, three", headingAccent: "numbers that moved" };
+    expect(await run({ heading: "[HEADING]", headingAccent: "  " })).toMatchObject(fallback);
+    expect(await run({ heading: "AAA", headingAccent: "" })).toMatchObject(fallback);
     expect(await run({ heading: "", headingAccent: "Only accent" })).toMatchObject({ headingLead: null, headingAccent: "Only accent" });
   });
 
@@ -378,7 +381,7 @@ describe("getCaseStudiesPageData", () => {
       throw new Error("hub down");
     }) as unknown as typeof getHubs;
     const data = await getCaseStudiesPageData("en", { caseStudies: list([full()]), hubs: failing });
-    expect(data).toMatchObject({ status: "cms", intro: null, cta: null, headingLead: null, headingAccent: null });
+    expect(data).toMatchObject({ status: "cms", intro: null, cta: null, headingLead: "Three operations, three", headingAccent: "numbers that moved" });
     expect(data.chapters).toHaveLength(1);
   });
 

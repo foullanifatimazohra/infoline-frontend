@@ -7,6 +7,8 @@ import {
   type WpLocale,
 } from "@/lib/wp/api";
 import { resolveMenuTarget } from "@/lib/menu-model";
+import enMessages from "@/locales/en.json";
+import arMessages from "@/locales/ar.json";
 
 /**
  * Server-side About page content (ACF options page `aboutSettings`, EN
@@ -15,8 +17,10 @@ import { resolveMenuTarget } from "@/lib/menu-model";
  * Leadership and the closing CTA. (Company documents have their own loader,
  * `lib/about-documents.ts`.)
  *
- * There is NO static fallback: a field the CMS has not filled maps to `null`
- * (or an empty list) and the component omits that element. Arabic never borrows
+ * The CMS mapping has no static values: a field the CMS has not filled maps to
+ * `null` (or an empty list). `getAboutPageSafe` then completes missing fields
+ * from the approved fallback of the same language ("Static fallback" below);
+ * an element is omitted only when neither has a value. Arabic never borrows
  * English values. Section frames and decoration always render.
  *
  * The result separates the situations the Content Team and Backend care about:
@@ -416,8 +420,169 @@ export async function loadAboutPage(
   }
 }
 
+/* ------------------------------ Static fallback ----------------------------- */
+
+/**
+ * Approved fallback (owner direction 2026-12-01: CMS first, static fallback per
+ * field). Copy: `AboutPage.fallback` (Figma About AFTER 636:23110; Arabic from
+ * the accepted pre-CMS copy 468c4c2^). Media: the pre-CMS hero video, the Figma
+ * Who-we-are Union export and the credential badges.
+ * Sources (PM direction 2026-12-01: Figma is the only source): English copy is
+ * the Figma AFTER text; Arabic is previously accepted pre-CMS copy only (Figma
+ * has no Arabic), and is left empty where none exists (a listed translation gap).
+ *
+ * Not covered (statistics and personal information stay CMS-only until approved):
+ * - Scale: Figma still holds "Lorem Ipsum" and the figures (1,400+, 68, 6M, 400+)
+ *   need client verification (CT-05).
+ * - Capability figures (80%+, 100%, 45): heading and intro only.
+ * - Leadership: names, titles and portraits (personal information; the Figma
+ *   names differ from the previously published ones).
+ */
+type AboutFallbackCopy = {
+  hero: { eyebrow: string; title: string; description: string };
+  whoWeAre: { heading: string; paragraphs: string[]; imageAlt: string };
+  accountability: { heading: string; intro: string; items: string[] };
+  credentials: {
+    heading: string;
+    description: string;
+    items: { title: string; issuer: string; logoAlt: string }[];
+  };
+  vision: { heading: string; statement: string; pillars: { title: string; description: string }[] };
+  capability: { heading: string; intro: string; items: { value: string; label: string }[] };
+  closingCta: { heading: string; description: string; primaryLabel: string; secondaryLabel: string };
+};
+
+const ABOUT_FALLBACK_MEDIA = {
+  heroVideo: { src: "/assets/flying-birds.webm", type: "video/webm" },
+  // Figma About AFTER Union 636:23188, exported directly from Figma at 2x (gap columns edge-filled).
+  whoWeAreImage: "/assets/about/who-we-are.webp",
+  badges: ["/assets/about/badge1.svg", "/assets/about/badge2.svg"],
+  primaryHref: "/contact",
+  secondaryHref: "/solutions",
+} as const;
+
+export function toAboutFallback(copy: AboutFallbackCopy): AboutPageContent {
+  const cta = (label: string, href: string): AboutCta | null => (text(label) ? { label: label.trim(), href } : null);
+  return {
+    hero: {
+      eyebrow: text(copy.hero.eyebrow),
+      title: text(copy.hero.title),
+      description: text(copy.hero.description),
+      poster: null,
+      video: { ...ABOUT_FALLBACK_MEDIA.heroVideo },
+    },
+    whoWeAre: {
+      heading: text(copy.whoWeAre.heading),
+      paragraphs: copy.whoWeAre.paragraphs.filter((p) => text(p)),
+      highlights: [],
+      image: { src: ABOUT_FALLBACK_MEDIA.whoWeAreImage, alt: copy.whoWeAre.imageAlt.trim() },
+    },
+    accountability: {
+      heading: text(copy.accountability.heading),
+      intro: text(copy.accountability.intro),
+      items: copy.accountability.items.filter((t) => text(t)).map((title) => ({ title, description: null })),
+    },
+    scale: EMPTY_ABOUT_PAGE.scale,
+    credentials: {
+      heading: text(copy.credentials.heading),
+      description: text(copy.credentials.description),
+      items: copy.credentials.items.map((item, i) => ({
+        title: text(item.title),
+        issuer: text(item.issuer),
+        description: null,
+        logo: ABOUT_FALLBACK_MEDIA.badges[i] ? { src: ABOUT_FALLBACK_MEDIA.badges[i], alt: item.logoAlt } : null,
+      })),
+    },
+    vision: {
+      heading: text(copy.vision.heading),
+      statement: text(copy.vision.statement),
+      pillars: copy.vision.pillars.filter((p) => text(p.title)),
+    },
+    capability: {
+      heading: text(copy.capability.heading),
+      intro: text(copy.capability.intro),
+      items: copy.capability.items.filter((f) => text(f.value) && text(f.label)),
+    },
+    leadership: EMPTY_ABOUT_PAGE.leadership,
+    closingCta: {
+      heading: text(copy.closingCta.heading),
+      description: text(copy.closingCta.description),
+      primary: cta(copy.closingCta.primaryLabel, ABOUT_FALLBACK_MEDIA.primaryHref),
+      secondary: cta(copy.closingCta.secondaryLabel, ABOUT_FALLBACK_MEDIA.secondaryHref),
+    },
+  };
+}
+
+const list = <T,>(cms: T[], fb: T[]): T[] => (cms.length > 0 ? cms : fb);
+
+/**
+ * Field-level merge: every CMS value wins; a missing one takes the fallback.
+ * Lists are replaced only when the CMS has none (never merged), so CMS records
+ * and fallback rows cannot mix or duplicate.
+ */
+export function withAboutFallback(cms: AboutPageContent, fb: AboutPageContent): AboutPageContent {
+  return {
+    hero: {
+      eyebrow: cms.hero.eyebrow ?? fb.hero.eyebrow,
+      title: cms.hero.title ?? fb.hero.title,
+      description: cms.hero.description ?? fb.hero.description,
+      // Poster and video are one media pair: a CMS poster or video keeps the CMS pair.
+      ...(cms.hero.video || cms.hero.poster
+        ? { poster: cms.hero.poster, video: cms.hero.video }
+        : { poster: fb.hero.poster, video: fb.hero.video }),
+    },
+    whoWeAre: {
+      heading: cms.whoWeAre.heading ?? fb.whoWeAre.heading,
+      paragraphs: list(cms.whoWeAre.paragraphs, fb.whoWeAre.paragraphs),
+      highlights: cms.whoWeAre.highlights,
+      image: cms.whoWeAre.image ?? fb.whoWeAre.image,
+    },
+    accountability: {
+      heading: cms.accountability.heading ?? fb.accountability.heading,
+      intro: cms.accountability.intro ?? fb.accountability.intro,
+      items: list(cms.accountability.items, fb.accountability.items),
+    },
+    scale: cms.scale,
+    credentials: {
+      heading: cms.credentials.heading ?? fb.credentials.heading,
+      description: cms.credentials.description ?? fb.credentials.description,
+      items: list(cms.credentials.items, fb.credentials.items),
+    },
+    vision: {
+      heading: cms.vision.heading ?? fb.vision.heading,
+      statement: cms.vision.statement ?? fb.vision.statement,
+      pillars: list(cms.vision.pillars, fb.vision.pillars),
+    },
+    capability: {
+      heading: cms.capability.heading ?? fb.capability.heading,
+      intro: cms.capability.intro ?? fb.capability.intro,
+      items: list(cms.capability.items, fb.capability.items),
+    },
+    leadership: cms.leadership,
+    closingCta: {
+      heading: cms.closingCta.heading ?? fb.closingCta.heading,
+      description: cms.closingCta.description ?? fb.closingCta.description,
+      primary: cms.closingCta.primary ?? fb.closingCta.primary,
+      secondary: cms.closingCta.secondary ?? fb.closingCta.secondary,
+    },
+  };
+}
+
+const ABOUT_FALLBACK: Record<WpLocale, AboutPageContent> = {
+  en: toAboutFallback(enMessages.AboutPage.fallback as AboutFallbackCopy),
+  ar: toAboutFallback(arMessages.AboutPage.fallback as AboutFallbackCopy),
+};
+
+export function aboutFallback(locale: WpLocale): AboutPageContent {
+  return ABOUT_FALLBACK[locale];
+}
+
 /**
  * One read per render pass shared by `generateMetadata` and the page (React
- * `cache`); the Next data cache behind `wpFetch` handles the rest.
+ * `cache`); the Next data cache behind `wpFetch` handles the rest. `status` and
+ * `issues` describe the CMS alone; `content` is completed by the fallback.
  */
-export const getAboutPageSafe = cache((locale: WpLocale = "en") => loadAboutPage(locale));
+export const getAboutPageSafe = cache(async (locale: WpLocale = "en"): Promise<AboutPageResult> => {
+  const result = await loadAboutPage(locale);
+  return { ...result, content: withAboutFallback(result.content, aboutFallback(locale)) };
+});

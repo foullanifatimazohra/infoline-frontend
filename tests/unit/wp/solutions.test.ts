@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  solutionsFallback,
   MANAGED_BRANCH_SLUG,
   getSolutionsPageData,
   heroTitle,
@@ -229,25 +230,31 @@ describe("Solutions hub groups", () => {
     expect(data.faq).toEqual({ heading: "FAQ", items: [{ question: "Q1", answer: "A1" }, { question: "Q2", answer: "A2" }] });
 
     const half = hubValue({ faq: { heading: "FAQ", items: [{ question: "Only a question", answer: "" }, { question: "", answer: "Only an answer" }] } });
-    expect((await getSolutionsPageData("en", { solutions: list([CX]), hubs: hubs(half) })).faq).toBeNull();
+    // No complete CMS pair: the approved fallback FAQ is shown instead (never merged).
+    expect((await getSolutionsPageData("en", { solutions: list([CX]), hubs: hubs(half) })).faq).toEqual(solutionsFallback("en").faq);
     const noHeading = hubValue({ faq: { heading: null, items: [{ question: "Q", answer: "A" }] } });
     expect((await getSolutionsPageData("en", { solutions: list([CX]), hubs: hubs(noHeading) })).faq).toEqual({ heading: null, items: [{ question: "Q", answer: "A" }] });
   });
 
-  it("empty hub: nothing is invented", async () => {
+  it("empty hub: the Figma-derived fallback fills hero, partner CTA and FAQ", async () => {
     const data = await getSolutionsPageData("en", { solutions: list([CX]), hubs: hubs(hubValue()) });
-    expect(data.hero).toEqual({ titleLead: null, titleAccent: null, description: null, primary: null, secondary: null });
-    expect(data.partnerCta).toBeNull();
-    expect(data.faq).toBeNull();
+    const fb = solutionsFallback("en");
+    expect(data.hero).toEqual(fb.hero);
+    expect(data.hero.titleLead).toBe("Trusted operations. Nine ways to improve performance.");
+    expect(data.partnerCta).toEqual(fb.partnerCta);
+    expect(data.faq).toEqual(fb.faq);
+    // The four Figma questions (636:19104), answers from the accepted pre-CMS copy.
+    expect(fb.faq.items).toHaveLength(4);
   });
 
-  it("a failing hub leaves hero/partner/FAQ empty and keeps the services", async () => {
+  it("a failing hub falls back for hero/partner/FAQ and keeps the services", async () => {
     const failing = vi.fn(async () => {
       throw new Error("down");
     });
     const data = await getSolutionsPageData("en", { solutions: list([CX]), hubs: failing as never });
-    expect(data).toMatchObject({ status: "cms", partnerCta: null, faq: null });
-    expect(data.hero.primary).toBeNull();
+    const fb = solutionsFallback("en");
+    expect(data).toMatchObject({ status: "cms", partnerCta: fb.partnerCta, faq: fb.faq });
+    expect(data.hero).toEqual(fb.hero);
   });
 });
 

@@ -52,11 +52,44 @@ describe("translation parity (en/ar)", () => {
     expect(mismatched).toEqual([]);
   });
 
+  // Fallback strings with Figma English but no previously accepted Arabic (Figma
+  // has no Arabic frames; client documents are not a permitted source, PM
+  // direction 2026-12-01). They stay empty, so the element is omitted in Arabic,
+  // instead of an invented translation. Tracked in
+  // docs/qa/full-website-figma-parity.md; remove an entry once its Arabic exists.
+  const SERVICES = [
+    "cx-operations",
+    "cx-transformation",
+    "quality-as-a-service",
+    "training-as-a-service",
+    "business-intelligence",
+    "workforce-management",
+    "technology-services",
+    "hr-outsourcing",
+  ];
+  const AR_TRANSLATION_GAPS = [
+    "IndustriesPage.fallback.hero.intro",
+    "IndustriesPage.fallback.sectorsDescription",
+    "IndustriesPage.fallback.sectorsHeading",
+    "IndustriesPage.fallback.cta.heading",
+    "IndustriesPage.fallback.cta.description",
+    "IndustriesPage.fallback.cta.label",
+    ...SERVICES.flatMap((s) => ["headline", "summary", "ctaLabel"].map((f) => `SolutionsPage.fallback.services.${s}.${f}`)),
+    "SolutionsPage.fallback.partnerCta.secondaryLabel",
+    "AboutPage.fallback.closingCta.description",
+    "AboutPage.fallback.closingCta.secondaryLabel",
+    "HomeV1.fallback.partners.description",
+    ...SERVICES.map((s) => `HomeV1.fallback.capabilities.${s}`),
+  ];
+  // Structural, not a gap: the accepted Arabic headlines keep a lead + accent
+  // split where the Figma English headline is one line.
+  const SPLIT_HEADLINES = ["IndustriesPage.fallback.hero.headingAccent", "SolutionsPage.fallback.hero.titleAccent"];
+
   it("leaves a string empty only when the other locale does too", () => {
     const onlyOneEmpty = [...enLeaves]
       .filter(([k, v]) => arLeaves.has(k) && (v === "") !== (arLeaves.get(k) === ""))
       .map(([k]) => k);
-    expect(onlyOneEmpty).toEqual([]);
+    expect(onlyOneEmpty.sort()).toEqual([...AR_TRANSLATION_GAPS, ...SPLIT_HEADLINES].sort());
   });
 
   // Index-aligned label/key arrays drive the contact form's API mapping.

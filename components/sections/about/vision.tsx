@@ -64,9 +64,10 @@ export default function Vision({ data }: { data: AboutVision }) {
         <Reveal direction="end" distance={48} duration={1} className="lg:self-start">
           {/* Composition box = capsule ∪ photo (593.461 × 376.003). Every layer
               below uses its Figma offset from the capsule's top-left, bottom to
-              top: BG-pattern 406:3562, capsule 406:3564, photo 406:3565 (a
-              transparent cut-out), crosses 406:3566/3569/3572, gradient
-              406:3575. The photo is never mirrored, in either direction. At
+              top: BG-pattern, capsule, photo, crosses, gradient (About AFTER
+              Group 15, 636:23307: photo 636:23311 = stock 06 transparent
+              cut-out, cropped at 2x from the Figma fill; two crosses
+              636:23312/23315). The photo is never mirrored, in either direction. At
               1440 the capsule starts 3.64 right of the column and the photo
               8.21 below the eyebrow top, as in Figma; the pattern overflows the
               right edge and the section clips it. */}
@@ -87,17 +88,16 @@ export default function Vision({ data }: { data: AboutVision }) {
               className="absolute left-0 top-[calc(199.92*var(--u))] h-[calc(175.903*var(--u))] w-full rounded-full bg-brandblue-500"
             />
             <Image
-              src="/assets/about/vision-people.png"
+              src="/assets/about/vision-mission.webp"
               alt=""
-              width={4096}
-              height={2731}
-              sizes="(min-width: 1024px) 564px, 90vw"
+              width={872}
+              height={710}
+              sizes="(min-width: 1024px) 436px, 70vw"
               data-testid="about-vision-photo"
-              className="absolute left-[calc(15.25*var(--u))] top-0 h-[calc(376.003*var(--u))] w-[calc(563.935*var(--u))] max-w-[none] rounded-[calc(81*var(--u))] object-cover"
+              className="absolute left-[calc(93.36*var(--u))] top-[calc(20.79*var(--u))] h-[calc(355*var(--u))] w-[calc(436*var(--u))] max-w-[none] object-cover"
             />
             {[
               ["402.73", "27.8"],
-              ["311.24", "73.55"],
               ["219.75", "27.8"],
             ].map(([x, y]) => (
               <Image

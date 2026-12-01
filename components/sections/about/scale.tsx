@@ -13,6 +13,9 @@ import type { AboutScale } from "@/lib/about-page";
 export default function Scale({ data }: { data: AboutScale }) {
   const t = useTranslations("AboutPage");
   const stats = data.items;
+  // Nothing to show (the figures await approval, so there is no fallback):
+  // omit the band instead of rendering an empty dark section with only an eyebrow.
+  if (!data.heading && !data.description && stats.length === 0) return null;
 
   return (
     <section className="bg-ink py-24 text-white lg:py-32">

@@ -63,13 +63,16 @@ export default function FeaturedProof() {
             ))}
           </ul>
         </Stagger>
-        <div className="relative mx-auto aspect-[604/473] w-full max-w-[420px] xl:absolute xl:bottom-0 xl:end-0 xl:mx-0 xl:aspect-auto xl:h-[473px] xl:w-(--fp-img) xl:max-w-[none]">
+        {/* Figma Insights AFTER 636:20554 (stock 53): 439 x 545 at (838, 2) in the
+            1277 x 473 panel, clipped by it, so 439 x 471 flush with the end edge.
+            The asset is that visible crop at 2x. */}
+        <div className="relative mx-auto aspect-[604/473] w-full max-w-[420px] xl:absolute xl:bottom-0 xl:end-0 xl:mx-0 xl:aspect-auto xl:h-[471px] xl:w-[439px] xl:max-w-[none]">
           <Image
-            src="/assets/insights/insights.svg"
+            src="/assets/insights/featured-proof.webp"
             alt={t("featuredImageAlt")}
             fill
-            sizes="(min-width: 1280px) 484px, 420px"
-            className="object-cover object-[40%_center]"
+            sizes="(min-width: 1280px) 439px, 420px"
+            className="object-cover object-top"
           />
         </div>
        </div>

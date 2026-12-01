@@ -3,7 +3,14 @@ import { cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const getClientLogosSafe = vi.fn();
-vi.mock("@/lib/clients", () => ({ getClientLogosSafe: (l: string) => getClientLogosSafe(l) }));
+vi.mock("@/lib/clients", () => ({
+  getClientLogosSafe: (l: string) => getClientLogosSafe(l),
+  getPartnerLogosSafe: async () => ({ status: "empty", rows: { rowOne: [], rowTwo: [] } }),
+}));
+// Section copy is covered by home-cms-sections; this file is about the logo row.
+vi.mock("@/lib/home-settings", () => ({
+  getHomeSettingsSafe: async () => ({ status: "empty", issues: [], settings: { clients: { eyebrow: null, title: null, description: null } } }),
+}));
 vi.mock("next-intl/server", () => ({
   getLocale: async () => "en",
   getTranslations: async () => (key: string) => key,
@@ -71,7 +78,11 @@ describe("Home clients: variable logo counts keep the approved single-row struct
     expect(imgs[0].className).toContain("h-22");
   });
 
-  it("no CMS logos: the section is omitted (no static fallback)", async () => {
-    expect((await renderClients(0)).innerHTML).toBe("");
+  it("no CMS logos: the approved static row of ten Figma logos (lib/clients-fallback)", async () => {
+    const c = await renderClients(0);
+    const imgs = [...c.querySelectorAll("section > ul img")];
+    expect(imgs).toHaveLength(10);
+    expect(imgs[0].getAttribute("src")).toBe("/assets/clients/moh.svg");
+    expect(c.querySelector("[data-clients-layout=ticker]")).toBeNull();
   });
 });

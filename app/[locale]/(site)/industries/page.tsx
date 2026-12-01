@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
     getTranslations("IndustriesPage"),
     getLocale(),
   ]);
-  // Title segment and description are the CMS hub values; absent (not invented) when the hub has none.
+  // Title segment and description: CMS hub values first, then the approved fallback (lib/industries.ts).
   const meta = await getIndustriesMeta(locale === "ar" ? "ar" : "en");
 
   return {
@@ -32,7 +32,7 @@ export default async function IndustriesPage() {
     <main className="industries-headings overflow-x-clip">
       <Hero sectors={data.sectors} intro={data.intro} headingLead={data.headingLead} headingAccent={data.headingAccent} />
       <Differ differ={data.differ} />
-      <Sectors status={data.status} sectors={data.sectors} heading={data.heading} />
+      <Sectors status={data.status} sectors={data.sectors} heading={data.heading} description={data.sectorsDescription} />
       <Cta cta={data.cta} />
       <Faq faq={data.faq} />
       <Clients />

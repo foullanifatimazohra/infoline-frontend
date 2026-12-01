@@ -2,6 +2,8 @@
 
 **Final update 2026-11-18 at HEAD `3358053` (Slices 10–15 complete, release-readiness verified): Personal Preview verdict is NO-GO. Start at section 0.**
 
+> **Policy change 2026-12-01 (project owner): CMS first, approved static fallback per field.** Where this report says "no static fallback" or "section hidden / empty until the Content Team fills it", that no longer holds for Home Settings, About, Careers, the Solutions and Industries hubs and service/sector copy, and the Clients / Partners logo lists: an empty CMS field now shows the Figma AFTER copy or image (Arabic: previously accepted copy only; Figma is the only source per the PM, 2026-12-01), and the CMS value replaces it automatically once entered. Statistics and personal information (hero stats, Scale, Leadership, Omanisation figures) still have no fallback. The CMS checklist and per-section status now live in `docs/qa/full-website-figma-parity.md`.
+
 Branch `feature/home-2-redesign`. Originally audited at `b80fd3e` (nine local CMS slices, report commit `9794602`); refreshed after Frontend Stabilization at `08eb04d`. Production CMS `https://cms.infoline.om/graphql`, read-only.
 Audit date 2026-11-11; refreshed after `08eb04d` (documentation-only update, no new CMS probes). No deployment, push, merge, CMS write, environment change or source change was made. No form was submitted.
 

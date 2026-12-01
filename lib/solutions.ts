@@ -3,12 +3,16 @@ import { resolveCmsImageSrc } from "@/lib/cms-html";
 import { cleanText } from "@/lib/case-studies";
 import { resolveIndustryHref, slugFromUri } from "@/lib/industries";
 import { toFaqSection, type FaqSection } from "@/lib/hub-content";
+import { isKnownPlaceholderMedia } from "@/lib/cms-placeholders";
 import type { HubButton, Hubs, Solution } from "@/lib/wp/types";
+import enMessages from "@/locales/en.json";
+import arMessages from "@/locales/ar.json";
 
 /**
  * Server-side data for /[locale]/solutions (and the managed-branch detail
  * page's rail). Every CMS-managed value comes from WordPress (`solutions` + the
- * Solutions hub options); there is no static content fallback. What the approved
+ * Solutions hub options); missing hub and service fields take the approved fallback
+ * ("Static fallback" below), CMS values always win. What the approved
  * design needs but the contract cannot express is listed in
  * docs/backend/solutions-cms-handoff.md.
  *
@@ -126,9 +130,60 @@ function toIcon(item: Solution): string | null {
   return item.icon?.src ? resolveCmsImageSrc(item.icon.src) : null;
 }
 
-export function toServices(items: Solution[], origin?: string | null): SolutionService[] {
+/**
+ * Figma Solutions order (Solutions AFTER 636:18934 rail and service panels
+ * 636:21781), by base slug.
+ * Used only while the CMS sets no `menuOrder` on any record (WordPress then
+ * serves newest first); as soon as one record has a `menuOrder`, the CMS order
+ * is kept as served.
+ */
+export const APPROVED_SERVICE_ORDER = [
+  "cx-operations",
+  "cx-transformation",
+  "quality-as-a-service",
+  "training-as-a-service",
+  "business-intelligence",
+  "workforce-management",
+  "technology-services",
+  "hr-outsourcing",
+  MANAGED_BRANCH_SLUG,
+] as const;
+
+/** Polylang copies carry a numeric suffix (`cx-operations-2`); the base slug identifies the service. */
+export const baseSlug = (slug: string) => slug.replace(/-\d+$/, "");
+
+/** Figma Home order ("What we do", Home AFTER 636:22628): differs from Solutions (Tech 6, HR 7, WFM 8). */
+export const HOME_SERVICE_ORDER = [
+  "cx-operations",
+  "cx-transformation",
+  "quality-as-a-service",
+  "training-as-a-service",
+  "business-intelligence",
+  "technology-services",
+  "hr-outsourcing",
+  "workforce-management",
+  MANAGED_BRANCH_SLUG,
+] as const;
+
+export function inApprovedOrderWhenUnset(items: Solution[], order: readonly string[] = APPROVED_SERVICE_ORDER): Solution[] {
+  if (items.some((i) => i.menuOrder)) return items;
+  const rank = (i: Solution) => {
+    const r = order.indexOf(baseSlug(slugFromUri(i.uri)));
+    return r === -1 ? order.length : r;
+  };
+  return items
+    .map((item, i) => ({ item, i }))
+    .sort((a, b) => rank(a.item) - rank(b.item) || a.i - b.i)
+    .map((x) => x.item);
+}
+
+export function toServices(
+  items: Solution[],
+  origin?: string | null,
+  order: readonly string[] = APPROVED_SERVICE_ORDER,
+): SolutionService[] {
   const ids = new Set<string>();
-  return usableSolutions(items).map((item, index) => {
+  return usableSolutions(inApprovedOrderWhenUnset(items, order)).map((item, index) => {
     const title = item.title.trim();
     let id = slugFromUri(item.uri) || `solution-${index + 1}`;
     if (ids.has(id)) id = `${id}-${index + 1}`;
@@ -192,6 +247,108 @@ export function heroTitle(hero: Pick<SolutionsHero, "titleLead" | "titleAccent">
   return [hero.titleLead, hero.titleAccent].filter(Boolean).join(" ") || null;
 }
 
+/* ------------------------------ Static fallback ----------------------------- */
+
+/**
+ * Approved fallback (owner direction 2026-12-01: CMS first, static fallback per
+ * field). Copy: `SolutionsPage.fallback` (Figma service panels 636:21781 and
+ * Solutions AFTER 636:18934; FAQ answers from the accepted pre-CMS copy, whose
+ * questions are the Figma ones; Arabic from the accepted pre-CMS copy 33ad1c5^).
+ * Sources (PM direction 2026-12-01: Figma is the only source): English copy is
+ * the Figma AFTER text; Arabic is previously accepted pre-CMS copy only (Figma
+ * has no Arabic), and is left empty where none exists (a listed translation gap).
+ * Buttons go to /contact (no partner route exists).
+ */
+type SolutionsFallbackCopy = {
+  hero: { titleLead: string; titleAccent: string; description: string; primaryLabel: string; secondaryLabel: string };
+  services: Record<string, { headline: string; summary: string; ctaLabel: string }>;
+  partnerCta: { heading: string; description: string; primaryLabel: string; secondaryLabel: string };
+  faq: { heading: string; items: { question: string; answer: string }[] };
+};
+
+const FALLBACK_HREF = "/contact";
+const SOLUTIONS_FALLBACK: Record<WpLocale, SolutionsFallbackCopy> = {
+  en: enMessages.SolutionsPage.fallback as SolutionsFallbackCopy,
+  ar: arMessages.SolutionsPage.fallback as SolutionsFallbackCopy,
+};
+
+const link = (label: string): HubLink | null => (cleanText(label) ? { label: label.trim(), href: FALLBACK_HREF } : null);
+
+export function solutionsFallback(locale: WpLocale) {
+  const copy = SOLUTIONS_FALLBACK[locale];
+  return {
+    hero: {
+      titleLead: cleanText(copy.hero.titleLead),
+      titleAccent: cleanText(copy.hero.titleAccent),
+      description: cleanText(copy.hero.description),
+      primary: link(copy.hero.primaryLabel),
+      secondary: link(copy.hero.secondaryLabel),
+    } satisfies SolutionsHero,
+    partnerCta: {
+      heading: copy.partnerCta.heading.trim(),
+      description: cleanText(copy.partnerCta.description),
+      primary: link(copy.partnerCta.primaryLabel),
+      secondary: link(copy.partnerCta.secondaryLabel),
+    } satisfies SolutionsPartnerCta,
+    faq: { heading: cleanText(copy.faq.heading), items: copy.faq.items } satisfies FaqSection,
+    services: copy.services,
+  };
+}
+
+/** Per-field merge for one service, matched by base slug; CMS values always win. */
+/**
+ * Figma service-panel photos (636:21781, one `Rectangle 108` fill per panel,
+ * exported directly from Figma), by base slug.
+ */
+const PANEL_PHOTO_SLUGS = new Set([
+  "cx-operations",
+  "cx-transformation",
+  "quality-as-a-service",
+  "training-as-a-service",
+  "business-intelligence",
+  "workforce-management",
+  "technology-services",
+  "hr-outsourcing",
+]);
+const panelPhoto = (slug: string) =>
+  PANEL_PHOTO_SLUGS.has(slug) ? { src: `/assets/solutions/panels/${slug}.webp`, alt: "" } : null;
+
+/**
+ * The verified placeholder file (`Rectangle-108.png`, set on all eight service
+ * records in the live CMS, 2026-12-01) counts as no photo, so the record takes
+ * its Figma photo. Every other CMS photo is kept, even one reused by several
+ * records (lib/cms-placeholders.ts).
+ */
+export function withoutPlaceholderPhotos(services: SolutionService[]): SolutionService[] {
+  return services.map((s) => (s.image && isKnownPlaceholderMedia(s.image.src) ? { ...s, image: null } : s));
+}
+
+export function withServiceFallback(s: SolutionService, locale: WpLocale): SolutionService {
+  const slug = baseSlug(s.id);
+  const fb = SOLUTIONS_FALLBACK[locale].services[slug];
+  const image = s.image ?? panelPhoto(slug);
+  if (!fb) return { ...s, image };
+  return {
+    ...s,
+    headline: s.headline ?? cleanText(fb.headline),
+    summary: s.summary ?? cleanText(fb.summary),
+    cta: s.cta ?? link(fb.ctaLabel),
+    image,
+  };
+}
+
+/** Hero resolves as a whole headline pair, like Home; other fields per field. */
+function withHeroFallback(cms: SolutionsHero, fb: SolutionsHero): SolutionsHero {
+  const cmsHeadline = Boolean(cms.titleLead || cms.titleAccent);
+  return {
+    titleLead: cmsHeadline ? cms.titleLead : fb.titleLead,
+    titleAccent: cmsHeadline ? cms.titleAccent : fb.titleAccent,
+    description: cms.description ?? fb.description,
+    primary: cms.primary ?? fb.primary,
+    secondary: cms.secondary ?? fb.secondary,
+  };
+}
+
 export async function getSolutionsPageData(
   locale: WpLocale = "en",
   deps: { solutions: typeof getSolutions; hubs: typeof getHubs } = { solutions: getSolutions, hubs: getHubs },
@@ -199,18 +356,20 @@ export async function getSolutionsPageData(
   // Independent requests: a Hub failure must not hide the services and vice versa.
   const [list, hubs] = await Promise.allSettled([deps.solutions(locale), deps.hubs(locale)]);
   const hub = hubs.status === "fulfilled" ? hubs.value.solutions : null;
+  const fb = solutionsFallback(locale);
   const base = {
     heading: cleanText(hub?.heading),
     intro: cleanText(hub?.intro),
-    hero: toHero(hub),
-    partnerCta: toPartnerCta(hub),
-    faq: toFaqSection(hub?.faq),
+    hero: withHeroFallback(toHero(hub), fb.hero),
+    // Sections are replaced only when the CMS has none (no merged rows).
+    partnerCta: toPartnerCta(hub) ?? fb.partnerCta,
+    faq: toFaqSection(hub?.faq) ?? fb.faq,
   };
 
   if (list.status === "rejected") {
     return { status: "error", services: [], managedNumber: pad(1), managedPage: { services: [], number: pad(1) }, ...base };
   }
-  const services = toServices(list.value.items);
+  const services = withoutPlaceholderPhotos(toServices(list.value.items)).map((s) => withServiceFallback(s, locale));
   const inCms = services.some((s) => isManagedBranchId(s.id));
   const rail = services.filter((s) => !isManagedBranchId(s.id));
   return {
@@ -222,14 +381,15 @@ export async function getSolutionsPageData(
   };
 }
 
-/** Hero title + description for `<meta>`: CMS values only; null when the hub has none or fails. */
+/** Hero title + description for `<meta>`: CMS values first, then the approved fallback. */
 export async function getSolutionsMeta(
   locale: WpLocale = "en",
 ): Promise<{ title: string | null; description: string | null }> {
+  const fb = solutionsFallback(locale).hero;
   try {
-    const hero = toHero((await getHubs(locale)).solutions);
+    const hero = withHeroFallback(toHero((await getHubs(locale)).solutions), fb);
     return { title: heroTitle(hero), description: hero.description };
   } catch {
-    return { title: null, description: null };
+    return { title: heroTitle(fb), description: fb.description };
   }
 }

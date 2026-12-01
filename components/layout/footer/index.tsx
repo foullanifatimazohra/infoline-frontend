@@ -27,7 +27,7 @@ export const Footer = ({
 
   return (
     <footer id="careers" data-nav-status={columns.status} data-legal-status={legal.status} className="bg-black text-slate-100">
-      <div className="mx-auto max-w-340 px-6 md:px-12 xl:px-20">
+      <div className="mx-auto max-w-360 px-6 md:px-12 xl:px-20">
         {/* Tagline + social links (omitted when neither has content, so no empty padded band) */}
         {hasTopBand && (
         <div className="flex flex-col gap-8 border-t border-white/10 py-12 sm:flex-row sm:items-start sm:justify-between lg:px-[50px]">
@@ -103,7 +103,7 @@ export const Footer = ({
         )}
 
         {/* Copyright + legal */}
-        <div className="flex flex-col items-start gap-4 border-t border-white/10 py-10 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col items-start gap-4 border-t border-white/10 py-10 sm:flex-row sm:items-center sm:justify-between xl:ps-10 xl:pe-15">
           <p className="text-xs font-medium uppercase leading-4 tracking-[1.5px] text-slate-600">
             {settings?.legalName ? `${t("copyright")} ${settings.legalName}` : t("copyright")}
           </p>

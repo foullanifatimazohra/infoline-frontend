@@ -60,10 +60,11 @@ for (const locale of ["en", "ar"] as const) {
       expect(Math.abs(right.imgLeft - mid.imgLeft)).toBeLessThan(2);
       expect(Math.abs(mid.imgW - left.imgW)).toBeLessThan(2);
       expect(Math.abs(right.imgW - left.imgW)).toBeLessThan(2);
-      // The windows tile the photo's width (3 columns of 167 in 519).
+      // Figma About AFTER Union 636:23188: the photo box is the 519-wide Union
+      // over 167-wide windows. The photo is the Figma render itself, so it is
+      // not mirrored (a static flip, not motion; mirroring would invert the design).
       expect(Math.abs(left.imgW - (519 / 167) * left.winW)).toBeLessThan(2);
-      // Mirrored horizontally (matrix(-1, 0, 0, 1, 0, 0)).
-      expect(slices.every((s) => s.mirrored.startsWith("matrix(-1,"))).toBe(true);
+      expect(slices.every((s) => !s.mirrored.startsWith("matrix(-1,"))).toBe(true);
 
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

@@ -1,12 +1,25 @@
 import { getIndustries, getSolutions, type WpLocale } from "@/lib/wp/api";
-import { toSectors } from "@/lib/industries";
-import { toServices } from "@/lib/solutions";
+import { sectorPhoto, toSectors } from "@/lib/industries";
+import { HOME_SERVICE_ORDER, baseSlug, toServices } from "@/lib/solutions";
+import enMessages from "@/locales/en.json";
+import arMessages from "@/locales/ar.json";
+
+/**
+ * One-line promise per capability when the CMS record has no summary (owner
+ * direction 2026-12-01). Figma Home AFTER "What we do" cards (636:22628), EN;
+ * no accepted Arabic exists yet. Keyed by base slug.
+ */
+const CAPABILITY_PROMISES: Record<WpLocale, Record<string, string>> = {
+  en: enMessages.HomeV1.fallback.capabilities,
+  ar: arMessages.HomeV1.fallback.capabilities,
+};
 
 /**
  * Server-side data for the CMS-managed Homepage sections. It only re-shapes
  * what the Solutions and Industries loaders already return (same records, same
  * order, same slugs), so a Homepage link and the section it targets can never
- * disagree. Nothing falls back to static content: no records means no section.
+ * disagree. No records means no section; a record without a summary takes its
+ * approved one-line promise (CAPABILITY_PROMISES).
  *
  * Hero copy/CTAs/stats and the section headings come from lib/home-settings.ts.
  * Not CMS-driven (no contract yet): Why Trust, What Changes and Three Ways.
@@ -44,10 +57,10 @@ export async function getHomeCapabilities(
   deps: { solutions: typeof getSolutions } = { solutions: getSolutions },
 ): Promise<HomeList<HomeCapability>> {
   try {
-    const items = toServices((await deps.solutions(locale)).items).map((s) => ({
+    const items = toServices((await deps.solutions(locale)).items, undefined, HOME_SERVICE_ORDER).map((s) => ({
       id: s.id,
       title: s.title,
-      description: s.summary,
+      description: s.summary ?? (CAPABILITY_PROMISES[locale][baseSlug(s.id)] || null),
       icon: s.icon,
       href: `/solutions#cat-${encodeURIComponent(s.id)}`,
     }));
@@ -66,7 +79,7 @@ export async function getHomeIndustries(
       id: s.id,
       title: s.title,
       description: s.summary,
-      image: s.image?.src ?? null,
+      image: s.image?.src ?? sectorPhoto(s.id)?.src ?? null,
       icon: s.icon,
       href: `/industries#sec-${encodeURIComponent(s.id)}`,
     }));

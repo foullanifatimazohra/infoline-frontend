@@ -39,11 +39,16 @@ export function Eyebrow({
   );
 }
 
-/** Heading sizes from Figma: 64px section titles, 72px on the proof/solutions blocks. */
+/**
+ * Section title: Figma Home AFTER (636:22565) style `heading/2xl/semibold`,
+ * Avenir Heavy 36/44, tracking normal (e.g. 636:22826, 636:22924). Below sm it
+ * uses the same 28/36 step as the other Home section titles (Clients, Partners).
+ * The earlier 64px / 72px sizes came from the superseded Final-design frames.
+ * `sectionTitleXl` is kept as an alias so its call sites stay unchanged.
+ */
 export const sectionTitle =
-  "text-[34px] leading-[1.12] font-extrabold tracking-[-0.02em] sm:text-5xl lg:text-[64px] lg:leading-[1.09]";
-export const sectionTitleXl =
-  "text-[36px] leading-[1.1] font-extrabold tracking-[-0.02em] sm:text-5xl lg:text-[72px] lg:leading-[1.1]";
+  "text-[28px] leading-9 font-extrabold tracking-normal sm:text-[36px] sm:leading-11";
+export const sectionTitleXl = sectionTitle;
 
 type ButtonVariant = "primary" | "soft" | "outline" | "ghostDark";
 

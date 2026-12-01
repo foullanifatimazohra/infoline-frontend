@@ -2,7 +2,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { MaskText, Stagger, StaggerItem } from "@/components/ui/motion";
 import { Eyebrow } from "@/components/sections/home-1/shared";
 import LogoMarquee from "@/components/ui/logo-marquee";
-import { getClientLogosSafe } from "@/lib/clients";
+import { getClientLogosResolved } from "@/lib/clients-fallback";
 
 /**
  * Clients strip. Centered masked heading over a hairline divider, then an
@@ -10,8 +10,8 @@ import { getClientLogosSafe } from "@/lib/clients";
  */
 export default async function Clients() {
   const [t, locale] = await Promise.all([getTranslations("SolutionsPage"), getLocale()]);
-  const { logos } = await getClientLogosSafe(locale === "ar" ? "ar" : "en");
-  // No CMS logos (empty, failed or untranslated): omit the section rather than show static ones.
+  const { logos } = await getClientLogosResolved(locale === "ar" ? "ar" : "en");
+  // CMS logos first; with none (empty, failed or untranslated) the approved static list (lib/clients-fallback.ts).
   if (!logos.length) return null;
 
   return (

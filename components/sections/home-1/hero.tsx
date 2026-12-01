@@ -12,10 +12,10 @@ import { getHomeSettingsSafe } from "@/lib/home-settings";
  * so it is mirrored with `rtl:` (dark on the right in Arabic).
  *
  * Copy, photo, CTAs and the stats rail come from the CMS Home Settings (EN
- * `homePage.hero` / AR `homePageAr.heroAr`). There is no static fallback: the
- * section frame, washes and layout always render, and each element whose field
- * the CMS has not filled (headline, description, photo, a CTA, the rail) is
- * omitted individually. Without a photo the ink background shows.
+ * `homePage.hero` / AR `homePageAr.heroAr`). A field the CMS has not filled
+ * takes the approved fallback of the same language (lib/home-settings.ts);
+ * an element is omitted only when neither has a value (the stats rail has no
+ * fallback until its figures are approved). Without a photo the ink background shows.
  */
 export default async function Hero() {
   const locale = await getLocale();

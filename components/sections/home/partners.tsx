@@ -2,7 +2,8 @@ import Image from "next/image";
 import { getLocale } from "next-intl/server";
 import { Reveal, MaskText, Stagger, StaggerItem } from "@/components/ui/motion";
 import { Eyebrow } from "@/components/sections/home-1/shared";
-import { getPartnerLogosSafe, type ClientLogo, type PartnerRows } from "@/lib/clients";
+import type { ClientLogo, PartnerRows } from "@/lib/clients";
+import { getPartnerLogosResolved } from "@/lib/clients-fallback";
 
 type Partner = { name: string; src: string };
 
@@ -86,12 +87,12 @@ type PartnersCopy = { eyebrow: string | null; title: string | null; description:
  * Heading copy is CMS-managed (Home Settings `partnersSection`); an unfilled
  * field is omitted. The logo rows come from Clients classified `partner`
  * (`clientDetails.clientType`), split by `clientDetails.row` and ordered by
- * `menuOrder`. There is no static fallback: with no CMS partners the rows are
- * omitted and the dark band, glow and heading remain.
+ * `menuOrder`. With no CMS partner placed in a row, the approved static rows
+ * are shown instead (lib/clients-fallback.ts); the two are never merged.
  */
 export default async function Partners({ copy }: { copy: PartnersCopy }) {
   const locale = (await getLocale()) === "ar" ? "ar" : "en";
-  const { status, rows } = await getPartnerLogosSafe(locale);
+  const { status, rows } = await getPartnerLogosResolved(locale);
   return <PartnersView copy={copy} rows={rows} status={status} />;
 }
 

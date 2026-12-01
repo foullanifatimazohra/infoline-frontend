@@ -901,10 +901,10 @@ for (const [scenario, status] of [
         }
         // The rest of the chrome is intact.
         await expect(page.locator("header img").first()).toBeVisible();
-        // The About hero headline is CMS-owned (no static fallback): with no menu data
-        // and no About content there is no h1, but the page body still renders.
+        // The page body still renders; with no About CMS content the hero h1 is the
+        // approved fallback (owner direction 2026-12-01), never a menu item.
         await expect(page.locator("main")).toBeVisible();
-        await expect(page.locator("main h1")).toHaveCount(0);
+        await expect(page.locator("main h1")).toHaveCount(1);
       });
     }
   });
@@ -955,7 +955,9 @@ for (const [scenario, state] of [
           await expect(page.locator("main h1")).toHaveCount(1);
           await expect(page.locator("main h1")).toContainText(hubHeading);
         } else {
-          await expect(page.locator("main h1")).toHaveCount(0);
+          // No CMS hub: the accepted pre-CMS headline is the fallback (owner direction 2026-12-01).
+          await expect(page.locator("main h1")).toHaveCount(1);
+          await expect(page.locator("main h1")).toContainText(messages[locale].CaseStudiesPage.fallback.headingLead);
         }
 
         if (state === "cms") {
@@ -1106,15 +1108,16 @@ for (const { name, status } of PARTNER_STATES) {
 
     for (const locale of locales) {
       for (const width of [1440, 390]) {
-        test(`${locale} @${width}: no rows, no images, section and heading kept, no overflow`, async ({ page }) => {
+        test(`${locale} @${width}: no CMS partner rows: the approved static rows, section and heading kept, no overflow`, async ({ page }) => {
           await page.setViewportSize({ width, height: 900 });
           const response = await page.goto(`/${locale}`, { timeout: 45_000 });
           await waitForHydration(page);
           const section = page.locator(`section[data-partners-status=${status}]`);
           await expect(section).toHaveCount(1);
-          await expect(section.locator("ul, img, .partners-marquee")).toHaveCount(0);
+          // Owner direction 2026-12-01: the approved 8 + 9 rows (lib/clients-fallback.ts), never merged with CMS rows.
+          await expect(section.locator(".partners-marquee")).toHaveCount(2);
           await expect(section.locator("div[aria-hidden=true][class*=radial-gradient]")).toHaveCount(1);
-          expect(await response!.text()).not.toContain("/assets/partners/");
+          expect(await response!.text()).toContain("/assets/partners/");
           expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
         });
       }
@@ -1525,17 +1528,17 @@ function homeSettingsScenario(name: string, expected: "ok" | "empty" | "error") 
         if (expected === "ok") expect(asks).toHaveLength(1); // hero, headings and Partners share one read
 
         expect(html).toContain(`data-home-settings="${expected}"`);
-        const staticHero = ["Part of Omantel group", HOME_FIXTURE_COPY.lead];
         if (expected === "ok") {
           expect(h1Text(html)).toContain(locale === "en" ? HOME_FIXTURE_COPY.lead : "عمليات عملاء");
         } else {
-          // Hero frame stays, but there is no headline, image, CTA, stats rail or heading text.
+          // Owner direction 2026-12-01: every missing field takes the approved fallback
+          // (locales HomeV1.fallback + the approved photo). The stats rail has no
+          // fallback (figures await approval) and nothing approval-gated appears.
           expect(html).toMatch(/<section[^>]*data-home-settings/);
-          expect(html).not.toMatch(/<h1[\s>]/);
-          for (const text of staticHero) expect(html).not.toContain(text);
-          for (const text of ["Omani agents ready to assist you", "Trusted by Oman"]) {
-            expect(html).not.toContain(text);
-          }
+          expect(h1Text(html)).toContain(locale === "en" ? "Customer operations built and managed in" : "عمليات عملاء تُبنى وتُدار في");
+          expect(html).toContain("hero-workshop.webp");
+          expect(html).not.toContain("Part of Omantel group");
+          expect(html).not.toContain(locale === "en" ? "Omani agents ready to assist you" : "موظف جاهز لمساعدتك");
         }
 
         const cmsRequests = trackRequests(page, isCmsRequest);
@@ -1578,7 +1581,7 @@ function aboutPageScenario(name: string, expected: "ok" | "empty" | "error") {
     });
 
     for (const locale of locales) {
-      test(`${locale}: about page is ${expected}, one fresh CMS read, no static content, no client refetch`, async ({ page, request, consoleErrors }) => {
+      test(`${locale}: about page is ${expected}, one fresh CMS read, approved fallback for missing fields, no client refetch`, async ({ page, request, consoleErrors }) => {
         const fixture = aboutFixture(locale);
         const res = await request.get(`/${locale}/about`, { timeout: 45_000 });
         expect(res.status()).toBe(200);
@@ -1594,14 +1597,15 @@ function aboutPageScenario(name: string, expected: "ok" | "empty" | "error") {
           expect(h1Text(html)).toBe(fixture.hero.title);
           for (const text of cmsStrings) expect(html).toContain(text.replace(/&/g, "&amp;"));
         } else {
-          // Frames and decoration stay; no headline, copy, figure, badge, member or CTA text.
+          // Owner direction 2026-12-01: missing fields take the approved fallback
+          // (locales AboutPage.fallback). Approval-gated content never appears: the
+          // Omantel descriptor, Scale, Leadership (names, portraits).
           expect(html).toContain('data-testid="about-hero-overlay"');
-          expect(html).not.toMatch(/<h1[\s>]/);
-          expect(html).not.toMatch(/<h3[\s>]/);
-          // Only strings unique to this page (the layout footer carries its own copy, e.g. "Part of Omantel Group").
-          for (const text of [...cmsStrings, "Khalifa Al Abri", "Yousuf Al Harthy"]) {
+          expect(h1Text(html)).toBe(messages[locale].AboutPage.fallback.hero.title);
+          for (const text of [fixture.scale.heading!, fixture.leadership.members![0].name!, "Khalifa Al Abri", "Yousuf Al Harthy"]) {
             expect(html).not.toContain(text);
           }
+          void cmsStrings;
           // The fixed UI labels are still there (they are not CMS fields).
           expect(html).toContain(messages[locale].AboutPage.whoWeAre.eyebrow);
         }
@@ -1650,7 +1654,7 @@ function careersPageScenario(name: string, expected: "ok" | "empty" | "error") {
     });
 
     for (const locale of locales) {
-      test(`${locale}: careers page is ${expected}, one fresh CMS read, no static content, no client refetch`, async ({ page, request, consoleErrors }) => {
+      test(`${locale}: careers page is ${expected}, one fresh CMS read, approved fallback for missing fields, no client refetch`, async ({ page, request, consoleErrors }) => {
         const fixture = careersFixture(locale);
         const res = await request.get(`/${locale}/careers`, { timeout: 45_000 });
         expect(res.status()).toBe(200);
@@ -1675,16 +1679,16 @@ function careersPageScenario(name: string, expected: "ok" | "empty" | "error") {
           for (const text of cmsStrings) expect(html).toContain(text.replace(/&/g, "&amp;"));
           expect(h3Texts(html)).toContain(fixture.closingCta.heading);
         } else {
-          // Frames and decoration stay; no headline, copy, figure, card, pill or CTA text.
-          // (The closing band's heading is checked as an <h3>: the vacancies note carries similar fixed wording.)
-          expect(h3Texts(html)).not.toContain(fixture.closingCta.heading);
+          // Owner direction 2026-12-01: missing fields take the approved fallback
+          // (locales CareersPage.fallback); the Capability band (figures await HR /
+          // MarCom approval) is omitted instead of shown empty.
+          const fb = messages[locale].CareersPage.fallback;
           expect(html).toContain('data-testid="careers-hero-image"');
-          expect(html).not.toMatch(/<h1[\s>]/);
-          // Only strings unique to this page (the layout footer carries its own copy).
-          for (const text of cmsStrings) expect(html).not.toContain(text.replace(/&/g, "&amp;"));
-          // The fixed UI labels are still there (they are not CMS fields).
-          expect(html).toContain(messages[locale].CareersPage.capability.eyebrow);
+          expect(h1Text(html)).toBe(fb.hero.title);
+          expect(h3Texts(html)).toContain(fb.closingCta.heading);
+          expect(html).not.toContain(fixture.capability.heading.replace(/&/g, "&amp;"));
           expect(html).toContain(messages[locale].CareersPage.hero.cta.label);
+          void cmsStrings;
         }
 
         const cmsRequests = trackRequests(page, isCmsRequest);

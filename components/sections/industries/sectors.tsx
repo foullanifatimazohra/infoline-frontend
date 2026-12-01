@@ -26,7 +26,8 @@ const ENTER_TILT = 20;
 
 /**
  * The sector stack. Every card is a CMS industry (title, summary, tags, photo,
- * button); a part the CMS leaves empty is omitted, never replaced by static copy.
+ * button); an empty headline or button takes the approved client-document copy
+ * (lib/industries.ts), any other empty part is omitted.
  * The section title is the Industries hub heading. The card headline is
  * `industryHeadline`; the sector icon (`sectorIcon`) belongs to the Homepage rail.
  */
@@ -34,10 +35,13 @@ export default function Sectors({
   status,
   sectors,
   heading,
+  description = null,
 }: {
   status: IndustriesPageData["status"];
   sectors: Sector[];
   heading: string | null;
+  /** Figma Industries AFTER sectors intro; no CMS field. */
+  description?: string | null;
 }) {
   const isDesktop = useMediaQuery("(min-width: 1024px)");
   const reduce = useReducedMotion();
@@ -129,6 +133,11 @@ export default function Sectors({
               />
             ) : null}
           </StaggerItem>
+          {description && (
+            <StaggerItem as="p" className="max-w-[460px] text-[14px] leading-5 text-slate-600">
+              {description}
+            </StaggerItem>
+          )}
         </Stagger>
 
         {/* The stack */}

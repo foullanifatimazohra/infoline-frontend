@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { sectorPhoto } from "@/lib/industries";
 import { getHomeCapabilities, getHomeIndustries } from "@/lib/home";
 import { toSectors } from "@/lib/industries";
 import type { getIndustries, getSolutions } from "@/lib/wp/api";
@@ -133,15 +134,16 @@ describe("getHomeIndustries", () => {
     expect(home.items.map((i) => i.href.split("#sec-")[1])).toEqual(toSectors(items).map((s) => encodeURIComponent(s.id)));
   });
 
-  it("keeps a record with no media or summary (image/description null, no placeholder)", async () => {
+  it("keeps a record with no media or summary; its photo is the Figma sector photo, never an English CMS photo", async () => {
     const r = await getHomeIndustries("ar", { industries: industries([industry({ featuredImage: null, image: null, intro: "  " })]) });
-    expect(r.items[0]).toMatchObject({ image: null, description: null });
+    expect(r.items[0].description).toBeNull();
+    expect(r.items[0].image).toBe(sectorPhoto(r.items[0].id)?.src ?? null);
   });
 
-  it("does not use a missing image as a reason to drop the record, nor an English photo for Arabic", async () => {
+  it("does not use a missing image as a reason to drop the record", async () => {
     const r = await getHomeIndustries("ar", { industries: industries([industry({ featuredImage: null })]) });
     expect(r.status).toBe("ok");
-    expect(r.items[0].image).toBeNull();
+    expect(r.items).toHaveLength(1);
   });
 
   it("empty and error never fall back to static sectors", async () => {

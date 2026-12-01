@@ -40,6 +40,7 @@ const WIRED_ROUTE_FILES = [
   "lib/site-settings.ts",
   "lib/clients.ts",
   "components/sections/home/partners.tsx", // Partners: server loader over lib/clients (Slice 13)
+  "lib/clients-fallback.ts", // Approved static client/partner logos when the CMS yields none (2026-12-01)
   // Home Settings (hero, stats, section headings): one cached loader read by the Home sections.
   "lib/home-settings.ts",
   "components/sections/home-1/hero.tsx",
@@ -288,6 +289,7 @@ describe("WordPress infrastructure is reachable only from the wired route", () =
         "components/sections/home-1/what-we-do.tsx", // through lib/home
         "components/sections/home-1/industries.tsx",
         "components/sections/home-1/hero.tsx", // through lib/home-settings
+        "lib/clients-fallback.ts", // through lib/clients
       ];
       expect(direct.sort()).toEqual(WIRED_ROUTE_FILES.filter((f) => !viaWired.includes(f)).sort());
     });

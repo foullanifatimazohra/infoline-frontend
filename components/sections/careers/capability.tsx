@@ -21,6 +21,9 @@ export default function Capability({ data }: { data: CareersCapability }) {
   const t = useTranslations("CareersPage");
   const stats = data.items;
   const three = stats.length === 3;
+  // The figures await HR / MarCom approval, so there is no fallback: with no CMS
+  // content the band is omitted instead of showing only its eyebrow.
+  if (!data.heading && !data.intro && stats.length === 0) return null;
 
   return (
     <section className="bg-brandblue-900/[0.04] py-16 lg:py-14">
