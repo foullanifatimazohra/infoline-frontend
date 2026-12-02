@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isKnownMismatchedSectorPhoto, isKnownPlaceholderMedia, isPlaceholderText, knownMismatchedArabicSectorPhoto } from "@/lib/cms-placeholders";
+import { resolveServiceIcon, isKnownMismatchedSectorPhoto, isKnownPlaceholderMedia, isPlaceholderText, knownMismatchedArabicSectorPhoto } from "@/lib/cms-placeholders";
 import { HOME_SERVICE_ORDER, APPROVED_SERVICE_ORDER, inApprovedOrderWhenUnset } from "@/lib/solutions";
 import { sectorPhoto, withSectorFallback, withoutKnownMismatchedSectorPhotos } from "@/lib/industries";
 import type { Solution } from "@/lib/wp/types";
@@ -130,5 +130,26 @@ describe("Arabic DEMO sector photo (exact record + exact file)", () => {
     expect(withoutKnownMismatchedSectorPhotos([card("some-new-record", CMS + "images.png")])[0].image?.src).toBe(CMS + "images.png");
     expect(knownMismatchedArabicSectorPhoto("telecom-2", "https://cms.infoline.om/wp-content/uploads/2026/12/images.png")).toBeNull();
     expect(knownMismatchedArabicSectorPhoto("telecom-2", null)).toBeNull();
+  });
+});
+
+describe("resolveServiceIcon (Home What we do, Figma 636:22628)", () => {
+  const shared = "https://cms.infoline.om/wp-content/uploads/2026/09/customer-service-02.png";
+  const slugs = ["cx-operations","cx-transformation","quality-as-a-service","training-as-a-service","business-intelligence","technology-services","hr-outsourcing","workforce-management"];
+
+  it("the shared headset upload is replaced by each record's own Figma icon (eight distinct assets)", () => {
+    const icons = slugs.map((s) => resolveServiceIcon(s, shared));
+    expect(icons).toEqual(slugs.map((s) => `/assets/home-1/services/${s}.svg`));
+    expect(new Set(icons).size).toBe(8);
+  });
+
+  it("any other CMS icon is kept (future valid updates win), also on another host or path", () => {
+    expect(resolveServiceIcon("hr-outsourcing", "https://cms.infoline.om/wp-content/uploads/2026/12/hr.svg")).toBe("https://cms.infoline.om/wp-content/uploads/2026/12/hr.svg");
+    expect(resolveServiceIcon("hr-outsourcing", "https://cms.infoline.om/wp-content/uploads/2026/10/customer-service-02.png")).toBe("https://cms.infoline.om/wp-content/uploads/2026/10/customer-service-02.png");
+  });
+
+  it("unknown records, and records without an icon, are not given one", () => {
+    expect(resolveServiceIcon("something-else", shared)).toBe(shared);
+    expect(resolveServiceIcon("hr-outsourcing", null)).toBeNull();
   });
 });

@@ -8,6 +8,7 @@ import {
   MaskText,
 } from "@/components/ui/motion";
 import type { AboutWhoWeAre } from "@/lib/about-page";
+import { accentSegments } from "@/lib/heading-accent";
 
 // Three rounded windows from the Figma export, used as a CSS mask source.
 // White = visible, transparent = cut away. Kept as a data URI so it ships with
@@ -38,7 +39,8 @@ const WHO_SLICES = [0, 176, 352].map((x) => ({
  * Heading, body and photo come from the CMS (`aboutPage.whoWeAre`); the eyebrow
  * is the section's fixed UI label. The design shows no highlights, so the
  * `highlights` field is not rendered (see the handoff). The heading is one CMS
- * string, so the Figma accent colour on its middle word is not reproduced.
+ * string; the Figma accent ("Infoline,") is applied only to the exact approved
+ * heading (lib/heading-accent.ts), so any other CMS heading stays plain.
  */
 export default function WhoWeAre({ data }: { data: AboutWhoWeAre }) {
   const t = useTranslations("AboutPage");
@@ -56,7 +58,7 @@ export default function WhoWeAre({ data }: { data: AboutWhoWeAre }) {
             <MaskText
               as="h2"
               className="mt-5 max-w-[622px] text-[32px] leading-[1.1] font-black lg:text-[36px] lg:leading-11 text-slate-900"
-              segments={[{ text: data.heading }]}
+              segments={accentSegments(data.heading)}
               amount={0.5}
               duration={0.85}
             />

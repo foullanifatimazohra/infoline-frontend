@@ -207,6 +207,11 @@ function SectorCard({
                   alt={s.image.alt}
                   width={378}
                   height={458}
+                  // The photo is a 16:9 original shown with object-cover in a 378x458 (desktop) or
+                  // full-width x 280 (mobile) box, so the visible crop needs the WHOLE image at
+                  // 814 / ~130vw css px; without this the optimizer served 384/768 px variants
+                  // that were upscaled ~2x on high-DPR screens.
+                  sizes="(min-width: 1024px) 814px, 130vw"
                   className="h-[280px] w-full rounded-lg object-cover lg:h-[458px]"
                 />
               ) : (

@@ -5,6 +5,18 @@ import { socialItems, taglineLines, type SiteSettingsData } from "@/lib/contact-
 import type { FooterColumn, MenuNode, MenuResult } from "@/lib/menu-model";
 import { MenuLink } from "../menu-link";
 
+/**
+ * Footer presentation requirement (owner direction, Figma Home AFTER 636:22767):
+ * the "Connect with us" row shows only X, LinkedIn and Facebook, in that order.
+ * Selected by the stable CMS `platform` id, never by label. The other CMS links
+ * (Instagram, YouTube) stay in WordPress and are simply not rendered here.
+ */
+export const FOOTER_SOCIAL_PLATFORMS = ["x", "linkedin", "facebook"] as const;
+
+export function footerSocials<T extends { platform: string }>(socials: T[]): T[] {
+  return FOOTER_SOCIAL_PLATFORMS.flatMap((platform) => socials.filter((s) => s.platform === platform).slice(0, 1));
+}
+
 export const Footer = ({
   settings,
   columns,
@@ -22,7 +34,7 @@ export const Footer = ({
   // Tagline, social heading and legal name come from the CMS in the active language only.
   const tagline = taglineLines(settings?.footerTagline);
   // Only networks with an icon can render; the band exists only if something in it does.
-  const visibleSocials = socials.filter((s) => socialIcons[s.platform]);
+  const visibleSocials = footerSocials(socials).filter((s) => socialIcons[s.platform]);
   const hasTopBand = tagline.length > 0 || visibleSocials.length > 0;
 
   return (

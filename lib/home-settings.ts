@@ -9,6 +9,7 @@ import {
   type WpLocale,
 } from "@/lib/wp/api";
 import { resolveMenuTarget } from "@/lib/menu-model";
+import { isPreviewContentAllowed } from "@/lib/preview-content";
 import { getTranslations } from "next-intl/server";
 
 /**
@@ -218,9 +219,23 @@ export async function loadHomeSettings(
  * the Figma AFTER text; Arabic is previously accepted pre-CMS copy only (Figma
  * has no Arabic), and is left empty where none exists (a listed translation gap).
  *
- * Stats have no fallback: the figures (68 clients, 400+ agents, 6M+) await
- * client verification (CT-06, ledger CMS-H3).
+ * Stats: the Figma figures (636:22576) are a Preview-only fallback (owner
+ * request to show them in the authorized Preview review). They are NOT client
+ * approval for Production (CT-06, ledger CMS-H3): `previewStatsFallback` is
+ * closed on Production and on unknown environments (lib/preview-content.ts).
+ * English only; Figma has no Arabic figures and none are invented.
  */
+export const HOME_PREVIEW_STATS_FALLBACK: readonly HomeStat[] = [
+  { value: "22", unit: "yrs", label: "Operating in Oman since 2004" },
+  { value: "68", unit: null, label: "Clients across six sectors" },
+  { value: "400+", unit: null, label: "Omani agents ready to assist you" },
+  { value: "6M+", unit: null, label: "Customer transactions a year" },
+];
+
+export function previewStatsFallback(locale: WpLocale, allowed: boolean = isPreviewContentAllowed()): HomeStat[] {
+  return locale === "en" && allowed ? [...HOME_PREVIEW_STATS_FALLBACK] : [];
+}
+
 export const HOME_HERO_FALLBACK_IMAGE = "/assets/home-1/hero-workshop.webp";
 const FALLBACK_CTA_HREF = "/contact";
 
@@ -309,5 +324,8 @@ export const getHomeSettingsSafe = cache(async (locale: WpLocale = "en"): Promis
     getTranslations({ locale, namespace: "HomeV1" }),
   ]);
   const fallback = toHomeFallback(t.raw("fallback") as HomeFallbackCopy);
-  return { ...result, settings: withHomeFallback(result.settings, fallback) };
+  return {
+    ...result,
+    settings: withHomeFallback(result.settings, { ...fallback, stats: previewStatsFallback(locale) }),
+  };
 });

@@ -359,3 +359,149 @@ Also: when a Figma original replaces a known low-resolution upload, the alt desc
 **Correction** (`components/sections/home-1/clients.tsx`, one condition). When the logos come from the live CMS (`status === "ok"`) the ticker is used from 10 logos up (`>= MAX_STATIC_ROW`). The empty/failed-CMS fallback list (also 10) and short CMS lists keep the original static row; above 10 nothing changes. The marquee, duration formula (`max(30, n*3)` = 3 s per logo), gap, image size, hover/pause and reduced-motion code are untouched; the existing duplication produces the loop (the second set is `aria-hidden`, not a second CMS record). Solutions and Industries use their own components and are unchanged.
 
 **Measured (local, live CMS, EN):** ticker active, moves left, 10 unique visible logos + 10 hidden loop copies, 88 px high, no broken images, no overflow, no console errors, reduced motion shows the wrapped 10, desktop 1440 and mobile 390. Speed: 60.9 px/s now (one set = 1,787 px over 30 s). The baseline ran 18 logos including eight 172 px partner logos: (1,787 + 8x220) / 54 s = 65.7 px/s (computed from the same formula). The per-logo cadence (3 s/logo) is identical; the roughly 7% px/s difference exists only because the wider partner logos are gone. The duration formula was deliberately not tuned.
+
+---
+
+## Owner Visual QA — Home and Footer Corrections
+
+Frontend only, uncommitted. No WordPress, environment, protection or deployment change. Figma: `auWXeXpbLl7wo8NCAirbMU`, Home AFTER `636:22565`. Evidence: local render against the live CMS (read-only), EN 1440 + 390, AR lightweight; screenshots in `hero-qa/vis-owner/`. Animation code unchanged except as noted under VIS-03.
+
+| ID | Figma node | Discrepancy / root cause | Correction | CMS behaviour | Verification | Remaining |
+|---|---|---|---|---|---|---|
+| VIS-01 Hero stats | 636:22576 | Rail omitted: `stats` fallback was deliberately empty (CMS-H3, awaiting approval) | `previewStatsFallback` in `lib/home-settings.ts`: the four exact Figma figures (22 yrs / 68 / 400+ / 6M+), English only, used only when the CMS has no valid stats and `VERCEL_ENV !== "production"` (same convention as `home-variant.ts`). Existing `Hero` rail reused | Valid CMS stats win; Production keeps the restriction (empty); Arabic gets none (Figma has no Arabic figures). Owner request to show in Preview is not client approval | Render: four columns, small `yrs`, labels match; unit tests (exact values, Production off, AR off, precedence) | Production still needs Management/Operations approval (CT-06) |
+| VIS-02 What We Do icons | 636:22632 … 636:22714 | Live CMS: all eight service records carry the same `customer-service-02.png` | `resolveServiceIcon` (`lib/cms-placeholders.ts`): exact slug + exact shared file → Figma SVG in `public/assets/home-1/services/` | Any other CMS icon is kept; catalogue page unchanged | Render: eight distinct icons, 36px | Ninth capability (Managed Branch & Retail, 636:22714) has no CMS service record; icon asset is ready, no record was added |
+| VIS-03 Industries collapsed crop | 636:22791 … 636:22815 | Figma draws each pill from the same 16:9 photo at card height with a per-card offset; code used one centre crop | `sectorCollapsedFocusX` (65.4 / 61.6 / 38.5 / 38.5 %, others centre) → `object-position` on desktop pills, only for the approved Figma photo. Existing 1.2 s image transition now also eases `object-position` (needed so the crop does not snap while the card springs open); scale, timing, easing unchanged | A CMS photo keeps the centre crop | Render: initial and expanded states EN 1440, 390 unchanged | Figma shows 5 pills; the live CMS has a test duplicate "Banking Insurance & Fintech 2" (CMS correction) |
+| VIS-04 Sector icons | 636:22786 … 636:22819 | CMS `sectorIcon` is null on every record → neutral glyph | `sectorFigmaIcon`: six approved English slugs only, exported Figma SVGs, only while CMS icon is empty | CMS icon wins; Arabic and unapproved records unmapped | Render: six distinct icons, expanded and collapsed; AR shows none | — |
+| VIS-05 What Changes | 636:22832, 22865, 22894, marks 22838/22870/22899 | Lucide `Ban` / chart icons differ; Lucide X/check span 7/9 px vs Figma 10.7 px | Exact Figma SVGs for Without and Impact (`public/assets/home-1/changes`); marks redrawn with the Figma paths. With-Infoline icon untouched | static | Render matches Figma | — |
+| VIS-06 Three Ways | 636:22932 / 22960 / 22988 | Figma: black stroke ×3 layers with `mix-blend-mode: overlay` over the tinted tile (gives blue / indigo / gold); code: flat black Lucide at 20 px | Exported layers stacked ×3 with `mix-blend-overlay`, 26 px, tile isolated; section-scoped | static | Render: blue, indigo, gold | Solutions catalogue icons use a separate brand-blue mask; not changed |
+| VIS-07 Footer socials | 636:22767 | Five icons rendered | `footerSocials` in the footer: platform ids `x`, `linkedin`, `facebook`, in that order. Explicit Footer presentation requirement | URLs stay CMS-owned; Instagram/YouTube remain in WordPress; Contact rail untouched | Render EN + AR: exactly three links, CMS URLs, `_blank` | — |
+
+### About corrections (VIS-08 .. VIS-10)
+
+Frontend only, uncommitted. Figma About AFTER `636:23110`. Evidence: local render against the live CMS (read-only), EN 1440 + 390, AR lightweight; `hero-qa/vis-owner/about-*-1440.png`, `about-*-390.png`.
+
+| ID | Figma node | Root cause | Correction | CMS behaviour | Verification | Remaining |
+|---|---|---|---|---|---|---|
+| VIS-08 Who We Are | 636:23186 | CMS heading is one plain string and there is no accent field; live About fields are empty so the locale fallback renders | `lib/heading-accent.ts` `accentSegments`: exact-string rule, only "Infoline," (comma included) gets `text-brandblue-500` (#1c97d4) through the existing `MaskText` segments (no HTML injection) | Any other heading, including a later CMS edit or Arabic, renders plain | Computed colour `rgb(28,151,212)`; wrapping unchanged EN 1440 + 390; unit test | A Backend accent field would remove the exact-string rule |
+| VIS-09 Quality credentials | 636:23201 | Same | Same helper: "ISO 9001:2015" and "COPC-certified" accented; wording, logos and COPC disclaimer unchanged | Same | Same | Same |
+| VIS-10 Leadership | 636:23302, 23303, 23321, 23413, 23372, 23424-23428 | Section was hidden: CMS leadership is empty, the contract has no group field and no fallback existed (personal data awaiting approval) | `lib/about-leadership-fallback.ts`: Board of Directors (Chairman + 4 members) and Executive Leadership (CEO + 4), composed circular portraits in `public/assets/about/leadership/`; `GroupBox` layout in `components/sections/about/leadership.tsx` | CMS members always win and are never grouped or mixed with the fallback; Board/Executive grouping exists only in the Figma fallback; no new Backend fields | Rendered at 1440 and 390, 10 portraits load, no overflow, 0 console errors; AR shows nothing | Management/HR approval of names, titles and portraits is required before Production; Arabic content not invented |
+
+**Preview gate.** `lib/preview-content.ts` `isPreviewContentAllowed`: open only for `VERCEL_ENV` `preview`/`development`, or unset with `NODE_ENV` not `production`. Closed for Production, unknown `VERCEL_ENV` values and self-hosted production builds. VIS-01 (Hero stats) now uses the same gate, which is stricter than the earlier `VERCEL_ENV !== "production"`. This is not Production approval.
+
+### Solutions corrections (VIS-11 nine-service audit, VIS-12 service icon parity)
+
+Frontend only, uncommitted. Figma: Solutions AFTER `636:18934`, Service panels NEW DESIGN `636:21781` (panel `Service row — NN` nodes). Evidence: local render against the live CMS (read-only), EN 1440 + 390, AR lightweight; `hero-qa/vis-owner/solutions-06-workforce-1440.png`, `solutions-09-managed-1440.png`, `solutions-09-managed-390.png`.
+
+**Findings common to VIS-11 / VIS-12.**
+- Live CMS: eight English Solution records, no Managed Branch & Retail record. All eight carry the same icon file `customer-service-02.png` (the CX Operations icon), so every panel showed the headset. Headline and summary per service equal the Figma text (existing fallback, the CMS fields are empty). CTA labels for 01 and 09 were read from the Figma button; labels 02-08 come from the earlier Figma-sourced fallback and are consistent with the Figma button widths (not re-read node by node). The photos for 01-08 were already the Figma photos.
+- NEW DESIGN removes the "What this covers" body block that AFTER 636:19068 shows for service 01; the catalogue already renders no body, so nothing changed.
+- Rail: Figma rows are 52 px with the 18 px text offset and one-line labels. The code's `px-[18px]` + 2 px border gave 20 px and wrapped service 09 ("Managed Branch & Retail Services") onto two lines.
+
+| Service | Figma node (icon / panel) | Current state | Root cause | Fix | Verification | Status |
+|---|---|---|---|---|---|---|
+| 01 CX Operations | 636:21842 `customer-service-02` / 636:21836 | Shared placeholder icon (correct by chance); chips, headline, summary, CTA, photo match | n/a | Figma SVG for consistency | Icon 24 px, `rgb(28,151,212)` | Done. CMS record + CMS chips |
+| 02 CX Transformation | 636:21929 `chart-evaluation` / 636:21923 | Headset icon instead of chart | Shared CMS placeholder | `resolveSolutionIcon` -> `/assets/solutions/icons/cx-transformation.svg` | Rendered desktop + mobile | Icon done. Chips: see below |
+| 03 Quality as a Service | 636:22016 `certificate-01` / 636:22010 | Headset | same | quality-as-a-service.svg | same | Icon done. Chips: see below |
+| 04 Training as a Service | 636:22103 `mortarboard-02` / 636:22097 | Headset | same | training-as-a-service.svg | same | Icon done. Chips: see below |
+| 05 Business Intelligence | 636:22190 `ai-brain-04` / 636:22184 | Headset | same | business-intelligence.svg | same | Icon done. Chips: see below |
+| 06 Workforce Management | 636:22277 `workflow-square-10` / 636:22271 | Headset | same | workforce-management.svg | same | Icon done. Chips: see below |
+| 07 Technology Services | 636:22364 `bash` / 636:22358 | Headset | same | technology-services.svg | same | Icon done. Chips: see below |
+| 08 HR Outsourcing | 636:22451 `user-group-02` / 636:22445 | Headset | same | hr-outsourcing.svg | same | Icon done. Chips: see below |
+| 09 Managed Branch & Retail Services | 636:22538 `folder-git-2` / 636:22532 | Not a panel: a link row to `/solutions/managed-branch-retail` | No Solution record in the CMS | `withManagedBranchPanel`: Figma copy (headline, summary, "Talk to Our Team"), Figma icon, Figma photo (`panels/managed-branch-retail.webp`, 636:22564) as a normal ninth panel | Desktop panel + mobile accordion render; rail label on one line | Done for English Preview. Fallback, not CMS (see below) |
+
+**Icon override rule (VIS-12).** `resolveSolutionIcon` (`lib/cms-placeholders.ts`) replaces only the exact shared file `customer-service-02.png`, per base slug (Polylang copies included), with the record's own Figma SVG (`public/assets/solutions/icons/`, 24 px, fill `#1C97D4`, rendered through the existing `CmsIcon` mask in `text-brandblue-500` = `#1c97d4`). Any other CMS icon wins. It is applied in `withSolutionIcons` on the Solutions page pipeline only: `toServices` still returns the CMS value, so Home's own icons (VIS-02) are unaffected (unit test).
+
+**Ninth service.** Rendered as an in-card panel only for English when `isPreviewContentAllowed()` (Preview/development; closed on Production, unknown hosts and self-hosted production builds, same gate as the Hero stats and Leadership). A published CMS record always replaces it and the link entry returns on Production and in Arabic (no Figma Arabic). The standalone route `/solutions/managed-branch-retail` is unchanged and still reachable. Not Production approval.
+
+**Open decisions and dependencies.**
+- Chips (designer / CMS): in Figma every NEW DESIGN panel repeats the CX Operations chip set (Voice, Live chat, WhatsApp, IVR, Email, Ticketing, "Standard service level 80/20 and 90/30", "24/7 live on three accounts"). The CMS holds real tags only on CX Operations (identical to Figma); the other seven records still carry unrelated legacy pillar tags (HR/Payroll, Contact Centre Outsourcing, ERP, ...). Neither set was changed: applying the Figma chips to 02-09 would publish placeholder text, and rewriting CMS tags is a content task. The designer must supply per-service chips and the Content Team must replace the legacy tags. The ninth panel shows no chips.
+- CTA destinations: all CTAs fall back to `/contact` (the CMS CTA URLs are legacy pillar paths or the CMS host).
+- Home "What we do" still shows eight services (no CMS record); not changed in this pass.
+- Rail secondary lines (family) are hidden in Figma (`hidden="true"`) and are not shown.
+
+### Industries corrections (VIS-13 Hero inventory, VIS-14 Six Sector Groups, VIS-15 sector photography)
+
+Frontend only, uncommitted. Figma: Industries AFTER `636:23524` (Hero list 636:23672-23688; cards 636:23730 / 23581 / 23525 / 23609 / 23553 / 23635; photos `Rectangle 109` 636:23757 / 23608 / 23552 / 23634 / 23580 / 23662). Evidence: local render against the live CMS (read-only) at EN 1440 and 390 (DPR 2), reduced motion, AR lightweight; `hero-qa/vis-owner/industries-*-1440-dpr2.png`, `industries-banking-390-dpr2.png`.
+
+**Root causes.**
+- VIS-13 / VIS-14: the live CMS holds seven published English Industry records. Record **10020** "Banking Insurance & Fintech 2" (`/industry/banking-insurance-fintech-2/`, created 2026-11-10, no `menu_order`, no translation link) is a test copy of record 9603: same featured image (`Rectangle-109-2.png`), five tags, intro and button. The Hero list and the cards both read `getIndustriesPageData().sectors`, so both showed seven.
+- VIS-15: the six English records still carry `Rectangle-109*.png` (378x458 uploads; `-4` is reused by Logistics and Real Estate), which the earlier exact-file rule already replaced by local Figma photos. Those local photos were 1600x893 WebP downscales of the Figma fills (2880x1607). The card used `<Image width={378}>` with no `sizes`, so Next served 384/768 px wide variants of a 16:9 photo that `object-cover` crops to a 378x458 box; at DPR 2 the visible crop needs about 1628 px of image width, so it was upscaled about 2x.
+
+**Corrections.**
+| Item | Fix |
+|---|---|
+| Extra record (VIS-13/14) | `isKnownTestSectorRecord` (`lib/cms-placeholders.ts`): excluded only while database id 10020, URI and exact title all match; called from `usableIndustries`, so the Hero list, the cards and the Home rail share one inventory, with no count limit and no suffix pattern. TEMPORARY: delete it when 10020 is unpublished (a unit test covers that). Numbering and order then come from the existing rule (01-06) |
+| Titles (VIS-13/14) | `withFigmaSectorCopy` (Industries page only): exact stale CMS title -> Figma label ("Banking Insurance & Fintech" -> "Banking, Insurance & Fintech", "Logistics, Transport & Tourism" -> "...Tourism, Aviation"); feeds Hero and cards alike |
+| Card text (VIS-14) | Logistics "More detail" gains the Figma Aviation sentence (exact stale string only); Telecom tags reordered to Figma order (only when the set equals the Figma set). Headline / CTA label come from the existing Figma fallback. Everything else already equals Figma (verified: titles, headlines, More detail, tags, CTA labels, numbers) |
+| Photos (VIS-15) | The six originals re-exported from the Figma fills at 2880x1607 (full resolution), WebP q88, 104-135 KB each, replacing the 1600x893 files in place (`public/assets/industries/sectors`; identity verified against the old files, mean pixel difference about 1). `sizes="(min-width: 1024px) 814px, 130vw"` on the card photo, so a 1920 px variant is served on desktop DPR 2 (about 1.2x supersampled, was about 2x upscaled) and 1080 px on mobile |
+
+**Photo mapping (identical to the existing mapping, now at full resolution).** 01 Telecom (man beside rack) 636:23757; 02 Government (woman seated, man standing) 636:23608; 03 Banking (two seated at a round table) 636:23552; 04 Utilities (two standing at a table) 636:23634; 05 Logistics (two seated with luggage) 636:23580; 06 Real Estate (two with shopping bags) 636:23662. A different CMS photo still wins; the Home rail uses the same files (same aspect ratio, so its approved crops, per-sector `object-position` and transitions are unchanged).
+
+**Animation.** No animation, sticky, perspective, tilt or recede code changed. Verified in the browser: cards stay `position: sticky` at 104 px, `stack-recede` still scales every card to 0.92 at the end of the stack on six cards, mobile has no sticky, reduced motion sets `animation: none` with no transform, and the hero anchors land the card at 104 px. E2E `tests/e2e/industries` (46) and `tests/e2e/motion` pass. One e2e assertion was adjusted: "card photos load" now uses `decode()`, because the stub's 1x1 fixture photo gets a density-corrected `naturalWidth` of 0 under the new `sizes` srcset.
+
+**Remaining CMS dependencies.** Unpublish record 10020 (then remove the workaround). Replace the CMS `Rectangle-109*.png` featured images with the full-resolution Figma photos (otherwise the exact-file rule keeps substituting). The CMS titles/intro/tag order above should be updated to the Figma values. CTA destinations: the CMS URLs point at the CMS host, so the buttons fall back to `/contact`; Figma gives no destination. Arabic keeps its three legacy records (no translations invented).
+
+### Shared Footer final copy (VIS-16)
+
+Frontend only, uncommitted. Figma: Shared AFTER `636:19287` (BEFORE `636:19231`, audit `636:19347`). Evidence: local render against the live CMS (read-only, `cms.infoline.om`, 2026-12-02) at EN 1440 and 390 and AR 1440: `hero-qa/vis-owner/footer-en-1440.png`, `footer-en-390.png`, `footer-ar-1440.png`. Orange BEFORE FLAGs were treated as questions, not instructions: nothing was added for Company profile, registered office, Omantel copyright, HR & people or the Header.
+
+**Already correct (verified in the rendered footer and the live FOOTER / LEGAL menus).**
+CTA band (heading "Start with the outcome you need.", description, button "Talk to an expert", destination `/en/contact` unchanged); tagline (three lines); "Connect with us" with exactly X, LinkedIn and Facebook; all column titles and links except the one below; "Get in touch" (corrected in the earlier pass, `toFooterColumns`); "© 2026 INFOLINE LLC" (dynamic year unchanged); "Privacy policy" and "Terms & Conditions" (the live LEGAL menu already says "Privacy policy"; the capitalised "Privacy Policy" is only the legal page's own H1, which is not a footer layer).
+
+**Actual discrepancy found.** One: the live FOOTER item 9967 is labelled "Partnership inquiry"; Figma says "Partnership enquiry".
+
+**Correction.** `lib/menu-model.ts` `toFooterColumns`: the exact label "Partnership inquiry" becomes "Partnership enquiry", only for a link inside the "Get in Touch"/"Get in touch" column. Destination, target, order and every other label stay the CMS's. No global spelling replacement.
+
+**CMS precedence.** An edited label (e.g. "Partnership inquiry form"), the same label in another column, and an already-correct "Partnership enquiry" are all left as the CMS has them, so a later CMS edit wins and the override simply stops matching. Arabic labels are untouched.
+
+**Tests.** `tests/unit/navigation/navigation.test.ts` (updated assertion + new scope test), `tests/e2e/support/menus.ts` (displayed-label helper). Focused unit run: navigation, navigation-ui, footer-top-band, site-settings-ui: 40 passed; `tsc` and eslint on the changed files clean. The e2e navigation specs were not re-run in this pass (they need the isolated build, which is deferred to the combined validation).
+
+**Visual.** EN 1440 and 390: text, three social icons, layout and CTA background as before, no horizontal overflow, 0 console errors. AR 1440: RTL, three social icons, Arabic copy unchanged, no overflow.
+
+**Remaining dependencies.** In WordPress, change footer item 9967 to "Partnership enquiry" (then the override is inert) and menu item 9966 to "Get in touch". The Header, company profile, registered office, Omantel copyright wording and HR & people link remain client decisions.
+
+### Insights themes, Contact routes, Contact social (VIS-17, VIS-18, VIS-19)
+
+Frontend only, uncommitted. Figma: Insights AFTER `636:20346`, Contact AFTER `636:21363`. Evidence: local render against the live CMS (read-only, 2026-12-02) at EN 1440 and 390, AR 1440: `hero-qa/vis-owner/insights-themes-{1440,390}.png`, `contact-routes-{1440,390}.png`, `contact-follow-{1440,390}.png`.
+
+**VIS-17 Insights Content Themes.** Nodes (inside Frame 27 50x50): user-group-02 `636:20398`, energy `636:20406`, artificial-intelligence-04 `636:20414`, rocket-01 `636:20422`. Root cause: static lucide glyphs (`Users`, `Zap`, `Cpu`, `Rocket`) stood in for the Figma artwork, in a 1.5-stroke blue on a white circle with a pale border. Final: the four Figma SVG exports (28x28, colour `#157AAC` baked in) in `public/assets/insights/themes/`, shown in the Figma circle (50px, `#ecf4f9`, 2px white border, `drop-shadow 0 8 6 rgba(71,75,85,.08)`). Layout, copy, background pattern, stagger and responsive grid unchanged. Icons are static decoration, so no CMS involvement.
+
+**VIS-18 Contact Choose your route.** Nodes: briefcase-06 `636:21380`, cursor-in-window `636:21389`, user-multiple `636:21398`, megaphone-02 `636:21407` (each in a 40px Background `636:21379/21388/21397/21406`). Root cause: lucide stand-ins (`Mail`, `MonitorSmartphone`, `Handshake`, `Users`). Final: `components/sections/contact/route-icons.tsx`, the Figma path data unchanged with fill `currentColor`, so the existing state classes colour it: active circle `#1c97d4` with a white icon, inactive circle `#eceff1` with `#607d8b` (the site tokens `brandblue-500` / `slate-500` already equal the Figma values, so the state styling is unchanged). The active style follows the selected route (not hardcoded to A). Selection state, `aria-pressed`, click and keyboard, route links, form, spotlight and tap animation untouched; no form code changed and nothing was submitted.
+
+**VIS-19 Contact Follow us.** Node: Frame 16 `636:21503` (LinkedIn, X, Facebook). Root cause: the rail rendered every CMS social record (the live CMS holds LinkedIn, X, Instagram, Facebook, YouTube). Final: `contactSocials` / `CONTACT_SOCIAL_PLATFORMS = [linkedin, x, facebook]` in `lib/contact-details.ts`, selected by the stable platform id, first record per platform, CMS URL and label untouched; independent of the footer list (`x, linkedin, facebook`, unchanged). Nothing deleted in WordPress; Instagram and YouTube simply are not shown in this section; the card hides when none of the three exist.
+
+**Observed, not changed.** Figma draws the Follow us circles `#eceff1` with `#455a64` glyphs (16-20px); the site uses `slate-100` (`#cfd8dc`) with `slate-500` and 18px glyphs. Left as is per the brief (preserve circle, size, hover); a one-class change if the designer wants exact parity.
+
+**Tests.** `tests/unit/components/contact-insights-icons.test.tsx` (10): theme icon order, files, colour and circle; route icon mapping, `currentColor`, active/inactive on every selection; social selection, order, URLs, external-link attributes, footer order regression. `site-settings-ui` Rail assertion updated from five to the three approved links. Run together with footer-top-band, navigation-ui and runtime-preservation: pass; `tsc` and eslint clean.
+
+**Remaining dependencies.** None for these three. The Follow us colour decision above; WordPress still holds the Instagram and YouTube records (intentionally untouched).
+
+## Consolidated acceptance (QA-01 to QA-08)
+
+Branch `feature/home-2-redesign`, baseline `14ca1fc`. Frontend only; one local commit; Figma remains the sole design source.
+
+| Item | Result |
+|---|---|
+| QA-01 Contact Follow us | Figma `636:21503`: circles `#eceff1` (`slate-50`), glyphs `#455a64` (`slate-700`), LinkedIn 16x16, X 19.57x20, Facebook 10.3854x20. `components/sections/contact/social-glyphs.tsx` (exported paths, `currentColor`), used only by the Contact rail; the Footer keeps its own icons, order and styling. Order, CMS URLs, labels, `target`/`rel` and hover unchanged |
+| QA-02 Ninth Home capability | Figma Home `636:22712`: "Managed Branch & Retail" / "Your branches, run as one managed operation." / icon `folder-git-2` `636:22714` (byte-identical to `public/assets/home-1/services/managed-branch-retail.svg`). `withManagedBranchCapability` (`lib/home.ts`): English only, same `isPreviewContentAllowed()` gate as the Solutions ninth panel, appended last (Figma order), links to the existing `/solutions#cat-managed-branch-retail`, never added when a CMS record (`managed-branch-retail` or `-N`) exists. Grid: nine cards are the uniform 3x3 of Figma `636:22628`; eight keep the two wide cards. No Arabic copy, no new destination |
+| QA-03/04 Publication safety | Verified on real server renders against the live CMS (see below), not only the helper. Approvals remain external |
+| QA-05 Industries crop transition | The added `object-position` transition now has `motion-reduce:transition-[transform]`: reduced-motion users keep only the original transform transition and the crop switches without animating. Spring, scale zoom, 1.2s timing and easing unchanged |
+| QA-06 Sector photos | Each of the six shipped files compared numerically with its Figma fill (`Rectangle 109` `636:23757` Telecom, `23608` Government, `23552` Banking, `23634` Utilities, `23580` Logistics, `23662` Real Estate; card titles read from the card trees): own-fill difference 1.3-2.0 vs at least 10 against every other sector. No asset mismatch; the ledger references were already correct. All six are 2880x1607; Home and Industries use the same files |
+| QA-07 Solutions CTA labels | The nine Button layers `636:21867, 21954, 22041, 22128, 22215, 22302, 22389, 22476, 22563` read directly: Discuss Your CX Operation, Book a CX Workshop, Discuss Quality, Build a Training Programme, Discuss BI & Reporting, Discuss Workforce Planning, Explore Technology Services, Discuss HR Outsourcing, Talk to Our Team. The fallbacks already equal them (locked by a test). Live records 02-08 still carry the legacy label "Explore pillar" with legacy pillar URLs, which the existing safe fallback replaces |
+| QA-08 Vendor Registration test | The final full unit run passed (it was not reproduced); the 59 form/vendor tests were also repeated five times without a failure. The original failure details were not preserved, so a root cause is not established |
+
+**Environment behaviour (`next start` of the production build, live CMS, 2026-12-02).**
+
+| `VERCEL_ENV` | Home 9th card | Hero stats | Leadership | Solutions ninth panel |
+|---|---|---|---|---|
+| `preview` | shown | shown | shown | shown |
+| `development` | shown | shown | shown | shown |
+| `production` | hidden | hidden | hidden | hidden |
+| `staging` (unknown) | hidden | hidden | hidden | hidden |
+| unset, production build (self-hosted) | hidden | hidden | hidden | hidden |
+
+Arabic shows none of it in any environment. A published CMS record keeps precedence.
+
+**Validation.** `tsc` clean; ESLint 0 errors on the changed files; full unit suite 96 files / 1,775 tests passed; production builds (isolated and `npm run build`) succeeded; targeted E2E (about, careers, cms, contact, home, i18n, industries, layout, motion, navigation, solutions, typography): 591 tests, 580 passed, 11 skipped (the intentionally disabled Careers application-form tests), 0 failed after fixing two stale specs: `contact/site-settings.spec.ts` (still expected Instagram and YouTube in the Contact rail and Footer, which VIS-05/VIS-19 removed) and `contact/careers-application.spec.ts` (still expected disabled Apply buttons; since `a111f76` a role with a CMS portal URL shows a working link). Both were re-run after the fix: 9 passed.
+
+**Remaining external dependencies.** CMS record 10020 awaiting unpublishing; technology partners classified incorrectly and client logo titles/alt text; the missing Managed Branch & Retail CMS record; service-specific chips and verified CTA destinations (live records 02-08 still carry "Explore pillar" and legacy pillar URLs); CMS images and outdated copy (footer item 9967, menu item 9966, Industries titles/intro/tag order); publication approvals (Hero statistics CT-06 Management/Operations, Leadership names/positions/portraits Management/HR, Managed Branch & Retail); Arabic content gaps; optional Backend heading-accent and Leadership grouping fields; the approved company profile PDF.

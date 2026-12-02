@@ -1,6 +1,5 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { Briefcase, Handshake, HardHat, type LucideIcon } from "lucide-react";
 import { Stagger, StaggerItem } from "@/components/ui/motion";
 import { Eyebrow, PillButton, sectionTitleXl } from "./shared";
 
@@ -14,11 +13,16 @@ type Pillar = {
   imageAlt: string;
 };
 
-/** Per-card tint from Figma: blue / indigo / amber fading to white at 78%. */
-const tones: Record<string, { bg: string; tile: string; icon: LucideIcon }> = {
-  clients: { bg: "from-[#98d4eb]", tile: "to-[#c5e7f3]", icon: Briefcase },
-  vendors: { bg: "from-[#c5cae9]", tile: "to-[#c7ccea]", icon: HardHat },
-  partners: { bg: "from-[#ffecb3]", tile: "to-[#ffedb5]", icon: Handshake },
+/**
+ * Per-card tint from Figma: blue / indigo / amber fading to white at 78%.
+ * The tile icon is the Figma layer (636:22932 / 22960 / 22988): a black stroke
+ * drawn three times with `mix-blend-mode: overlay` over the tile gradient, which
+ * is what turns it blue / indigo / gold. The files are the exported layers.
+ */
+const tones: Record<string, { bg: string; tile: string; icon: string }> = {
+  clients: { bg: "from-[#98d4eb]", tile: "to-[#c5e7f3]", icon: "/assets/home-1/engage/icon-clients.svg" },
+  vendors: { bg: "from-[#c5cae9]", tile: "to-[#c7ccea]", icon: "/assets/home-1/engage/icon-vendors.svg" },
+  partners: { bg: "from-[#ffecb3]", tile: "to-[#ffedb5]", icon: "/assets/home-1/engage/icon-partners.svg" },
 };
 
 /**
@@ -53,7 +57,6 @@ export default function ThreeWays() {
         >
           {pillars.map((p) => {
             const tone = tones[p.id] ?? tones.clients;
-            const PillarIcon = tone.icon;
             return (
               <StaggerItem as="li" key={p.id} className="h-full">
                 <article
@@ -75,9 +78,19 @@ export default function ThreeWays() {
 
                   <div className="relative flex flex-1 flex-col p-6 sm:p-8">
                     <span
-                      className={`grid size-10 place-items-center rounded-full border-[1.7px] border-[#f7f7f7] bg-gradient-to-b from-[#f7f7f8] ${tone.tile} shadow-[1.7px_3.3px_3.3px_rgba(0,0,0,0.06),1.7px_6.7px_3.3px_rgba(0,0,0,0.04)]`}
+                      className={`relative isolate size-10 overflow-clip rounded-full border-[1.7px] border-[#f7f7f7] bg-gradient-to-b from-[#f7f7f8] ${tone.tile} shadow-[1.7px_3.3px_3.3px_rgba(0,0,0,0.06),1.7px_6.7px_3.3px_rgba(0,0,0,0.04)]`}
                     >
-                      <PillarIcon aria-hidden className="size-5 text-black" strokeWidth={1.7} />
+                      {[0, 1, 2].map((layer) => (
+                        <Image
+                          key={layer}
+                          src={tone.icon}
+                          alt=""
+                          width={26}
+                          height={26}
+                          aria-hidden
+                          className="absolute top-1/2 left-1/2 size-[26px] -translate-x-1/2 -translate-y-1/2 mix-blend-overlay"
+                        />
+                      ))}
                     </span>
                     <h3 className="mt-7 text-[28px] leading-10 font-extrabold sm:text-[32px]">
                       {p.title}

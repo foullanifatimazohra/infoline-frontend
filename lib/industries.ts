@@ -3,7 +3,12 @@ import { resolveCmsImageSrc } from "@/lib/cms-html";
 import { cleanText, resolveCtaHref } from "@/lib/case-studies";
 import { toFaqSection, type FaqSection } from "@/lib/hub-content";
 import type { Hubs, IndustryListItem } from "@/lib/wp/types";
-import { isKnownMismatchedSectorPhoto, isPlaceholderText, knownMismatchedArabicSectorPhoto } from "@/lib/cms-placeholders";
+import {
+  isKnownMismatchedSectorPhoto,
+  isKnownTestSectorRecord,
+  isPlaceholderText,
+  knownMismatchedArabicSectorPhoto,
+} from "@/lib/cms-placeholders";
 import enMessages from "@/locales/en.json";
 import arMessages from "@/locales/ar.json";
 
@@ -122,6 +127,53 @@ export function withSectorFallback(s: SectorCard, locale: WpLocale): SectorCard 
   };
 }
 
+/**
+ * Figma Industries AFTER (636:23524) text that the live CMS records still hold in an
+ * older form (verified 2026-12-02). Each rule replaces ONLY the exact stale CMS
+ * string of that exact sector (base slug); any other CMS value, including a later
+ * edit of these, is kept. Titles feed both the Hero list and the cards.
+ *
+ * - titles: "Banking Insurance & Fintech" / "Logistics, Transport & Tourism" -> the
+ *   Figma labels (636:23532 / 23560, hero 23679 / 23685).
+ * - Logistics "More detail": the CMS stops before the Aviation sentence (636:23566).
+ * - Telecom tags: the CMS holds the five Figma tags with "High contact volumes"
+ *   last; Figma lists it first (636:23747). Reordered only when the set is exactly
+ *   the Figma set.
+ */
+const FIGMA_SECTOR_TITLES: Record<string, { cms: string; figma: string }> = {
+  "banking-insurance-fintech": { cms: "Banking Insurance & Fintech", figma: "Banking, Insurance & Fintech" },
+  "logistics-transport-tourism": { cms: "Logistics, Transport & Tourism", figma: "Logistics, Transport & Tourism, Aviation" },
+};
+const FIGMA_LOGISTICS_SUMMARY = {
+  cms: "CX operations, workforce management, training, omnichannel technology, quality and business intelligence.",
+  figma:
+    "CX operations, workforce management, training, omnichannel technology, quality and business intelligence. Aviation-specific services include passenger handling support, disruption management, multilingual contact operations and crew scheduling coordination.",
+};
+const FIGMA_TELECOM_TAGS = [
+  "High contact volumes",
+  "24/7 coverage",
+  "Channel migration",
+  "First-contact resolution",
+  "Scale without losing discipline",
+];
+
+export function withFigmaSectorCopy(s: SectorCard): SectorCard {
+  const base = sectorBase(s.id);
+  const title = FIGMA_SECTOR_TITLES[base];
+  let next = title && s.title === title.cms ? { ...s, title: title.figma } : s;
+  if (base === "logistics-transport-tourism" && next.summary === FIGMA_LOGISTICS_SUMMARY.cms) {
+    next = { ...next, summary: FIGMA_LOGISTICS_SUMMARY.figma };
+  }
+  if (
+    base === "telecom-technology" &&
+    next.tags.length === FIGMA_TELECOM_TAGS.length &&
+    FIGMA_TELECOM_TAGS.every((t) => next.tags.includes(t))
+  ) {
+    next = { ...next, tags: FIGMA_TELECOM_TAGS };
+  }
+  return next;
+}
+
 export function industriesFallback(locale: WpLocale) {
   const c = INDUSTRIES_FALLBACK[locale];
   return {
@@ -233,11 +285,15 @@ export function slugFromUri(uri: string): string {
   }
 }
 
-/** Drops records without a title; duplicates by URI are collapsed. The served (menu_order) order is kept. */
+/**
+ * Drops records without a title and the one verified test record (temporary workaround,
+ * lib/cms-placeholders.ts); duplicates by URI are collapsed. The served (menu_order) order is kept.
+ * Every consumer (Hero list, sector cards, Home rail) goes through `toSectors`, so they share this inventory.
+ */
 export function usableIndustries(items: IndustryListItem[]): IndustryListItem[] {
   const seen = new Set<string>();
   return items.filter((i) => {
-    if (!i.title.trim() || seen.has(i.uri)) return false;
+    if (!i.title.trim() || isKnownTestSectorRecord(i) || seen.has(i.uri)) return false;
     seen.add(i.uri);
     return true;
   });
@@ -337,7 +393,9 @@ export async function getIndustriesPageData(
 
   if (list.status === "rejected") return { status: "error", sectors: [], ...base };
   // CMS photos win, except the exact known non-Figma file of its exact record.
-  const sectors = withoutKnownMismatchedSectorPhotos(toSectors(list.value.items)).map((s) => withSectorFallback(s, locale));
+  const sectors = withoutKnownMismatchedSectorPhotos(toSectors(list.value.items))
+    .map(withFigmaSectorCopy)
+    .map((s) => withSectorFallback(s, locale));
   return { status: sectors.length ? "cms" : "empty", sectors, ...base };
 }
 
@@ -371,4 +429,39 @@ export async function getIndustriesMeta(
 /** Hub intro for `<meta name="description">`; null when the hub has none or the CMS fails. */
 export async function getIndustriesIntro(locale: WpLocale = "en"): Promise<string | null> {
   return (await getIndustriesMeta(locale)).description;
+}
+
+/**
+ * Home Industries cards (Figma Home AFTER 636:22782). The live CMS has no
+ * `sectorIcon` for any record (verified 2026-12-01), so every card showed the
+ * neutral glyph. The six approved English sectors take their own Figma icon
+ * (exported SVG, colour baked in) only while the CMS icon is empty: a CMS icon
+ * wins. Records outside the approved six (including the legacy Arabic ones)
+ * are never mapped.
+ */
+export function sectorFigmaIcon(id: string): string | null {
+  const slug = sectorBase(id);
+  return (APPROVED_SECTOR_ORDER as readonly string[]).includes(slug)
+    ? `/assets/home-1/sector-icons/${slug}.svg`
+    : null;
+}
+
+/**
+ * Collapsed-pill crop of the approved sector photo, as the horizontal focus
+ * (CSS object-position x, %). Figma draws every pill from the same 16:9 photo
+ * at card height (706 x 394) shifted left by a per-card offset (Home AFTER
+ * 636:22791 / 22797 / 22803 / 22809 / 22815: 391, 368.5, 230.4, centre, 230.3 px
+ * of the 598 px overflow). Telecom is open in Figma, so it has no pill crop.
+ */
+const COLLAPSED_FOCUS_X: Record<string, number> = {
+  "government-public-services": 65.4,
+  "banking-insurance-fintech": 61.6,
+  "utilities-energy-environment": 38.5,
+  "real-estate-commercial-consumer": 38.5,
+};
+
+/** Only for the approved Figma photo: a CMS photo keeps the default centre crop. */
+export function sectorCollapsedFocusX(id: string, image: string | null | undefined): number | null {
+  const photo = sectorPhoto(id);
+  return photo && image === photo.src ? (COLLAPSED_FOCUS_X[sectorBase(id)] ?? null) : null;
 }

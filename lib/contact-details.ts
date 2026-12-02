@@ -52,6 +52,18 @@ export function socialItems(
 }
 
 /**
+ * Contact "Follow us" platforms and their order (Figma Contact AFTER 636:21363:
+ * LinkedIn, X, Facebook). Independent of the footer's own list and order. Matched
+ * on the stable platform id; the first CMS record per platform is used, its URL
+ * and label untouched. Other CMS platforms are simply not shown here.
+ */
+export const CONTACT_SOCIAL_PLATFORMS = ["linkedin", "x", "facebook"] as const;
+
+export function contactSocials<T extends { platform: string }>(socials: T[]): T[] {
+  return CONTACT_SOCIAL_PLATFORMS.flatMap((platform) => socials.filter((s) => s.platform === platform).slice(0, 1));
+}
+
+/**
  * Tagline as display lines. Editors may break lines themselves; otherwise the
  * text is split at sentence ends so the footer keeps its designed line-by-line
  * layout. Splitting is presentational only; no words are added or changed.

@@ -12,9 +12,9 @@ vi.mock("next-intl", () => ({
   useLocale: () => "en",
 }));
 vi.mock("next/image", () => ({
-  default: ({ src, alt }: { src: string; alt: string }) => (
+  default: ({ src, alt, sizes }: { src: string; alt: string; sizes?: string }) => (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt={alt} />
+    <img src={src} alt={alt} sizes={sizes} />
   ),
 }));
 vi.mock("@/i18n/navigation", () => ({
@@ -327,6 +327,21 @@ describe("Industries sector card headline", () => {
     const { container } = render(<Sectors status="cms" heading="Sectors" sectors={[sector({ headline: "Built for volume", summary: "Summary" })]} />);
     const card = container.querySelector("article")!;
     expect([...card.querySelectorAll("h3, p")].map((n) => n.textContent).filter((t) => t !== "[sectors.summaryLabel]")).toEqual(["Telecom", "Built for volume", "Summary"]);
+  });
+
+  it("alternates the photo side (01 right, 02 left, ...) and sizes the photo for the cropped 378x458 box (VIS-14 / VIS-15)", () => {
+    const six = Array.from({ length: 6 }, (_, i) =>
+      sector({ id: `s${i + 1}`, number: `0${i + 1}`, title: `Sector ${i + 1}`, image: { src: `/p${i + 1}.webp`, alt: "" } }),
+    );
+    const { container } = render(<Sectors status="cms" heading={null} sectors={six} />);
+    const cards = [...container.querySelectorAll("article")];
+    expect(cards).toHaveLength(6);
+    cards.forEach((card, i) => {
+      const grid = card.querySelector("div.grid")!;
+      expect(grid.className).toContain(i % 2 === 0 ? "lg:grid-cols-[1fr_416px]" : "lg:grid-cols-[416px_1fr]");
+      const photo = card.querySelector("img")!;
+      expect(photo.getAttribute("sizes")).toBe("(min-width: 1024px) 814px, 130vw");
+    });
   });
 
   it("omits the headline line when the CMS has none (no static headline, no proofPoint)", () => {

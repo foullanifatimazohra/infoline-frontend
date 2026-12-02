@@ -1,11 +1,17 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { Cpu, Rocket, Users, Zap, type LucideIcon } from "lucide-react";
 import { Eyebrow } from "@/components/sections/home-1/shared";
 import { Stagger, StaggerItem } from "@/components/ui/motion";
 
-// One glyph per theme slot, in locale order (Figma: culture, speed, AI, growth).
-const themeIcons: LucideIcon[] = [Users, Zap, Cpu, Rocket];
+// One Figma glyph per theme slot, in locale order (Insights AFTER 636:20346):
+// user-group-02 (636:20398), energy (636:20406), artificial-intelligence-04
+// (636:20414), rocket-01 (636:20422). Exported SVGs, 28x28, stroke colour baked in.
+const themeIcons = [
+  "/assets/insights/themes/culture-excellence.svg",
+  "/assets/insights/themes/clarity-speed.svg",
+  "/assets/insights/themes/ai-digital-acceleration.svg",
+  "/assets/insights/themes/value-growth.svg",
+];
 
 type Theme = { value: string; title: string; description: string };
 
@@ -52,15 +58,16 @@ export default function Themes() {
             stagger={0.1}
           >
             {items.map((theme, i) => {
-              const Icon = themeIcons[i % themeIcons.length];
+              const icon = themeIcons[i % themeIcons.length];
               return (
               <StaggerItem
                 key={theme.title}
                 as="div"
                 className="rounded-2xl bg-slate-25 p-6"
               >
-                <span className="mb-5 flex size-[50px] items-center justify-center rounded-full border border-[#d7eaf4] bg-white text-brandblue-500">
-                  <Icon className="size-7" strokeWidth={1.5} />
+                {/* Figma Frame 27 (636:20397): 50px circle, subtle brand fill, 2px white border, soft shadow. */}
+                <span className="mb-5 flex size-[50px] items-center justify-center rounded-full border-2 border-white bg-[#ecf4f9] drop-shadow-[0px_8px_6px_rgba(71,75,85,0.08)]">
+                  <Image src={icon} alt="" aria-hidden width={28} height={28} className="size-7" />
                 </span>
                 <h3 className="mb-2 text-[16px] leading-6 font-bold text-slate-900">
                   {theme.title}

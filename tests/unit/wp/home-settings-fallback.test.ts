@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { isPreviewContentAllowed } from "@/lib/preview-content";
 import en from "@/locales/en.json";
 import ar from "@/locales/ar.json";
 import {
   EMPTY_HOME_SETTINGS,
   HOME_HERO_FALLBACK_IMAGE,
+  HOME_PREVIEW_STATS_FALLBACK,
+  previewStatsFallback,
   toHomeFallback,
   withHomeFallback,
   type HomeFallbackCopy,
@@ -90,5 +93,33 @@ describe("withHomeFallback", () => {
     const fbWithStats = { ...fbEn, stats: [{ value: "9", unit: null, label: "fallback" }] };
     expect(withHomeFallback(cmsFull, fbWithStats).stats).toEqual(cmsFull.stats);
     expect(withHomeFallback(EMPTY_HOME_SETTINGS, fbWithStats).stats).toEqual(fbWithStats.stats);
+  });
+});
+
+describe("Preview-only stats fallback (Figma 636:22576)", () => {
+  it("shows the four exact Figma figures in English outside Production", () => {
+    for (const allowed of [true]) {
+      expect(previewStatsFallback("en", allowed)).toEqual([
+        { value: "22", unit: "yrs", label: "Operating in Oman since 2004" },
+        { value: "68", unit: null, label: "Clients across six sectors" },
+        { value: "400+", unit: null, label: "Omani agents ready to assist you" },
+        { value: "6M+", unit: null, label: "Customer transactions a year" },
+      ]);
+    }
+  });
+
+  it("never bypasses the Production publication restriction", () => {
+    expect(previewStatsFallback("en", isPreviewContentAllowed("production", "production"))).toEqual([]);
+    expect(previewStatsFallback("en", isPreviewContentAllowed(undefined, "production"))).toEqual([]); // unknown host
+  });
+
+  it("invents no Arabic figures", () => {
+    expect(previewStatsFallback("ar", true)).toEqual([]);
+  });
+
+  it("valid CMS stats take precedence; empty CMS stats use the fallback", () => {
+    const fb = { ...fbEn, stats: [...HOME_PREVIEW_STATS_FALLBACK] };
+    expect(withHomeFallback(cmsFull, fb).stats).toEqual(cmsFull.stats);
+    expect(withHomeFallback(EMPTY_HOME_SETTINGS, fb).stats).toHaveLength(4);
   });
 });

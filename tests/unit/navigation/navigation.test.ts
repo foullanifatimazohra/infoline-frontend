@@ -119,7 +119,23 @@ describe("buildMenuTree", () => {
     const cols = toFooterColumns(tree);
     expect(cols.map((c) => c.title)).toEqual(["Get in touch", "Get in Touch Today", "Get in touch"]);
     expect(cols[0].target).toEqual(tree[0].target);
-    expect(cols[0].links.map((l) => l.label)).toEqual(["Partnership inquiry"]);
+    expect(cols[0].links.map((l) => l.label)).toEqual(["Partnership enquiry"]);
+    expect(cols[0].links[0].target).toEqual(tree[0].children[0].target);
+  });
+
+  it("corrects \"Partnership inquiry\" only inside the Get in touch column and only for the exact label (Figma 636:19287)", () => {
+    const tree = buildMenuTree([
+      item(1, null, 1, "Get in Touch", "#"),
+      item(2, 1, 2, "Partnership inquiry", "/contact"),
+      item(3, 1, 3, "Partnership inquiry form", "/contact"),
+      item(4, null, 2, "Company", "#"),
+      item(5, 4, 2, "Partnership inquiry", "/about"),
+    ]);
+    const cols = toFooterColumns(tree);
+    expect(cols[0].links.map((l) => l.label)).toEqual(["Partnership enquiry", "Partnership inquiry form"]);
+    expect(cols[1].links.map((l) => l.label)).toEqual(["Partnership inquiry"]);
+    // Already-correct CMS content is left alone.
+    expect(toFooterColumns(buildMenuTree([item(1, null, 1, "Get in touch", "#"), item(2, 1, 2, "Partnership enquiry", "/contact")]))[0].links[0].label).toBe("Partnership enquiry");
   });
 });
 

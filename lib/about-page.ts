@@ -1,3 +1,4 @@
+import { previewLeadership } from "@/lib/about-leadership-fallback";
 import { cache } from "react";
 import {
   getAboutPage,
@@ -71,8 +72,28 @@ export type AboutVision = { heading: string | null; statement: string | null; pi
  * its caption (see the handoff).
  */
 export type AboutCapability = { heading: string | null; intro: string | null; items: AboutFigure[] };
-export type AboutMember = { name: string; role: string | null; bio: string | null; photo: AboutImage | null };
-export type AboutLeadership = { heading: string | null; intro: string | null; members: AboutMember[] };
+export type AboutMember = {
+  name: string;
+  role: string | null;
+  bio: string | null;
+  photo: AboutImage | null;
+  /** The photo is a Figma export that already carries the blue disc and ring (fallback portraits only). */
+  composed?: boolean;
+};
+/** Explicit group of the Figma fallback; the CMS contract has no group field and its members are never grouped. */
+export type AboutLeadershipGroup = {
+  key: "board" | "executive";
+  label: string;
+  /** Shown centred on its own row above `members` (the CEO). */
+  lead?: AboutMember;
+  members: AboutMember[];
+};
+export type AboutLeadership = {
+  heading: string | null;
+  intro: string | null;
+  members: AboutMember[];
+  groups?: AboutLeadershipGroup[];
+};
 export type AboutClosingCta = {
   heading: string | null;
   description: string | null;
@@ -584,5 +605,25 @@ export function aboutFallback(locale: WpLocale): AboutPageContent {
  */
 export const getAboutPageSafe = cache(async (locale: WpLocale = "en"): Promise<AboutPageResult> => {
   const result = await loadAboutPage(locale);
-  return { ...result, content: withAboutFallback(result.content, aboutFallback(locale)) };
+  const content = withAboutFallback(result.content, aboutFallback(locale));
+  return { ...result, content: { ...content, leadership: withLeadershipPreview(result.content.leadership, locale) } };
 });
+
+/**
+ * Leadership: CMS first. The Figma people are a Preview-only fallback (lib/about-leadership-fallback.ts),
+ * used per field and only when the CMS has no members: CMS members are never mixed with or grouped by
+ * the fallback. Outside an authorised Preview this is exactly the CMS content.
+ */
+export function withLeadershipPreview(
+  cms: AboutLeadership,
+  locale: WpLocale,
+  preview: AboutLeadership = previewLeadership(locale),
+): AboutLeadership {
+  const hasMembers = cms.members.length > 0;
+  return {
+    heading: cms.heading ?? preview.heading,
+    intro: cms.intro ?? preview.intro,
+    members: cms.members,
+    ...(!hasMembers && preview.groups ? { groups: preview.groups } : {}),
+  };
+}

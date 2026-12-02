@@ -47,7 +47,7 @@ describe.each(["en", "ar"] as const)("footer top band (%s)", (locale) => {
     expect(c.textContent).toContain("Line two");
   });
 
-  it("renders the band with all five social icons", () => {
+  it("renders the band with the three approved social icons only (X, LinkedIn, Facebook)", () => {
     const c = ui({
       ...base,
       socialLinks: ["linkedin", "x", "instagram", "facebook", "youtube"].map((platform) => ({
@@ -56,6 +56,11 @@ describe.each(["en", "ar"] as const)("footer top band (%s)", (locale) => {
       })) as SiteSettingsData["socialLinks"],
     });
     expect(topBand(c)).not.toBeNull();
-    expect(c.querySelectorAll("footer ul li a[target=_blank]")).toHaveLength(5);
+    const links = [...c.querySelectorAll("footer ul li a[target=_blank]")];
+    expect(links.map((a) => a.getAttribute("href"))).toEqual([
+      "https://example.com/x",
+      "https://example.com/linkedin",
+      "https://example.com/facebook",
+    ]);
   });
 });

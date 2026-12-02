@@ -2,23 +2,17 @@
 
 import { useTranslations } from "next-intl";
 import { motion } from "framer-motion";
-import {
-  Handshake,
-  Mail,
-  MonitorSmartphone,
-  Users,
-  type LucideIcon,
-} from "lucide-react";
 import { Eyebrow } from "@/components/sections/home-1/shared";
 import { SpotlightCard, Stagger, StaggerItem } from "@/components/ui/motion";
 import { useRouteSelection, type RouteId } from "./route-context";
+import { BriefcaseIcon, MegaphoneIcon, PartnershipIcon, VendorsIcon } from "./route-icons";
 
 type Route = {
   id: RouteId;
   tag: string;
   title: string;
   description: string;
-  icon: LucideIcon;
+  icon: typeof BriefcaseIcon;
 };
 
 /**
@@ -31,10 +25,10 @@ export default function RouteCards() {
   const { route, setRoute } = useRouteSelection();
 
   const routes: Route[] = [
-    { id: "service", tag: t("routeA.tag"), title: t("routeA.title"), description: t("routeA.description"), icon: Mail },
-    { id: "project", tag: t("routeB.tag"), title: t("routeB.title"), description: t("routeB.description"), icon: MonitorSmartphone },
-    { id: "vendor", tag: t("routeC.tag"), title: t("routeC.title"), description: t("routeC.description"), icon: Handshake },
-    { id: "careers", tag: t("routeD.tag"), title: t("routeD.title"), description: t("routeD.description"), icon: Users },
+    { id: "service", tag: t("routeA.tag"), title: t("routeA.title"), description: t("routeA.description"), icon: BriefcaseIcon },
+    { id: "project", tag: t("routeB.tag"), title: t("routeB.title"), description: t("routeB.description"), icon: PartnershipIcon },
+    { id: "vendor", tag: t("routeC.tag"), title: t("routeC.title"), description: t("routeC.description"), icon: VendorsIcon },
+    { id: "careers", tag: t("routeD.tag"), title: t("routeD.title"), description: t("routeD.description"), icon: MegaphoneIcon },
   ];
 
   return (

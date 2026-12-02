@@ -3,14 +3,15 @@ import Image from "next/image";
 import { Eyebrow } from "@/components/sections/home-1/shared";
 import { MaskText, Reveal, Stagger, StaggerItem } from "@/components/ui/motion";
 import type { AboutCredentials } from "@/lib/about-page";
+import { accentSegments } from "@/lib/heading-accent";
 
 /**
  * Heading, description and badge artwork come from the CMS
  * (`aboutPage.credentials`); the eyebrow is the fixed UI label. The design draws
  * each credential as one badge image (title and issuer are part of the artwork),
  * so only `logo` is rendered; title/issuer feed its alt text. The heading is one
- * CMS string, so the Figma accent colour on its key phrases is not reproduced
- * (see the handoff).
+ * CMS string; the Figma accents ("ISO 9001:2015", "COPC-certified") are applied
+ * only to the exact approved heading (lib/heading-accent.ts).
  */
 export default function Credentials({ data }: { data: AboutCredentials }) {
   const t = useTranslations("AboutPage");
@@ -31,7 +32,7 @@ export default function Credentials({ data }: { data: AboutCredentials }) {
             <MaskText
               as="h2"
               className="mt-5 max-w-[708px] text-[32px] leading-[1.1] font-black lg:text-[36px] lg:leading-11 text-slate-900"
-              segments={[{ text: data.heading }]}
+              segments={accentSegments(data.heading)}
               amount={0.5}
               duration={0.85}
             />

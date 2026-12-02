@@ -100,6 +100,7 @@ const WIRED_ROUTE_FILES = [
   "components/sections/about/documents.tsx",
   // About page sections: one loader (aboutSettings.aboutPage), one route; sections take its types.
   "lib/about-page.ts",
+  "lib/about-leadership-fallback.ts", // Preview-only Leadership fallback (type-only import of lib/about-page)
   "components/sections/about/hero.tsx",
   "components/sections/about/hero-video.tsx",
   "components/sections/about/who-we-are.tsx",
@@ -281,6 +282,7 @@ describe("WordPress infrastructure is reachable only from the wired route", () =
         "components/sections/about/vision.tsx", // type-only import of lib/about-page
         "components/sections/about/capability.tsx", // type-only import of lib/about-page
         "components/sections/about/leadership.tsx", // type-only import of lib/about-page
+        "lib/about-leadership-fallback.ts", // type-only import of lib/about-page (Preview-only Leadership fallback)
         "components/sections/about/cta.tsx", // type-only import of lib/about-page
         "components/sections/industries/differ.tsx", // type-only import of lib/industries
         "components/sections/industries/faq.tsx", // type-only import of lib/hub-content

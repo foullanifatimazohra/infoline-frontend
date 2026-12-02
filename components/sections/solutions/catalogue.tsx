@@ -170,7 +170,7 @@ export default function Catalogue({
                     onClick={() => setActiveId(s.id)}
                     id={`cat-btn-${s.id}`}
                     aria-pressed={isActive}
-                    className={`group relative flex shrink-0 flex-col items-start border-s-2 px-[18px] py-4 text-start transition-colors lg:h-13 lg:w-full lg:shrink lg:border-b lg:border-b-[#cfd8dc] lg:last:border-b-0 ${
+                    className={`group relative flex shrink-0 flex-col items-start border-s-2 ps-4 pe-4 py-4 text-start transition-colors lg:h-13 lg:w-full lg:shrink lg:border-b lg:border-b-[#cfd8dc] lg:last:border-b-0 ${
                       isActive
                         ? "border-brandblue-500"
                         : "border-transparent hover:bg-slate-50"

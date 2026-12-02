@@ -17,6 +17,10 @@ export type IndustryCard = {
   image: string | null;
   /** CMS `sectorIcon` (transparent monochrome mask); null shows the neutral glyph. */
   icon?: string | null;
+  /** Approved Figma icon (colour baked in); used only while the CMS has no icon. */
+  figmaIcon?: string | null;
+  /** Collapsed-pill crop of the approved photo (object-position x, %); null/undefined keeps the centre. */
+  collapsedFocusX?: number | null;
   href: string;
 };
 
@@ -75,6 +79,8 @@ export default function IndustryCards({
       {items.map((item, i) => {
         const open = i === active;
         const iconSrc = item.icon ?? null;
+        const figmaIcon = item.figmaIcon ?? null;
+        const focusX = item.collapsedFocusX ?? null;
 
         return (
           <motion.li
@@ -117,9 +123,14 @@ export default function IndustryCards({
                   alt=""
                   fill
                   sizes="(min-width: 1024px) 620px, 100vw"
-                  className={`object-cover transition-transform duration-[1.2s] [transition-timing-function:cubic-bezier(.16,1,.3,1)] ${
+                  // Desktop pills show the Figma crop: the photo at card height, shifted
+                  // by a per-card focus (--fx). It follows the existing 1.2s image
+                  // transition so the crop eases into the open card's centre crop; reduced-motion
+                  // users keep only the original transform transition (the crop just switches).
+                  style={focusX === null ? undefined : ({ "--fx": `${focusX}%` } as CSSProperties)}
+                  className={`object-cover transition-[transform,object-position] motion-reduce:transition-[transform] duration-[1.2s] [transition-timing-function:cubic-bezier(.16,1,.3,1)] ${
                     open ? "scale-100" : "scale-110"
-                  } group-hover:scale-105`}
+                  } ${focusX !== null && !open ? "lg:[object-position:var(--fx)_50%]" : ""} group-hover:scale-105`}
                 />
               )}
               {/* Ink + brand washes (Figma: ink .1→.7 / .9, blue 0→.5 / .8) */}
@@ -150,7 +161,7 @@ export default function IndustryCards({
                   >
                     {/* Mobile: icon leads the row (Designer: icon on the left);
                         desktop keeps title on top, icon at the foot. */}
-                    <IconDot src={iconSrc} className="order-first lg:order-last" />
+                    <IconDot src={iconSrc} figmaIcon={figmaIcon} className="order-first lg:order-last" />
                     <span className="min-w-0 flex-1 line-clamp-2 text-[16px] leading-5 font-extrabold text-white lg:line-clamp-2 lg:max-h-[260px] lg:flex-none lg:rotate-180 lg:text-[20px] lg:leading-6 lg:[writing-mode:vertical-rl]">
                       {item.title}
                     </span>
@@ -172,7 +183,7 @@ export default function IndustryCards({
                     exit={{ opacity: 0, y: 12, transition: { duration: 0.15 } }}
                     className="absolute inset-x-0 bottom-0 flex items-start gap-4 p-5 sm:p-6 lg:min-w-[520px]"
                   >
-                    <IconDot src={iconSrc} />
+                    <IconDot src={iconSrc} figmaIcon={figmaIcon} />
                     <span className="flex min-w-0 flex-col">
                       <span className="text-[18px] leading-6 font-extrabold text-white sm:text-[20px]">
                         {item.title}
@@ -202,10 +213,20 @@ export default function IndustryCards({
   );
 }
 
-function IconDot({ src, className = "" }: { src: string | null; className?: string }) {
+function IconDot({
+  src,
+  figmaIcon = null,
+  className = "",
+}: {
+  src: string | null;
+  figmaIcon?: string | null;
+  className?: string;
+}) {
   return (
     <span className={`grid size-10 shrink-0 place-items-center rounded-full bg-white shadow-[0_6px_16px_-6px_rgba(0,0,0,0.4)] ${className}`}>
-      {src ? (
+      {!src && figmaIcon ? (
+        <Image src={figmaIcon} alt="" width={20} height={20} aria-hidden className="size-5" />
+      ) : src ? (
         <CmsIcon src={src} className="size-5 text-brandblue-600" aria-hidden />
       ) : (
         <Building2 aria-hidden className="size-5 text-brandblue-600" strokeWidth={1.8} />

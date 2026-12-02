@@ -2,8 +2,8 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { ArrowRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { socialIcons } from "@/components/layout/footer/social-icons";
-import { telHref, type ContactDetails, type SocialItem } from "@/lib/contact-details";
+import { contactSocialGlyphs } from "./social-glyphs";
+import { contactSocials, telHref, type ContactDetails, type SocialItem } from "@/lib/contact-details";
 import { Stagger, StaggerItem } from "@/components/ui/motion";
 
 /**
@@ -19,6 +19,7 @@ export default function Rail({
   socials: SocialItem[];
 }) {
   const t = useTranslations("ContactPage.sidebar");
+  const visibleSocials = contactSocials(socials).filter((s) => contactSocialGlyphs[s.platform]);
 
   return (
     <Stagger
@@ -79,7 +80,7 @@ export default function Rail({
       </StaggerItem>
 
       {/* Socials: CMS profile URLs only; hidden entirely when the CMS has none */}
-      {socials.length > 0 && (
+      {visibleSocials.length > 0 && (
         <StaggerItem className="rounded-2xl bg-white p-6 border border-[#e0e0e0]">
           <h3 className="text-[16px] leading-6 font-extrabold text-slate-900">
             {t("social.title")}
@@ -88,8 +89,8 @@ export default function Rail({
             {t("social.description")}
           </p>
           <ul className="mt-4 flex items-center gap-3">
-            {socials.map((social) => {
-              const Icon = socialIcons[social.platform];
+            {visibleSocials.map((social) => {
+              const Icon = contactSocialGlyphs[social.platform];
               if (!Icon) return null;
               return (
                 <li key={social.platform}>
@@ -98,9 +99,9 @@ export default function Rail({
                     aria-label={social.label}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex size-10 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition-colors duration-300 hover:bg-brandblue-500 hover:text-white"
+                    className="flex size-10 items-center justify-center rounded-full bg-slate-50 text-slate-700 transition-colors duration-300 hover:bg-brandblue-500 hover:text-white"
                   >
-                    <Icon className="size-4.5" />
+                    <Icon />
                   </a>
                 </li>
               );

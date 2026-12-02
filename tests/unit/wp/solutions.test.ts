@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   solutionsFallback,
   MANAGED_BRANCH_SLUG,
@@ -10,7 +10,11 @@ import {
   toPartnerCta,
   toServices,
   usableSolutions,
+  withManagedBranchPanel,
+  withSolutionIcons,
 } from "@/lib/solutions";
+import { resolveSolutionIcon } from "@/lib/cms-placeholders";
+import { getHomeCapabilities } from "@/lib/home";
 import type { getHubs, getSolutions } from "@/lib/wp/api";
 import type { Hubs, Solution } from "@/lib/wp/types";
 
@@ -33,6 +37,14 @@ const CX: Solution = {
 };
 const solution = (over: Partial<Solution> = {}): Solution => ({ ...CX, ...over });
 
+// The Figma-only ninth panel is a Preview-only fallback; the existing CMS-driven cases run on a closed gate (Production).
+beforeEach(() => {
+  vi.stubEnv("VERCEL_ENV", "production");
+});
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
 describe("toServices", () => {
   it("maps verified fields, numbers by CMS position and keeps CMS order", () => {
     const [a, b] = toServices([CX, solution({ title: "Second", uri: "/solutions/second/" })], CMS);
@@ -45,7 +57,7 @@ describe("toServices", () => {
       summary: "End-to-end operations, service level, quality, workforce and governance",
       body: ["First paragraph.", "Second paragraph."],
       tags: ["Voice", "Live chat"],
-      icon: CX.icon!.src,
+      icon: CX.icon!.src, // toServices keeps the CMS value; the catalogue swaps the shared placeholder (withSolutionIcons)
       image: { src: CX.image!.src, alt: "" },
     });
     expect(b).toMatchObject({ id: "second", number: "02" });
@@ -306,5 +318,109 @@ describe("Managed Branch & Retail as a CMS record", () => {
       expect(data.services).toHaveLength(n);
       if (n) expect(data.managedNumber).toBe(String(n + 1).padStart(2, "0"));
     }
+  });
+});
+
+describe("Solutions service icons (Figma 636:21781)", () => {
+  const SHARED = `${CMS}/wp-content/uploads/2026/09/customer-service-02.png`;
+  const SLUGS = [
+    "cx-operations",
+    "cx-transformation",
+    "quality-as-a-service",
+    "training-as-a-service",
+    "business-intelligence",
+    "workforce-management",
+    "technology-services",
+    "hr-outsourcing",
+    "managed-branch-retail",
+  ];
+
+  it("each of the nine services maps the shared placeholder to its own, distinct Figma icon", () => {
+    const icons = SLUGS.map((slug) => resolveSolutionIcon(slug, SHARED));
+    expect(icons).toEqual(SLUGS.map((slug) => `/assets/solutions/icons/${slug}.svg`));
+    expect(new Set(icons).size).toBe(9);
+  });
+
+  it("matches the Polylang copy through the base slug and the exact file only", () => {
+    const raw = toServices([solution({ title: "WFM", uri: "/solutions/workforce-management-2/", icon: { src: SHARED, alt: "" } })], CMS);
+    expect(raw[0].icon).toBe(SHARED); // Home reads toServices and applies its own icons
+    const [s] = withSolutionIcons(raw);
+    expect(s.icon).toBe("/assets/solutions/icons/workforce-management.svg");
+  });
+
+  it("Home What we do keeps its own Home icons (the Solutions swap does not leak into lib/home)", async () => {
+    const items = [solution({ title: "WFM", uri: "/solutions/workforce-management/", icon: { src: SHARED, alt: "" } })];
+    const home = await getHomeCapabilities("en", { solutions: (async () => ({ items, nextPage: null })) as never });
+    expect(home.items[0].icon).toBe("/assets/home-1/services/workforce-management.svg");
+  });
+
+  it("a different CMS icon wins, an unknown slug keeps the CMS icon, no icon stays empty", () => {
+    const own = `${CMS}/wp-content/uploads/2027/01/own.svg`;
+    expect(resolveSolutionIcon("hr-outsourcing", own)).toBe(own);
+    expect(resolveSolutionIcon("something-else", SHARED)).toBe(SHARED);
+    expect(resolveSolutionIcon("hr-outsourcing", null)).toBeNull();
+  });
+});
+
+describe("Ninth service panel (Figma 636:22532, Preview only)", () => {
+  const eight = Array.from({ length: 8 }, (_, i) => solution({ title: `S${i + 1}`, uri: `/solutions/s${i + 1}/` }));
+
+  it("English authorised Preview with no CMS record: Figma copy, icon, photo and button as the ninth panel", async () => {
+    vi.stubEnv("VERCEL_ENV", "preview");
+    const data = await getSolutionsPageData("en", { solutions: list(eight), hubs: hubs() });
+    expect(data.services).toHaveLength(9);
+    expect(data.managedNumber).toBeNull();
+    expect(data.services[8]).toMatchObject({
+      id: "managed-branch-retail",
+      number: "09",
+      title: "Managed Branch & Retail Services",
+      headline: "Your branches, run as one managed operation.",
+      summary:
+        "People, operations, training, quality, workforce management, performance, governance and technology for branch and retail operations.",
+      tags: [],
+      icon: "/assets/solutions/icons/managed-branch-retail.svg",
+      image: { src: "/assets/solutions/panels/managed-branch-retail.webp", alt: "" },
+      cta: { label: "Talk to Our Team", href: "/contact" },
+    });
+    // the standalone page still lists the other eight and numbers itself after them
+    expect(data.managedPage.services).toHaveLength(8);
+    expect(data.managedPage.number).toBe("09");
+  });
+
+  it("is closed on Production, unknown environments and self-hosted production builds", () => {
+    const base = toServices(eight, CMS);
+    expect(withManagedBranchPanel(base, "en", false)).toBe(base);
+  });
+
+  it("never replaces a CMS record, and Arabic gets none", () => {
+    const base = toServices([...eight, solution({ title: "Managed", uri: "/solutions/managed-branch-retail/", summary: "CMS" })], CMS);
+    expect(withManagedBranchPanel(base, "en", true)).toBe(base);
+    const plain = toServices(eight, CMS);
+    expect(withManagedBranchPanel(plain, "ar", true)).toBe(plain);
+    expect(withManagedBranchPanel([], "en", true)).toEqual([]);
+  });
+});
+
+describe("Solutions CTA labels (QA-07, Figma 636:21781 Button instances)", () => {
+  // Read directly from the nine Figma Button layers: 636:21867, 21954, 22041, 22128, 22215, 22302, 22389, 22476, 22563.
+  const FIGMA_CTA = {
+    "cx-operations": "Discuss Your CX Operation",
+    "cx-transformation": "Book a CX Workshop",
+    "quality-as-a-service": "Discuss Quality",
+    "training-as-a-service": "Build a Training Programme",
+    "business-intelligence": "Discuss BI & Reporting",
+    "workforce-management": "Discuss Workforce Planning",
+    "technology-services": "Explore Technology Services",
+    "hr-outsourcing": "Discuss HR Outsourcing",
+  } as const;
+
+  it("the eight service fallbacks carry the exact Figma label, with the existing /contact fallback destination", () => {
+    const { services } = solutionsFallback("en");
+    for (const [slug, label] of Object.entries(FIGMA_CTA)) expect(services[slug].ctaLabel).toBe(label);
+  });
+
+  it("the Preview ninth panel carries the Figma label 'Talk to Our Team' and the same safe destination", () => {
+    const ninth = withManagedBranchPanel([{ id: "cx-operations" } as never], "en", true).at(-1)!;
+    expect(ninth.cta).toEqual({ label: "Talk to Our Team", href: "/contact" });
   });
 });

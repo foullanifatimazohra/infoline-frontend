@@ -3,7 +3,8 @@ import { resolveCmsImageSrc } from "@/lib/cms-html";
 import { cleanText } from "@/lib/case-studies";
 import { resolveIndustryHref, slugFromUri } from "@/lib/industries";
 import { toFaqSection, type FaqSection } from "@/lib/hub-content";
-import { isKnownPlaceholderMedia } from "@/lib/cms-placeholders";
+import { isKnownPlaceholderMedia, resolveSolutionIcon, solutionFigmaIcon } from "@/lib/cms-placeholders";
+import { isPreviewContentAllowed } from "@/lib/preview-content";
 import type { HubButton, Hubs, Solution } from "@/lib/wp/types";
 import enMessages from "@/locales/en.json";
 import arMessages from "@/locales/ar.json";
@@ -309,6 +310,7 @@ const PANEL_PHOTO_SLUGS = new Set([
   "workforce-management",
   "technology-services",
   "hr-outsourcing",
+  "managed-branch-retail",
 ]);
 const panelPhoto = (slug: string) =>
   PANEL_PHOTO_SLUGS.has(slug) ? { src: `/assets/solutions/panels/${slug}.webp`, alt: "" } : null;
@@ -323,6 +325,14 @@ export function withoutPlaceholderPhotos(services: SolutionService[]): SolutionS
   return services.map((s) => (s.image && isKnownPlaceholderMedia(s.image.src) ? { ...s, image: null } : s));
 }
 
+/**
+ * Solutions catalogue only (Home keeps its own Figma icons, lib/home.ts): the shared
+ * CMS placeholder icon becomes the service's Figma panel icon; any other icon wins.
+ */
+export function withSolutionIcons(services: SolutionService[]): SolutionService[] {
+  return services.map((s) => ({ ...s, icon: resolveSolutionIcon(baseSlug(s.id), s.icon) }));
+}
+
 export function withServiceFallback(s: SolutionService, locale: WpLocale): SolutionService {
   const slug = baseSlug(s.id);
   const fb = SOLUTIONS_FALLBACK[locale].services[slug];
@@ -335,6 +345,48 @@ export function withServiceFallback(s: SolutionService, locale: WpLocale): Solut
     cta: s.cta ?? link(fb.ctaLabel),
     image,
   };
+}
+
+/**
+ * Ninth service, Figma panel 636:22532 (icon 636:22538, copy 636:22542/22543, button
+ * 636:22563, photo 636:22564). No Solution record exists for it in the CMS (2026-12-02),
+ * so the catalogue linked to the standalone page instead of showing the panel. The
+ * Figma copy is shown as a normal panel only for English in an authorised Preview
+ * (not approved for Production); a CMS record, once published, always replaces it,
+ * and Arabic (no Figma copy) keeps the link entry. The Figma chips of every panel are
+ * the CX Operations set repeated, so none are applied here.
+ */
+const MANAGED_BRANCH_PANEL = {
+  title: "Managed Branch & Retail Services",
+  family: "Comprehensive Retail Solutions",
+  headline: "Your branches, run as one managed operation.",
+  summary:
+    "People, operations, training, quality, workforce management, performance, governance and technology for branch and retail operations.",
+  ctaLabel: "Talk to Our Team",
+} as const;
+
+export function withManagedBranchPanel(
+  services: SolutionService[],
+  locale: WpLocale,
+  allowed: boolean = isPreviewContentAllowed(),
+): SolutionService[] {
+  if (locale !== "en" || !allowed || !services.length || services.some((s) => isManagedBranchId(s.id))) return services;
+  return [
+    ...services,
+    {
+      id: MANAGED_BRANCH_SLUG,
+      number: pad(services.length + 1),
+      title: MANAGED_BRANCH_PANEL.title,
+      family: MANAGED_BRANCH_PANEL.family,
+      headline: MANAGED_BRANCH_PANEL.headline,
+      summary: MANAGED_BRANCH_PANEL.summary,
+      body: [],
+      tags: [],
+      icon: solutionFigmaIcon(MANAGED_BRANCH_SLUG),
+      image: panelPhoto(MANAGED_BRANCH_SLUG),
+      cta: link(MANAGED_BRANCH_PANEL.ctaLabel),
+    },
+  ];
 }
 
 /** Hero resolves as a whole headline pair, like Home; other fields per field. */
@@ -396,7 +448,10 @@ export async function getSolutionsPageData(
   if (list.status === "rejected") {
     return { status: "error", services: [], managedNumber: pad(1), managedPage: { services: [], number: pad(1) }, ...base };
   }
-  const services = withoutPlaceholderPhotos(toServices(list.value.items)).map((s) => withServiceFallback(s, locale));
+  const services = withManagedBranchPanel(
+    withSolutionIcons(withoutPlaceholderPhotos(toServices(list.value.items))).map((s) => withServiceFallback(s, locale)),
+    locale,
+  );
   const inCms = services.some((s) => isManagedBranchId(s.id));
   const rail = services.filter((s) => !isManagedBranchId(s.id));
   return {

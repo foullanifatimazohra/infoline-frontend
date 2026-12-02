@@ -108,7 +108,11 @@ for (const locale of locales) {
         await scrollElementTo(page, first, 120);
         const img = first.locator("img").first();
         expect(await img.getAttribute("src")).toMatch(/\/_next\/image|\/stub-media\//);
-        await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
+        // decode(), not naturalWidth: with the `sizes` srcset the browser reports a density-corrected
+        // naturalWidth, which rounds to 0 for the stub's 1x1 fixture photo.
+        await expect
+          .poll(() => img.evaluate((i: HTMLImageElement) => i.complete && !!i.currentSrc && i.decode().then(() => true, () => false)))
+          .toBe(true);
         await expect(img).toHaveAttribute("alt", /\S/);
         expect(await overflow(page)).toBe(0);
       });

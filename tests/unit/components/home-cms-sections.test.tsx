@@ -164,3 +164,15 @@ describe("Home › Industries (CMS)", () => {
     expect(screen.getByTestId("rail").querySelectorAll("li")).toHaveLength(2);
   });
 });
+
+describe("Home › What we do grid layout", () => {
+  const spans = (container: HTMLElement) => [...container.querySelectorAll("ul > li")].map((li) => li.className.match(/lg:col-span-(\d)/)?.[1]);
+
+  it("nine cards are a uniform 3x3 grid (Figma 636:22628); eight keep the two wide cards", async () => {
+    getHomeCapabilities.mockResolvedValue({ status: "ok", items: cap(9) });
+    expect(spans(render(await WhatWeDo()).container)).toEqual(Array(9).fill("2"));
+    cleanup();
+    getHomeCapabilities.mockResolvedValue({ status: "ok", items: cap(8) });
+    expect(spans(render(await WhatWeDo()).container)).toEqual(["3", "3", "2", "2", "2", "2", "2", "2"]);
+  });
+});

@@ -18,6 +18,8 @@ export default async function WhatWeDo() {
   const copy = settings.whatWeDo;
   // No CMS solutions (empty or failed): omit the section rather than show static ones.
   if (!list.length) return null;
+  // Nine cards (Figma Home AFTER 636:22628) are a uniform 3x3 grid; other counts keep the two-wide-cards layout.
+  const uniform = list.length % 3 === 0;
 
   return (
     <section className="relative isolate overflow-hidden bg-ink py-20 text-white sm:py-24 lg:pt-20 lg:pb-32">
@@ -52,7 +54,7 @@ export default async function WhatWeDo() {
             <StaggerItem
               as="li"
               key={item.id}
-              className={i < 2 ? "lg:col-span-3" : "lg:col-span-2"}
+              className={!uniform && i < 2 ? "lg:col-span-3" : "lg:col-span-2"}
             >
               <GlowCard className="h-full rounded-[20px]">
                 <Link

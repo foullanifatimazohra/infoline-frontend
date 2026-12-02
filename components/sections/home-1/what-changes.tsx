@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { Ban, ChartColumnIncreasing, Check, Gem, X } from "lucide-react";
+import Image from "next/image";
+import { Gem } from "lucide-react";
 import { Stagger, StaggerItem } from "@/components/ui/motion";
 import { Eyebrow, PillButton, sectionTitle } from "./shared";
 
@@ -58,9 +59,10 @@ export default function WhatChanges() {
 }
 
 const headIcon: Record<Variant, ReactNode> = {
-  without: <Ban className="size-5.5 text-[#aca9a9]" strokeWidth={2} />,
+  // Figma 636:22832 (ProhibitInset, 32px) and 636:22894 (business analytics, 28px), exported as-is.
+  without: <Image src="/assets/home-1/changes/icon-without.svg" alt="" width={32} height={32} aria-hidden className="size-8" />,
   with: <Gem className="size-5.5 text-brandblue-500" strokeWidth={1.8} />,
-  impact: <ChartColumnIncreasing className="size-5.5 text-brandblue-500" strokeWidth={1.8} />,
+  impact: <Image src="/assets/home-1/changes/icon-impact.svg" alt="" width={28} height={28} aria-hidden className="size-7" />,
 };
 
 function Column({
@@ -115,7 +117,7 @@ function Mark({ variant }: { variant: Variant }) {
   if (variant === "without") {
     return (
       <span className="grid size-6 shrink-0 place-items-center rounded-full bg-[#414141]/30 text-white">
-        <X aria-hidden className="size-3.5" strokeWidth={2.4} />
+        <MarkX />
       </span>
     );
   }
@@ -125,7 +127,38 @@ function Mark({ variant }: { variant: Variant }) {
         variant === "with" ? "bg-brandblue-500 text-white" : "bg-[#bbe3f2] text-brandblue-500"
       }`}
     >
-      <Check aria-hidden className="size-3.5" strokeWidth={2.6} />
+      <MarkCheck />
     </span>
+  );
+}
+
+// Figma list marks (636:22838 cross, 636:22870 / 636:22899 check): 16px glyphs, 1.333px
+// round strokes inside the 24px circle. Colour follows the circle's text colour.
+const markProps = {
+  "aria-hidden": true,
+  width: 16,
+  height: 16,
+  viewBox: "0 0 16 16",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 1.33333,
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+  className: "size-4",
+} as const;
+
+function MarkX() {
+  return (
+    <svg {...markProps}>
+      <path d="M13.3333 2.66667L2.66667 13.3333M2.66667 2.66667L13.3333 13.3333" />
+    </svg>
+  );
+}
+
+function MarkCheck() {
+  return (
+    <svg {...markProps}>
+      <path d="M13.3333 4L6 11.3333L2.66667 8" />
+    </svg>
   );
 }

@@ -14,6 +14,13 @@ const SOCIAL_URLS: Record<string, string> = {
   youtube: "https://www.youtube.com/@Infoline_OM",
 };
 
+// Approved platforms and order: Contact "Follow us" LinkedIn, X, Facebook (Figma 636:21503);
+// Footer X, LinkedIn, Facebook (636:22767). Instagram and YouTube are not shown in either.
+const SCOPES = [
+  { name: "contact rail", locator: (page: import("@playwright/test").Page) => page.locator("#enquiry"), order: ["linkedin", "x", "facebook"] },
+  { name: "footer", locator: (page: import("@playwright/test").Page) => page.locator("footer"), order: ["x", "linkedin", "facebook"] },
+] as const;
+
 const viewports = [
   { name: "1440", width: 1440, height: 900 },
   { name: "390", width: 390, height: 844 },
@@ -37,13 +44,21 @@ for (const locale of locales) {
       await expect(rail.getByRole("link", { name: PHONE })).toHaveAttribute("href", "tel:+96824162626");
       await expect(page.locator("body")).not.toContainText(/\bfax\b|فاكس/i);
 
-      // Every supported platform, in the contact rail and in the footer, points at its CMS URL.
-      for (const scope of [rail, page.locator("footer")]) {
-        for (const [platform, url] of Object.entries(SOCIAL_URLS)) {
-          const link = scope.getByRole("link", { name: labels[platform], exact: true });
-          await expect(link).toHaveAttribute("href", url);
+      // Each approved platform points at its CMS URL, in the approved order; Instagram and YouTube are absent.
+      for (const scope of SCOPES) {
+        const root = scope.locator(page);
+        for (const platform of scope.order) {
+          const link = root.getByRole("link", { name: labels[platform], exact: true });
+          await expect(link).toHaveAttribute("href", SOCIAL_URLS[platform]);
           await expect(link).toHaveAttribute("rel", /noopener/);
         }
+        for (const platform of ["instagram", "youtube"]) {
+          await expect(root.getByRole("link", { name: labels[platform], exact: true }), `${scope.name}: ${platform}`).toHaveCount(0);
+        }
+        const shown = await root
+          .locator("a[href]")
+          .evaluateAll((as, urls) => as.map((a) => a.getAttribute("href")).filter((h) => urls.includes(h as string)), Object.values(SOCIAL_URLS));
+        expect(shown, `${scope.name} order`).toEqual(scope.order.map((p) => SOCIAL_URLS[p]));
       }
       // No placeholder social links anywhere.
       await expect(page.locator('footer a[href="#"], #enquiry a[href="#"]')).toHaveCount(0);

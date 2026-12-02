@@ -160,12 +160,27 @@ export function buildMenuTree(raw: readonly RawMenuItem[], extraOwnHosts?: reado
 const STALE_FOOTER_COLUMN_TITLE = "Get in Touch";
 const FIGMA_FOOTER_COLUMN_TITLE = "Get in touch";
 
+/**
+ * Same approach for the link inside that column: the live CMS label is
+ * "Partnership inquiry" (2026-12-01); Figma (Shared AFTER 636:19287) says
+ * "Partnership enquiry". Corrected only for that exact label, and only inside
+ * the "Get in touch" column; the link's destination is untouched, and any
+ * other or edited label stays the CMS's.
+ */
+const STALE_PARTNERSHIP_LABEL = "Partnership inquiry";
+const FIGMA_PARTNERSHIP_LABEL = "Partnership enquiry";
+
 /** Footer columns are the top-level groups; their children are the column links. */
 export function toFooterColumns(tree: readonly MenuNode[]): FooterColumn[] {
-  return tree.map((node) => ({
-    id: node.id,
-    title: node.label === STALE_FOOTER_COLUMN_TITLE ? FIGMA_FOOTER_COLUMN_TITLE : node.label,
-    target: node.target,
-    links: node.children,
-  }));
+  return tree.map((node) => {
+    const isContactColumn = node.label === STALE_FOOTER_COLUMN_TITLE || node.label === FIGMA_FOOTER_COLUMN_TITLE;
+    return {
+      id: node.id,
+      title: node.label === STALE_FOOTER_COLUMN_TITLE ? FIGMA_FOOTER_COLUMN_TITLE : node.label,
+      target: node.target,
+      links: isContactColumn
+        ? node.children.map((l) => (l.label === STALE_PARTNERSHIP_LABEL ? { ...l, label: FIGMA_PARTNERSHIP_LABEL } : l))
+        : node.children,
+    };
+  });
 }

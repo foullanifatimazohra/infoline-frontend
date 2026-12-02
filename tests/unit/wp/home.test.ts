@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { sectorPhoto } from "@/lib/industries";
-import { getHomeCapabilities, getHomeIndustries } from "@/lib/home";
+import { getHomeCapabilities, getHomeIndustries, withManagedBranchCapability, type HomeCapability } from "@/lib/home";
+import { afterEach, beforeEach } from "vitest";
 import { toSectors } from "@/lib/industries";
 import type { getIndustries, getSolutions } from "@/lib/wp/api";
 import type { IndustryListItem, Solution } from "@/lib/wp/types";
@@ -51,6 +52,14 @@ const industries = (items: IndustryListItem[] | Error) =>
   }) as unknown as typeof getIndustries;
 
 describe("getHomeCapabilities", () => {
+  // These cases describe the published (Production) behaviour; the Preview-only ninth card is covered below.
+  beforeEach(() => {
+    vi.stubEnv("VERCEL_ENV", "production");
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   it("requests the page locale and maps CMS fields, keeping CMS order and count", async () => {
     const fn = solutions([solution(), solution({ title: "Second", uri: "/solutions/second/", icon: null, summary: null })]);
     const r = await getHomeCapabilities("ar", { solutions: fn });
@@ -108,7 +117,53 @@ describe("getHomeIndustries", () => {
       description: "Telecom intro",
       image: `${CMS}/wp-content/uploads/telecom.png`,
       icon: null,
+      figmaIcon: "/assets/home-1/sector-icons/telecom-technology.svg",
+      collapsedFocusX: null, // a CMS photo keeps the default centre crop
       href: "/industries#sec-telecom-technology",
+    });
+  });
+
+  it("VIS-04: an empty CMS icon takes the Figma icon of the six approved sectors only; a CMS icon wins; unapproved and Arabic records get none", async () => {
+    const approved = ["telecom-technology", "government-public-services", "banking-insurance-fintech", "utilities-energy-environment", "logistics-transport-tourism", "real-estate-commercial-consumer"];
+    const r = await getHomeIndustries("en", {
+      industries: industries([
+        ...approved.map((slug, i) => industry({ databaseId: i + 10, title: slug, uri: `/industry/${slug}/` })),
+        industry({ databaseId: 99, title: "Healthcare", uri: "/industry/healthcare/" }),
+      ]),
+    });
+    expect(r.items.slice(0, 6).map((i) => i.figmaIcon)).toEqual(approved.map((s) => `/assets/home-1/sector-icons/${s}.svg`));
+    expect(new Set(r.items.slice(0, 6).map((i) => i.figmaIcon)).size).toBe(6);
+    const withCms = await getHomeIndustries("en", {
+      industries: industries([industry({ icon: { src: `${CMS}/wp-content/uploads/telecom-icon.png`, alt: "" } })]),
+    });
+    expect(withCms.items[0].icon).toBe(`${CMS}/wp-content/uploads/telecom-icon.png`);
+    expect(withCms.items[0].figmaIcon).toBeNull();
+    expect(r.items.find((i) => i.title === "Healthcare")?.figmaIcon).toBeNull();
+    const ar = await getHomeIndustries("ar", { industries: industries([industry({ title: "الاتصالات", uri: "/industry/telecom-2/" })]) });
+    expect(ar.items[0].figmaIcon).toBeNull();
+  });
+
+  it("VIS-03: the pill crop applies only to the approved Figma photo of the four cropped sectors", async () => {
+    const mk = (slug: string, featuredImage: IndustryListItem["featuredImage"]) =>
+      industry({ title: slug, uri: `/industry/${slug}/`, featuredImage });
+    const r = await getHomeIndustries("en", {
+      industries: industries([
+        mk("government-public-services", null),
+        mk("banking-insurance-fintech", null),
+        mk("utilities-energy-environment", null),
+        mk("real-estate-commercial-consumer", null),
+        mk("logistics-transport-tourism", null),
+        mk("telecom-technology", { src: `${CMS}/wp-content/uploads/own.png`, alt: "" }),
+      ]),
+    });
+    const focus = Object.fromEntries(r.items.map((i) => [i.title, i.collapsedFocusX]));
+    expect(focus).toEqual({
+      "government-public-services": 65.4,
+      "banking-insurance-fintech": 61.6,
+      "utilities-energy-environment": 38.5,
+      "real-estate-commercial-consumer": 38.5,
+      "logistics-transport-tourism": null,
+      "telecom-technology": null,
     });
   });
 
@@ -171,5 +226,48 @@ describe("getHomeIndustries", () => {
   it("empty and error never fall back to static sectors", async () => {
     expect(await getHomeIndustries("en", { industries: industries([]) })).toEqual({ status: "empty", items: [] });
     expect(await getHomeIndustries("en", { industries: industries(new Error("x")) })).toEqual({ status: "error", items: [] });
+  });
+});
+
+describe("Home ninth capability: Managed Branch & Retail (Figma 636:22712)", () => {
+  const cap = (id: string, title = id): HomeCapability => ({ id, title, description: "d", icon: null, href: `/solutions#cat-${id}` });
+  const eight = ["cx-operations", "cx-transformation", "quality-as-a-service", "training-as-a-service", "business-intelligence", "technology-services", "hr-outsourcing", "workforce-management"].map((id) => cap(id));
+
+  it("authorised English Preview appends the exact Figma card as the ninth, with the Home icon and the Solutions anchor", () => {
+    const r = withManagedBranchCapability(eight, "en", true);
+    expect(r).toHaveLength(9);
+    expect(r[8]).toEqual({
+      id: "managed-branch-retail",
+      title: "Managed Branch & Retail",
+      description: "Your branches, run as one managed operation.",
+      icon: "/assets/home-1/services/managed-branch-retail.svg",
+      href: "/solutions#cat-managed-branch-retail",
+    });
+  });
+
+  it("stays at eight where the Preview gate is closed, and never in Arabic", () => {
+    expect(withManagedBranchCapability(eight, "en", false)).toBe(eight);
+    expect(withManagedBranchCapability(eight, "ar", true)).toBe(eight);
+    expect(withManagedBranchCapability([], "en", true)).toEqual([]);
+  });
+
+  it("a published CMS record replaces it: no duplicate, CMS values untouched", () => {
+    const withCms = [...eight, cap("managed-branch-retail", "CMS title")];
+    expect(withManagedBranchCapability(withCms, "en", true)).toBe(withCms);
+    const copy = [...eight, cap("managed-branch-retail-2", "CMS copy")];
+    expect(withManagedBranchCapability(copy, "en", true)).toBe(copy);
+  });
+
+  it("follows the real deployment environment through getHomeCapabilities", async () => {
+    const records = Array.from({ length: 8 }, (_, i) => solution({ title: `S${i}`, uri: `/solutions/s${i}/` }));
+    for (const [env, expected] of [["preview", 9], ["development", 9], ["production", 8], ["staging", 8]] as const) {
+      vi.stubEnv("VERCEL_ENV", env);
+      expect((await getHomeCapabilities("en", { solutions: solutions(records) })).items).toHaveLength(expected);
+    }
+    vi.unstubAllEnvs();
+    vi.stubEnv("VERCEL_ENV", "");
+    vi.stubEnv("NODE_ENV", "production"); // self-hosted production build
+    expect((await getHomeCapabilities("en", { solutions: solutions(records) })).items).toHaveLength(8);
+    vi.unstubAllEnvs();
   });
 });

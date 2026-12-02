@@ -13,9 +13,11 @@ export const headerLabels = (locale: Locale): string[] => MENU_LABELS[locale].he
  * "Get in touch" for that exact label (lib/menu-model.ts, Figma 636:22757).
  */
 const DISPLAYED_TITLE: Record<string, string> = { "Get in Touch": "Get in touch" };
+/** Same for the link "Partnership inquiry" -> "Partnership enquiry" (Figma 636:19287), in that column only. */
+const DISPLAYED_LINK: Record<string, string> = { "Partnership inquiry": "Partnership enquiry" };
 export const footerGroups = (locale: Locale): { title: string; links: string[] }[] =>
   (MENU_LABELS[locale].groups as [string, string[]][]).map(([title, links]) => ({
     title: DISPLAYED_TITLE[title] ?? title,
-    links,
+    links: title === "Get in Touch" ? links.map((l) => DISPLAYED_LINK[l] ?? l) : links,
   }));
 export const legalLabels = (locale: Locale): string[] => MENU_LABELS[locale].legal;

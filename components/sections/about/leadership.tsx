@@ -2,7 +2,7 @@ import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { Eyebrow } from "@/components/sections/home-1/shared";
 import { MaskText, Stagger, StaggerItem } from "@/components/ui/motion";
-import type { AboutLeadership, AboutMember } from "@/lib/about-page";
+import type { AboutLeadership, AboutLeadershipGroup, AboutMember } from "@/lib/about-page";
 
 /**
  * One CMS portrait inside the design's frame. The approved portraits are SVGs that
@@ -12,6 +12,19 @@ import type { AboutLeadership, AboutMember } from "@/lib/about-page";
  * A member without a (usable) photo keeps the disc and ring.
  */
 function Portrait({ member }: { member: AboutMember }) {
+  // Figma fallback portraits are exports of the whole portrait group (disc, ring and
+  // cut-out at 157x172), so they are drawn as is instead of being re-composed.
+  if (member.composed && member.photo) {
+    return (
+      <Image
+        src={member.photo.src}
+        alt={member.photo.alt || member.name}
+        width={157}
+        height={172}
+        className="h-[172px] w-[157px]"
+      />
+    );
+  }
   return (
     <div aria-hidden={member.photo ? undefined : true} className="relative h-[172px] w-[157px]">
       <span className="absolute left-[5.5px] top-[16.27px] size-[146px] rounded-full border border-[#ABD7ED]" />
@@ -36,7 +49,7 @@ function PersonCard({ member }: { member: AboutMember }) {
       <Portrait member={member} />
       <p className="mt-3 text-[14px] leading-5 font-bold text-slate-900">{member.name}</p>
       {member.role && (
-        <p className="mt-1.5 max-w-[24ch] text-[13px] leading-5 text-brandblue-600">{member.role}</p>
+        <p className="mt-1.5 max-w-[209px] text-[13px] leading-5 text-brandblue-600">{member.role}</p>
       )}
     </StaggerItem>
   );
@@ -59,7 +72,7 @@ function DashedSection({
   className?: string;
 }) {
   return (
-    <div className={`relative mt-16 rounded-3xl px-6 pb-10 pt-8 lg:px-10 ${className}`}>
+    <div className={`relative rounded-3xl ${className}`}>
       <svg aria-hidden className="pointer-events-none absolute inset-0 size-full overflow-visible">
         <rect
           x={0.5}
@@ -91,12 +104,50 @@ function DashedSection({
  * cannot be told apart reliably in two languages. So the members render in a single
  * dashed box in CMS order, without the two group labels, until Backend adds a group
  * (see docs/backend/about-page-handoff.md). The box is omitted while there are no members.
+ *
+ * Preview fallback: with no CMS members, `data.groups` carries the Figma Board / Executive
+ * groups (lib/about-leadership-fallback.ts, Preview-only) and renders the two labelled boxes.
  */
+/**
+ * Grouped layout of the Figma fallback (Board 636:23321, Executive 636:23413 / 636:23372):
+ * Board = one row of five; Executive = the lead (CEO) centred, then a row of four.
+ * Columns are 209px with a 20px gap (1125px / 896px rows), as in Figma.
+ */
+function GroupBox({ group }: { group: AboutLeadershipGroup }) {
+  const executive = group.key === "executive";
+  return (
+    <DashedSection
+      label={group.label}
+      className={`px-4 pt-12 pb-12 lg:px-10 ${
+        executive ? "mt-[49px] xl:mx-[133px] lg:pb-[82px]" : "mt-16 xl:mx-[44px] lg:pb-12"
+      }`}
+    >
+      <Stagger as="div" stagger={0.09} amount={0.2}>
+        {group.lead && (
+          <div className="flex justify-center">
+            <PersonCard member={group.lead} />
+          </div>
+        )}
+        <div
+          className={`mx-auto grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 ${
+            executive ? "mt-10 lg:mt-20 lg:max-w-[896px] lg:grid-cols-4" : "lg:max-w-[1125px] lg:grid-cols-5"
+          }`}
+        >
+          {group.members.map((member, i) => (
+            <PersonCard key={`${i}-${member.name}`} member={member} />
+          ))}
+        </div>
+      </Stagger>
+    </DashedSection>
+  );
+}
+
 export default function Leadership({ data }: { data: AboutLeadership }) {
   const t = useTranslations("AboutPage");
-  // Names, titles and portraits await HR / Company Secretariat approval, so there
-  // is no fallback: with no CMS content the section is omitted, not left empty.
-  if (!data.heading && !data.intro && data.members.length === 0) return null;
+  // Names, titles and portraits await HR / Company Secretariat approval: outside an
+  // authorised Preview there is no fallback, so with no CMS content the section is omitted.
+  const groups = data.groups ?? [];
+  if (!data.heading && !data.intro && data.members.length === 0 && groups.length === 0) return null;
 
   return (
     <section className="bg-white py-24 text-ink lg:py-32">
@@ -117,8 +168,12 @@ export default function Leadership({ data }: { data: AboutLeadership }) {
           )}
         </div>
 
+        {groups.map((group) => (
+          <GroupBox key={group.key} group={group} />
+        ))}
+
         {data.members.length > 0 && (
-          <DashedSection className="xl:mx-[44px]">
+          <DashedSection className="mt-16 px-6 pb-10 pt-8 xl:mx-[44px] lg:px-10">
             <Stagger
               as="div"
               className="grid grid-cols-2 gap-x-6 gap-y-10 p-4 sm:grid-cols-3 lg:grid-cols-5 lg:p-7"

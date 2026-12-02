@@ -67,15 +67,27 @@ test.describe("careers page", () => {
     await expect(new ContactPage(page).routeCard("service")).toHaveAttribute("aria-pressed", "true");
   });
 
-  test("vacancy Apply actions are unavailable buttons, not broken links (PQA-033)", async ({ page }) => {
+  // PQA-033 originally rendered every Apply as a disabled button. Since a111f76 a role with a CMS
+  // `portalUrl` shows a working external link; only a role without a valid URL keeps the unavailable control.
+  test("vacancy Apply actions are working portal links (or an unavailable button when the CMS gives no URL)", async ({ page }) => {
     await page.goto("/en/careers");
     await expect(page.locator('main a[href*="#apply"]')).toHaveCount(0);
     // Vacancies are CMS-driven (the stub serves one role), so count what renders, not the static copy.
     const count = await page.locator("#vacancies ul > li").count();
     expect(count).toBeGreaterThan(0);
-    const buttons = page.locator("#vacancies li").getByRole("button", { name: /^Apply/ });
-    await expect(buttons).toHaveCount(count);
-    for (let i = 0; i < count; i++) await expect(buttons.nth(i)).toBeDisabled();
+    const rows = page.locator("#vacancies ul > li");
+    let links = 0;
+    for (let i = 0; i < count; i++) {
+      const link = rows.nth(i).locator("a[target=\"_blank\"]");
+      if (await link.count()) {
+        links++;
+        await expect(link).toHaveAttribute("href", /^https?:\/\//);
+        await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+      } else {
+        await expect(rows.nth(i).getByRole("button", { name: /^Apply/ })).toBeDisabled();
+      }
+    }
+    expect(links).toBeGreaterThan(0);
   });
 });
 

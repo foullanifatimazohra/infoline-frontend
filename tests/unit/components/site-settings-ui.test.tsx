@@ -53,13 +53,17 @@ afterEach(cleanup);
 describe.each(["en", "ar"] as const)("site settings UI (%s)", (locale) => {
   const labels: Record<string, string> = locales[locale].Footer.socialLabels;
 
-  it("Footer renders all five CMS social links with localized labels and no '#'", () => {
+  it("Footer renders only X, LinkedIn and Facebook (Figma 636:22767), with CMS URLs, localized labels and no '#'", () => {
     renderIn(locale, <Footer settings={SETTINGS} columns={{ status: "empty", items: [] }} legal={{ status: "empty", items: [] }} />);
-    for (const { platform, url } of SETTINGS.socialLinks) {
+    for (const platform of ["x", "linkedin", "facebook"]) {
+      const { url } = SETTINGS.socialLinks.find((l) => l.platform === platform)!;
       const link = screen.getByRole("link", { name: labels[platform] });
       expect(link.getAttribute("href")).toBe(url);
+      expect(link.getAttribute("target")).toBe("_blank");
     }
-    expect(socialLinks()).toHaveLength(5);
+    expect(screen.queryByRole("link", { name: labels.instagram })).toBeNull();
+    expect(screen.queryByRole("link", { name: labels.youtube })).toBeNull();
+    expect(socialLinks().map((a) => a.getAttribute("aria-label"))).toEqual([labels.x, labels.linkedin, labels.facebook]);
     expect(screen.getByText("CMS heading")).toBeTruthy();
   });
 
@@ -84,7 +88,12 @@ describe.each(["en", "ar"] as const)("site settings UI (%s)", (locale) => {
       "tel:+96824162626",
     );
     expect(document.body.textContent).not.toMatch(/fax|فاكس/i);
-    expect(socialLinks()).toHaveLength(5);
+    // Figma Contact 636:21363: exactly LinkedIn, X, Facebook (in that order); Instagram and YouTube are not shown here.
+    expect(socialLinks().map((a) => a.getAttribute("href"))).toEqual([
+      "https://www.linkedin.com/company/infolineoman/",
+      "https://twitter.com/infoline_om",
+      "https://www.facebook.com/InfolineOm/",
+    ]);
   });
 
   it("Rail omits the Follow us card when there are no social links", () => {

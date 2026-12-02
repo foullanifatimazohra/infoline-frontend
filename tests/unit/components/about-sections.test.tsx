@@ -226,6 +226,34 @@ describe("About › Leadership", () => {
   });
 });
 
+describe("About › Leadership (Figma groups, Preview fallback)", () => {
+  const m = (name: string, role: string) => ({ name, role, bio: null, photo: img(`/p/${name}.webp`, name), composed: true });
+  const data = {
+    heading: "Leadership",
+    intro: "I",
+    members: [],
+    groups: [
+      { key: "board" as const, label: "Board of Directors", members: [m("A", "Chairman"), m("B", "Board Member")] },
+      { key: "executive" as const, label: "Executive Leadership", lead: m("C", "Chief Executive Officer"), members: [m("D", "Finance Director")] },
+    ],
+  };
+  it("renders both labelled boxes, the CEO row and every portrait exactly once, as composed Figma images", () => {
+    const { container } = render(<Leadership data={data} />);
+    expect(screen.getByText("Board of Directors")).toBeTruthy();
+    expect(screen.getByText("Executive Leadership")).toBeTruthy();
+    for (const n of ["A", "B", "C", "D"]) expect(screen.getAllByText(n)).toHaveLength(1);
+    const imgs = [...container.querySelectorAll("img")];
+    expect(imgs).toHaveLength(4);
+    expect(imgs.every((i) => i.getAttribute("width") === "157" && i.getAttribute("height") === "172")).toBe(true);
+    expect(container.querySelectorAll("svg rect")).toHaveLength(2); // two dashed boxes, no re-drawn discs
+  });
+  it("CMS members keep the single flat box and no group labels", () => {
+    const { container } = render(<Leadership data={{ ...data, members: [{ name: "Ann", role: "CEO", bio: null, photo: null }], groups: undefined }} />);
+    expect(screen.queryByText("Board of Directors")).toBeNull();
+    expect(container.querySelectorAll("svg rect")).toHaveLength(1); // one flat dashed box
+  });
+});
+
 describe("About › closing CTA", () => {
   it("renders heading, description and both buttons with their targets", () => {
     render(
