@@ -96,30 +96,28 @@ function DashedSection({
 
 /**
  * Leadership. Heading, intro and members come from the CMS (`aboutPage.leadership`);
- * the eyebrow is the fixed UI label. Each member shows a portrait, name and role
- * (`bio` has no place in the design).
+ * the eyebrow and group labels are fixed UI labels. Each member shows a portrait, name
+ * and role (`bio` is carried in the data but has no interface yet).
  *
- * The design has two boxes ("Board of Directors": 5; "Executive Leadership": CEO + 3),
- * but the contract is ONE flat `members` list with no group field, and a role string
- * cannot be told apart reliably in two languages. So the members render in a single
- * dashed box in CMS order, without the two group labels, until Backend adds a group
- * (see docs/backend/about-page-handoff.md). The box is omitted while there are no members.
+ * `data.groups` (explicit group values, or the Preview fallback) renders the two labelled
+ * boxes. `data.members` (no usable grouping) renders one unlabelled box in CMS order.
+ * Source selection is `resolveLeadership` (lib/about-page.ts).
  *
- * Preview fallback: with no CMS members, `data.groups` carries the Figma Board / Executive
- * groups (lib/about-leadership-fallback.ts, Preview-only) and renders the two labelled boxes.
+ * A CMS photo is cropped to the disc; the composed fallback exports keep the cut-out
+ * above it. That difference is a design item for the biography phase.
  */
 /**
  * Grouped layout of the Figma fallback (Board 636:23321, Executive 636:23413 / 636:23372):
  * Board = one row of five; Executive = the lead (CEO) centred, then a row of four.
  * Columns are 209px with a 20px gap (1125px / 896px rows), as in Figma.
  */
-function GroupBox({ group }: { group: AboutLeadershipGroup }) {
+function GroupBox({ group, label, first }: { group: AboutLeadershipGroup; label: string; first: boolean }) {
   const executive = group.key === "executive";
   return (
     <DashedSection
-      label={group.label}
-      className={`px-4 pt-12 pb-12 lg:px-10 ${
-        executive ? "mt-[49px] xl:mx-[133px] lg:pb-[82px]" : "mt-16 xl:mx-[44px] lg:pb-12"
+      label={label}
+      className={`px-4 pt-12 pb-12 lg:px-10 ${first ? "mt-16" : "mt-[49px]"} ${
+        executive ? "xl:mx-[133px] lg:pb-[82px]" : "xl:mx-[44px] lg:pb-12"
       }`}
     >
       <Stagger as="div" stagger={0.09} amount={0.2}>
@@ -130,8 +128,8 @@ function GroupBox({ group }: { group: AboutLeadershipGroup }) {
         )}
         <div
           className={`mx-auto grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 ${
-            executive ? "mt-10 lg:mt-20 lg:max-w-[896px] lg:grid-cols-4" : "lg:max-w-[1125px] lg:grid-cols-5"
-          }`}
+            executive ? "lg:max-w-[896px] lg:grid-cols-4" : "lg:max-w-[1125px] lg:grid-cols-5"
+          } ${group.lead ? "mt-10 lg:mt-20" : ""}`}
         >
           {group.members.map((member, i) => (
             <PersonCard key={`${i}-${member.name}`} member={member} />
@@ -168,8 +166,13 @@ export default function Leadership({ data }: { data: AboutLeadership }) {
           )}
         </div>
 
-        {groups.map((group) => (
-          <GroupBox key={group.key} group={group} />
+        {groups.map((group, i) => (
+          <GroupBox
+            key={group.key}
+            group={group}
+            first={i === 0}
+            label={group.label ?? t(group.key === "board" ? "leadership.boardLabel" : "leadership.executiveLabel")}
+          />
         ))}
 
         {data.members.length > 0 && (

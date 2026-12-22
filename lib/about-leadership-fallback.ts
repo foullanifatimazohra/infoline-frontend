@@ -59,6 +59,13 @@ export const LEADERSHIP_FALLBACK: AboutLeadership = {
   ],
 };
 
+/**
+ * Approved (publishable) fallback per language, used by `resolveLeadership` when
+ * the CMS answers without usable members. Both stay empty until the client
+ * approves the content; then each is a flat member list with a `group` value.
+ */
+export const APPROVED_LEADERSHIP: Record<"en" | "ar", AboutLeadership | null> = { en: null, ar: null };
+
 const NONE: AboutLeadership = { heading: null, intro: null, members: [] };
 
 /** The fallback for an authorised Preview, English only; nothing otherwise. */

@@ -1,4 +1,4 @@
-import { previewLeadership } from "@/lib/about-leadership-fallback";
+import { APPROVED_LEADERSHIP, previewLeadership } from "@/lib/about-leadership-fallback";
 import { cache } from "react";
 import {
   getAboutPage,
@@ -72,18 +72,24 @@ export type AboutVision = { heading: string | null; statement: string | null; pi
  * its caption (see the handoff).
  */
 export type AboutCapability = { heading: string | null; intro: string | null; items: AboutFigure[] };
+/** Biography as plain-text blocks, so paragraph and list boundaries survive without any HTML. */
+export type AboutBioBlock = { type: "paragraph"; text: string } | { type: "list"; items: string[] };
+/** CMS grouping value. `ceo` is not a third section: it is the Executive group's centred lead. */
+export type AboutLeadershipRole = "board" | "ceo" | "executive";
 export type AboutMember = {
   name: string;
   role: string | null;
-  bio: string | null;
+  bio: AboutBioBlock[] | null;
+  group?: AboutLeadershipRole;
   photo: AboutImage | null;
   /** The photo is a Figma export that already carries the blue disc and ring (fallback portraits only). */
   composed?: boolean;
 };
-/** Explicit group of the Figma fallback; the CMS contract has no group field and its members are never grouped. */
+/** One labelled box. Built from explicit `group` values only; never inferred from job titles. */
 export type AboutLeadershipGroup = {
   key: "board" | "executive";
-  label: string;
+  /** Set by the Preview fallback; otherwise the component uses the locale label. */
+  label?: string;
   /** Shown centred on its own row above `members` (the CEO). */
   lead?: AboutMember;
   members: AboutMember[];
@@ -93,6 +99,8 @@ export type AboutLeadership = {
   intro: string | null;
   members: AboutMember[];
   groups?: AboutLeadershipGroup[];
+  /** The CMS asked for the whole section to be hidden. */
+  hidden?: boolean;
 };
 export type AboutClosingCta = {
   heading: string | null;
@@ -146,6 +154,82 @@ const paragraphs = (value: string | null | undefined): string[] =>
     .split(/\n+/)
     .map((p) => p.trim())
     .filter(Boolean);
+
+const ENTITIES: Record<string, string> = {
+  nbsp: " ", amp: "&", lt: "<", gt: ">", quot: '"', apos: "'",
+  lsquo: "‘", rsquo: "’", ldquo: "“", rdquo: "”", ndash: "–", mdash: "—", hellip: "…",
+};
+
+/** One pass only, so `&amp;lt;` stays the text `&lt;`. */
+const decodeEntities = (value: string): string =>
+  value.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (match, name: string) => {
+    if (name[0] !== "#") return ENTITIES[name.toLowerCase()] ?? match;
+    const code = /^#x/i.test(name) ? parseInt(name.slice(2), 16) : Number(name.slice(1));
+    return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : match;
+  });
+
+const BLOCK_TAGS = /^(p|div|h[1-6]|blockquote|section|article|table|tr)$/;
+
+/**
+ * Untrusted CMS biography (WYSIWYG HTML or plain text) to plain-text blocks.
+ * No markup survives: the result is only ever rendered as React text. Nested
+ * lists are flattened into their parent list.
+ */
+export function toBiography(value: string | null | undefined): AboutBioBlock[] | null {
+  const source = (value ?? "").replace(/<!--[\s\S]*?-->/g, "").replace(/<(script|style)\b[\s\S]*?<\/\1\s*>/gi, "");
+  // In HTML a source line break is just a space; in plain text it ends the paragraph.
+  const html = /<\/?(p|br|ul|ol|li|div)\b/i.test(source);
+  const blocks: AboutBioBlock[] = [];
+  let buffer = "";
+  let inItem = false;
+  let list: string[] | null = null;
+  const flush = () => {
+    const out = decodeEntities(buffer).replace(/\s+/g, " ").trim();
+    buffer = "";
+    if (!out) return;
+    if (!inItem) {
+      list = null;
+      blocks.push({ type: "paragraph", text: out });
+      return;
+    }
+    if (!list) blocks.push({ type: "list", items: (list = []) });
+    list.push(out);
+  };
+
+  for (const token of source.split(/(<\/?[a-z][^>]*>)/i)) {
+    const tag = /^<(\/?)([a-z][a-z0-9]*)/i.exec(token);
+    if (!tag) {
+      const lines = html ? [token] : token.split(/\r?\n/);
+      lines.forEach((line, i) => {
+        if (i > 0) flush();
+        buffer += line;
+      });
+      continue;
+    }
+    const closing = tag[1] === "/";
+    const name = tag[2].toLowerCase();
+    if (name === "li") {
+      flush();
+      inItem = !closing;
+    } else if (name === "ul" || name === "ol") {
+      flush();
+      inItem = false;
+      list = null;
+    } else if (name === "br" || BLOCK_TAGS.test(name)) {
+      // Inside a list item these only separate words: the item stays one entry.
+      if (inItem) buffer += " ";
+      else flush();
+    }
+  }
+  flush();
+  return blocks.length ? blocks : null;
+}
+
+/** ACF select: WPGraphQL returns a list of choices; a plain string is accepted too. */
+function toLeadershipRole(value: string[] | string | null | undefined): AboutLeadershipRole | null {
+  const v = text(Array.isArray(value) ? value[0] : value)?.toLowerCase();
+  return v === "board" || v === "ceo" || v === "executive" ? v : null;
+}
 
 /** The host `next/image` is configured for (the CMS endpoint's). */
 function cmsHost(): string | null {
@@ -314,10 +398,12 @@ export function toAboutPage(raw: RawAboutLanguage | null | undefined): {
   });
 
   const members: AboutMember[] = [];
+  const ungrouped: number[] = [];
   (lead?.members ?? []).forEach((row, i) => {
     const name = text(row?.name);
     const role = text(row?.role);
-    const bio = plain(row?.bio);
+    const bio = toBiography(row?.bio);
+    const group = toLeadershipRole(row?.group);
     const photo = toImage(row?.photo, `leadership.members[${i}].photo`, issues, name ?? "");
     if (!name && !role && !bio && !photo) return;
     if (!name) {
@@ -327,8 +413,13 @@ export function toAboutPage(raw: RawAboutLanguage | null | undefined): {
     if (!photo && !issues.some((x) => x.field === `leadership.members[${i}].photo`)) {
       issues.push({ field: `leadership.members[${i}].photo`, kind: "missing" });
     }
-    members.push({ name, role, bio, photo });
+    if (!group) ungrouped.push(i);
+    members.push({ name, role, bio, photo, ...(group ? { group } : {}) });
   });
+  // Only a half-grouped list is a content problem; a list with no groups at all is the current contract.
+  if (ungrouped.length < members.length) {
+    ungrouped.forEach((i) => issues.push({ field: `leadership.members[${i}].group`, kind: "missing" }));
+  }
 
   return {
     issues,
@@ -376,7 +467,13 @@ export function toAboutPage(raw: RawAboutLanguage | null | undefined): {
           issues,
         ),
       },
-      leadership: { heading: text(lead?.heading), intro: plain(lead?.intro), members },
+      leadership: {
+        heading: text(lead?.heading),
+        intro: plain(lead?.intro),
+        members,
+        // Anything set other than false / empty hides: an unexpected value must not publish people.
+        ...(lead?.hideSection ? { hidden: true } : {}),
+      },
       closingCta: {
         heading: text(cta?.heading),
         description: plain(cta?.description),
@@ -606,24 +703,48 @@ export function aboutFallback(locale: WpLocale): AboutPageContent {
 export const getAboutPageSafe = cache(async (locale: WpLocale = "en"): Promise<AboutPageResult> => {
   const result = await loadAboutPage(locale);
   const content = withAboutFallback(result.content, aboutFallback(locale));
-  return { ...result, content: { ...content, leadership: withLeadershipPreview(result.content.leadership, locale) } };
+  return { ...result, content: { ...content, leadership: resolveLeadership(result, locale) } };
 });
 
 /**
- * Leadership: CMS first. The Figma people are a Preview-only fallback (lib/about-leadership-fallback.ts),
- * used per field and only when the CMS has no members: CMS members are never mixed with or grouped by
- * the fallback. Outside an authorised Preview this is exactly the CMS content.
+ * Two boxes from explicit `group` values: Board, and Executive with the `ceo`
+ * member as its lead. If anyone lacks a group the list stays as one flat box, so
+ * nobody disappears.
  */
-export function withLeadershipPreview(
-  cms: AboutLeadership,
+function groupLeadership(members: AboutMember[]): Pick<AboutLeadership, "members" | "groups"> {
+  if (members.some((m) => !m.group)) return { members };
+  const board = members.filter((m) => m.group === "board");
+  const [lead, ...otherCeos] = members.filter((m) => m.group === "ceo");
+  const executives = [...otherCeos, ...members.filter((m) => m.group === "executive")];
+  const groups: AboutLeadershipGroup[] = [];
+  if (board.length) groups.push({ key: "board", members: board });
+  if (lead || executives.length) groups.push({ key: "executive", ...(lead ? { lead } : {}), members: executives });
+  return { members: [], groups };
+}
+
+/**
+ * Leadership: one source of people per language, never mixed.
+ * 1. CMS `hideSection`: nothing, whatever fallback exists.
+ * 2. CMS members, when there is at least one usable one.
+ * 3. The approved fallback of the same language (empty until client approval).
+ *    Not used when the CMS request failed: visibility is unknown then, so hidden
+ *    or departed people must not come back.
+ * 4. The Preview-only Figma list (English, never Production). It still applies on a
+ *    CMS failure to keep Demo unchanged; it goes away with the approved content.
+ * Heading and intro fall back per field through the same sources.
+ */
+export function resolveLeadership(
+  { status, content }: Pick<AboutPageResult, "status" | "content">,
   locale: WpLocale,
+  approved: AboutLeadership | null = APPROVED_LEADERSHIP[locale],
   preview: AboutLeadership = previewLeadership(locale),
 ): AboutLeadership {
-  const hasMembers = cms.members.length > 0;
-  return {
-    heading: cms.heading ?? preview.heading,
-    intro: cms.intro ?? preview.intro,
-    members: cms.members,
-    ...(!hasMembers && preview.groups ? { groups: preview.groups } : {}),
-  };
+  const cms = content.leadership;
+  if (cms.hidden) return { heading: null, intro: null, members: [], hidden: true };
+  const fallback = status === "error" ? null : approved;
+  const heading = cms.heading ?? fallback?.heading ?? preview.heading;
+  const intro = cms.intro ?? fallback?.intro ?? preview.intro;
+  const people = cms.members.length ? cms.members : (fallback?.members ?? []);
+  if (people.length) return { heading, intro, ...groupLeadership(people) };
+  return { heading, intro, members: [], ...(preview.groups ? { groups: preview.groups } : {}) };
 }

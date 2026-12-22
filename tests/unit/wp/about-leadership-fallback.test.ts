@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { LEADERSHIP_FALLBACK, previewLeadership } from "@/lib/about-leadership-fallback";
-import { withLeadershipPreview, EMPTY_ABOUT_PAGE } from "@/lib/about-page";
+import { APPROVED_LEADERSHIP, LEADERSHIP_FALLBACK, previewLeadership } from "@/lib/about-leadership-fallback";
+import {
+  EMPTY_ABOUT_PAGE,
+  resolveLeadership,
+  type AboutLeadership,
+  type AboutLeadershipRole,
+  type AboutMember,
+} from "@/lib/about-page";
 import { isPreviewContentAllowed } from "@/lib/preview-content";
 
 const board = LEADERSHIP_FALLBACK.groups![0];
@@ -58,26 +64,108 @@ describe("Preview-only visibility", () => {
   });
 });
 
-describe("withLeadershipPreview (CMS precedence)", () => {
-  const preview = LEADERSHIP_FALLBACK;
-  const cmsMembers = [{ name: "Ann", role: "CEO", bio: null, photo: null }];
+// Fictional people only: no real person's data belongs in test fixtures.
+const person = (name: string, group?: AboutLeadershipRole): AboutMember => ({
+  name,
+  role: "Role",
+  bio: null,
+  photo: null,
+  ...(group ? { group } : {}),
+});
+const people = (groups: (string | undefined)[], prefix = "Cms") =>
+  groups.map((g, i) => person(`${prefix} ${i}`, g as AboutLeadershipRole | undefined));
+const approved = (prefix: string): AboutLeadership => ({
+  heading: `${prefix} heading`,
+  intro: null,
+  members: [person(`${prefix} chair`, "board"), person(`${prefix} chief`, "ceo")],
+});
+const cms = (over: Partial<AboutLeadership> = {}, status: "ok" | "empty" | "error" = "ok") => ({
+  status,
+  content: { ...EMPTY_ABOUT_PAGE, leadership: { ...EMPTY_ABOUT_PAGE.leadership, ...over } },
+});
+const NO_PREVIEW = previewLeadership("en", false);
+const namesOf = (r: AboutLeadership) =>
+  [...r.members, ...(r.groups ?? []).flatMap((g) => [...(g.lead ? [g.lead] : []), ...g.members])].map((m) => m.name);
 
-  it("empty CMS: heading, intro and the explicit groups come from the fallback", () => {
-    const r = withLeadershipPreview(EMPTY_ABOUT_PAGE.leadership, "en", preview);
-    expect(r.heading).toBe("Leadership");
-    expect(r.groups).toHaveLength(2);
-    expect(r.members).toEqual([]);
+describe("resolveLeadership (source selection)", () => {
+  it("ships no approved fallback yet, in either language", () => {
+    expect(APPROVED_LEADERSHIP).toEqual({ en: null, ar: null });
   });
 
-  it("CMS members win: never mixed with, or grouped by, the fallback", () => {
-    const r = withLeadershipPreview({ heading: "CMS", intro: null, members: cmsMembers }, "en", preview);
-    expect(r.members).toEqual(cmsMembers);
+  it("valid CMS members win over every fallback, and lists are never mixed", () => {
+    const r = resolveLeadership(cms({ members: people([undefined]) }), "en", approved("En"), LEADERSHIP_FALLBACK);
+    expect(namesOf(r)).toEqual(["Cms 0"]);
     expect(r.groups).toBeUndefined();
-    expect(r.heading).toBe("CMS");
   });
 
-  it("outside an authorised Preview the result is exactly the CMS content", () => {
-    const none = previewLeadership("en", false);
-    expect(withLeadershipPreview(EMPTY_ABOUT_PAGE.leadership, "en", none)).toEqual({ heading: null, intro: null, members: [] });
+  it.each(["ok", "empty"] as const)("a successful answer (%s) without members uses the approved fallback", (status) => {
+    const r = resolveLeadership(cms({}, status), "en", approved("En"), LEADERSHIP_FALLBACK);
+    expect(namesOf(r)).toEqual(["En chair", "En chief"]);
+    expect(r.heading).toBe("En heading");
+    expect(r.groups?.map((g) => g.key)).toEqual(["board", "executive"]);
+  });
+
+  it("CMS heading wins while the approved people still fill the empty list", () => {
+    const r = resolveLeadership(cms({ heading: "CMS" }), "en", approved("En"), NO_PREVIEW);
+    expect(r.heading).toBe("CMS");
+    expect(namesOf(r)).toEqual(["En chair", "En chief"]);
+  });
+
+  it("each language uses only its own approved fallback", () => {
+    expect(namesOf(resolveLeadership(cms(), "ar", approved("Ar"), previewLeadership("ar", true)))).toEqual(["Ar chair", "Ar chief"]);
+    // No Arabic approval: nobody, never the English people.
+    const r = resolveLeadership(cms(), "ar", null, previewLeadership("ar", true));
+    expect(r).toEqual({ heading: null, intro: null, members: [] });
+  });
+
+  it("no approved fallback and no Preview: exactly the CMS content", () => {
+    const r = resolveLeadership(cms({ heading: "CMS" }), "en", null, NO_PREVIEW);
+    expect(r).toEqual({ heading: "CMS", intro: null, members: [] });
+  });
+
+  it("hideSection hides everything, whatever fallback exists", () => {
+    const r = resolveLeadership(
+      cms({ hidden: true, heading: "CMS", members: people([undefined]) }),
+      "en",
+      approved("En"),
+      LEADERSHIP_FALLBACK,
+    );
+    expect(r).toEqual({ heading: null, intro: null, members: [], hidden: true });
+  });
+
+  it("a CMS failure (visibility unknown) never brings the approved people back", () => {
+    const r = resolveLeadership(cms({}, "error"), "en", approved("En"), NO_PREVIEW);
+    expect(r).toEqual({ heading: null, intro: null, members: [] });
+  });
+
+  it("a CMS failure keeps today's Demo behaviour (Preview list, English only)", () => {
+    expect(resolveLeadership(cms({}, "error"), "en", null, previewLeadership("en", true)).groups).toHaveLength(2);
+    expect(resolveLeadership(cms({}, "error"), "ar", null, previewLeadership("ar", true)).groups).toBeUndefined();
+  });
+});
+
+describe("resolveLeadership (grouping)", () => {
+  const resolve = (members: AboutMember[]) => resolveLeadership(cms({ members }), "en", null, NO_PREVIEW);
+
+  it("builds two boxes; the ceo leads Executive Leadership and is not a third group", () => {
+    const r = resolve(people(["executive", "board", "ceo", "board", "executive"]));
+    expect(r.members).toEqual([]);
+    expect(r.groups?.map((g) => g.key)).toEqual(["board", "executive"]);
+    expect(r.groups![0].members.map((m) => m.name)).toEqual(["Cms 1", "Cms 3"]);
+    expect(r.groups![1].lead?.name).toBe("Cms 2");
+    expect(r.groups![1].members.map((m) => m.name)).toEqual(["Cms 0", "Cms 4"]);
+  });
+
+  it("works without a ceo, and keeps a second ceo among the executives", () => {
+    expect(resolve(people(["executive"])).groups).toEqual([{ key: "executive", members: people(["executive"]) }]);
+    const two = resolve(people(["ceo", "ceo"])).groups![0];
+    expect([two.lead?.name, two.members.map((m) => m.name)]).toEqual(["Cms 0", ["Cms 1"]]);
+  });
+
+  it("stays flat, losing nobody, when any member has no group", () => {
+    const members = people(["board", undefined, "ceo"]);
+    const r = resolve(members);
+    expect(r.groups).toBeUndefined();
+    expect(r.members).toEqual(members);
   });
 });

@@ -671,7 +671,9 @@
       "eyebrow": "العُمنة والمواهب"
     },
     "leadership": {
-      "eyebrow": "مجلس القيادة"
+      "eyebrow": "مجلس القيادة",
+      "boardLabel": "مجلس الإدارة",
+      "executiveLabel": "القيادة التنفيذية"
     },
     "documents": {
       "eyebrow": "وثائق الشركة",

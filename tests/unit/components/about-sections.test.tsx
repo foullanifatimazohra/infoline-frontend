@@ -205,7 +205,7 @@ describe("About › Vision", () => {
 
 describe("About › Leadership", () => {
   const members = [
-    { name: "Ann", role: "CEO", bio: "hidden bio", photo: img("https://cms/a.jpg", "Ann portrait") },
+    { name: "Ann", role: "CEO", bio: [{ type: "paragraph" as const, text: "hidden bio" }], photo: img("https://cms/a.jpg", "Ann portrait") },
     { name: "Bob", role: null, bio: null, photo: null },
   ];
   it("renders each member's portrait, name and role in one box; bio stays out", () => {
@@ -251,6 +251,31 @@ describe("About › Leadership (Figma groups, Preview fallback)", () => {
     const { container } = render(<Leadership data={{ ...data, members: [{ name: "Ann", role: "CEO", bio: null, photo: null }], groups: undefined }} />);
     expect(screen.queryByText("Board of Directors")).toBeNull();
     expect(container.querySelectorAll("svg rect")).toHaveLength(1); // one flat dashed box
+  });
+});
+
+describe("About › Leadership (CMS groups)", () => {
+  const m = (name: string) => ({ name, role: "Role", bio: null, photo: null });
+  const groups = [
+    { key: "board" as const, members: [m("A")] },
+    { key: "executive" as const, members: [m("B")] },
+  ];
+  it("uses the locale labels, and leaves no lead spacing without a ceo", () => {
+    const { container } = render(<Leadership data={{ heading: "H", intro: null, members: [], groups }} />);
+    expect(screen.getByText("[leadership.boardLabel]")).toBeTruthy();
+    expect(screen.getByText("[leadership.executiveLabel]")).toBeTruthy();
+    for (const grid of container.querySelectorAll(".grid")) expect(grid.className).not.toContain("mt-10");
+  });
+  it("keeps the spacing below a ceo, and spaces an executive box that comes first like a first box", () => {
+    const { container } = render(
+      <Leadership data={{ heading: "H", intro: null, members: [], groups: [{ key: "executive", lead: m("C"), members: [m("B")] }] }} />,
+    );
+    expect(container.querySelector(".grid")?.className).toContain("mt-10 lg:mt-20");
+    expect(container.querySelector("svg")?.parentElement?.className).toContain("mt-16");
+  });
+  it("renders nothing when the section is hidden", () => {
+    const { container } = render(<Leadership data={{ heading: null, intro: null, members: [], hidden: true }} />);
+    expect(container.innerHTML).toBe("");
   });
 });
 

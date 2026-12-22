@@ -671,7 +671,9 @@
       "eyebrow": "Omanisation & talent"
     },
     "leadership": {
-      "eyebrow": "Leadership board"
+      "eyebrow": "Leadership board",
+      "boardLabel": "Board of Directors",
+      "executiveLabel": "Executive Leadership"
     },
     "documents": {
       "eyebrow": "Company documents",

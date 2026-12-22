@@ -737,7 +737,16 @@ export type RawAboutLanguage = {
   leadership?: {
     heading?: string | null;
     intro?: string | null;
-    members?: { name?: string | null; role?: string | null; bio?: string | null; photo?: RawAboutMedia }[] | null;
+    members?: {
+      name?: string | null;
+      role?: string | null;
+      bio?: string | null;
+      photo?: RawAboutMedia;
+      /** Not queried until the CMS field exists (Release 2). */
+      group?: string[] | string | null;
+    }[] | null;
+    /** Not queried until the CMS field exists (Release 2). */
+    hideSection?: boolean | null;
   } | null;
   closingCta?: {
     heading?: string | null;

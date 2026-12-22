@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { loadAboutPage, mapAboutPage, toAboutPage } from "@/lib/about-page";
+import { loadAboutPage, mapAboutPage, toAboutPage, toBiography } from "@/lib/about-page";
 import type { RawAboutLanguage, RawAboutPage } from "@/lib/wp/api";
 import { ABOUT_PAGE_FIXTURE } from "../../support/cms-stub/fixtures.mjs";
 import { startCmsStub } from "../../support/cms-stub/harness";
@@ -52,6 +52,19 @@ describe("toAboutPage", () => {
         { field: "leadership.members[2].photo", kind: "missing" },
       ]),
     );
+  });
+
+  it("reads Leadership group and hideSection when the CMS sends them", () => {
+    const row = (name: string, group: string[] | string | null) => ({ name, group, photo: img("/a.jpg") });
+    const { content, issues } = toAboutPage({
+      leadership: { hideSection: true, members: [row("A", ["board"]), row("B", "CEO"), row("C", ["other"])] },
+    });
+    expect(content.leadership.hidden).toBe(true);
+    expect(content.leadership.members.map((m) => m.group)).toEqual(["board", "ceo", undefined]);
+    expect(issues).toEqual([{ field: "leadership.members[2].group", kind: "missing" }]);
+    for (const hideSection of [false, null, undefined]) {
+      expect(toAboutPage({ leadership: { hideSection } }).content.leadership.hidden).toBeUndefined();
+    }
   });
 
   it("treats null groups and empty strings as empty, not as an error", () => {
@@ -174,5 +187,36 @@ describe("against the CMS stub", () => {
       expect(r.status).toBe("empty");
       expect(r.issues).toEqual([]);
     }
+  });
+});
+
+describe("toBiography", () => {
+  const p = (text: string) => ({ type: "paragraph", text });
+
+  it("keeps paragraph and list boundaries from WYSIWYG HTML", () => {
+    const html = "<p>First &amp; second.</p>\n<p>Third<br />line&#8217;s end</p>\n<ul>\n<li>One</li>\n<li><p>Two <strong>bold</strong></p></li>\n</ul><ol><li>Three</li></ol><p>Last</p>";
+    expect(toBiography(html)).toEqual([
+      p("First & second."),
+      p("Third"),
+      p("line’s end"),
+      { type: "list", items: ["One", "Two bold"] },
+      { type: "list", items: ["Three"] },
+      p("Last"),
+    ]);
+  });
+
+  it("splits plain text on line breaks", () => {
+    expect(toBiography("First line\r\n\r\n  Second line ")).toEqual([p("First line"), p("Second line")]);
+  });
+
+  it("treats input as untrusted: no markup or script body survives", () => {
+    const out = toBiography('<p onclick="x()">Hi<script>alert(1)</script><img src=x onerror=alert(1)><!-- note --></p>');
+    expect(out).toEqual([p("Hi")]);
+    // Escaped markup stays literal text (rendered by React as text), decoded once.
+    expect(toBiography("<p>&lt;b&gt; &amp;lt;</p>")).toEqual([p("<b> &lt;")]);
+  });
+
+  it("is null when there is no text", () => {
+    for (const value of [null, undefined, "", "  ", "<p>&nbsp;</p><ul><li></li></ul>"]) expect(toBiography(value)).toBeNull();
   });
 });

@@ -23,7 +23,10 @@ describe("approved statistics content", () => {
     const about = msgs.AboutPage as Record<string, unknown>;
     expect(Object.keys(about).sort()).toEqual(["accountability", "capability", "credentials", "documents", "fallback", "leadership", "meta", "scale", "vision", "whoWeAre"]);
     for (const section of ["whoWeAre", "accountability", "scale", "credentials", "vision", "capability", "leadership"]) {
-      expect(Object.keys(about[section] as object)).toEqual(["eyebrow"]);
+      expect(Object.keys(about[section] as object)).toEqual(
+        // Leadership also carries its two fixed group labels (UI text, not people).
+        section === "leadership" ? ["eyebrow", "boardLabel", "executiveLabel"] : ["eyebrow"],
+      );
     }
     const { fallback, ...labels } = about;
     expect(JSON.stringify(labels)).not.toMatch(/"(stats|badges|board|ceo|executives|paragraphs|points)"/);
