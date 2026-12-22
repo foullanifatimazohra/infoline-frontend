@@ -2,6 +2,8 @@
 
 Audience: PM, Backend, IT/Deployment. Scope: hand-off only. Sections 1-3 and 5-7 describe the original `4515da7` hand-off. The GoDaddy image incident and the `0e5b9b9` deployment are covered in sections 4A and 4B.
 
+**Current Demo release (2026-12-22): `0a7e85e`**, deployed and accepted. See section 4C and [`demo-release-closure-0a7e85e.md`](demo-release-closure-0a7e85e.md). Sections 1-6 are kept as history.
+
 ## 1. Release candidate
 
 | Item | Value |
@@ -190,6 +192,12 @@ These checks read HTML only. They do not show that images are drawn, that icons 
 | 5 | Dashboard redirect warning | IT | Non-blocking; investigate separately |
 | 6 | Government sector icon colour (`#1c97d4` vs brand `#157aac`) | Content / Backend | Cosmetic; re-export the PNG or fix with BE-12 |
 
+### 4C. Demo release `0a7e85e` (DR-5, 2026-12-22)
+
+**Status: `DEMO_RELEASE_DEPLOYED_AND_ACCEPTED`.** Demo now runs `0a7e85ec7d43c6556a31f64e2d588ee327a79782` (Next.js 16.5.3, Node.js 22.24.0) from `infoline-godaddy-0a7e85e.zip`. Production was not changed and needs a separate authorized security upgrade. The image fallback from section 4B remains in use.
+
+Identity, evidence (operator-confirmed and automated kept apart), follow-ups, limitations and rollback are in [`demo-release-closure-0a7e85e.md`](demo-release-closure-0a7e85e.md).
+
 ## 5. Owner / action matrix
 
 | Item | Owner | Action | Depends on |
@@ -205,7 +213,8 @@ These checks read HTML only. They do not show that images are drawn, that icons 
 | Canonical domain | PM / IT | Decide and configure DNS | - |
 | GoDaddy image handling | IT | Done: `0e5b9b9` deployed with the fallback (section 4B). Track the GoDaddy ticket | GoDaddy support |
 | GoDaddy GitHub integration | IT | Reconnect separately; check branch, auto-deploy and `.env.production` first (section 4B) | IT decision |
-| Demo deploy of `4515da7` | IT | Build with section 3A env, guard ON, record SHA | PM scope approval |
+| Demo deploy | IT | Done: `0a7e85e` deployed and accepted (section 4C) | - |
+| Production security upgrade | PM / IT | Authorize and deploy separately | Authorization |
 | Final form E2E authorization | PM + Backend | Written go-ahead for real submissions | Turnstile steps 1-4 |
 | Env var correctness, final E2E run, fixes | Frontend | Support IT; re-run validation on release SHA | - |
 
@@ -236,7 +245,9 @@ Demo is **review-ready** after gates 1-5 with submissions disabled. **Production
 
 ## 8. Unresolved items
 
-- GoDaddy image recovery is closed with follow-ups (section 4B): Demo and Production run `0e5b9b9`. Still open: the GoDaddy ticket, optimization off on GoDaddy, the disconnected GitHub integration, BE-12 CORS, and the dashboard redirect warning.
+- GoDaddy image recovery is closed with follow-ups (section 4B). Demo now runs `0a7e85e` (section 4C); Production was last deployed with `0e5b9b9`.
+- Open items from the `0a7e85e` release are listed in [`demo-release-closure-0a7e85e.md`](demo-release-closure-0a7e85e.md).
+- Still open from `0e5b9b9`: the GoDaddy ticket, optimization off on GoDaddy, the disconnected GitHub integration, BE-12 CORS, and the dashboard redirect warning.
 - Canonical domain undecided.
 - Turnstile keys, domain approval, backend enforcement and rejection payload unconfirmed.
 - No real form submission or email delivery has been verified.
