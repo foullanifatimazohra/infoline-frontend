@@ -103,6 +103,24 @@ Confirmed by the existing Demo. The Personal Preview renders the same CMS share 
 
 No deployment configuration was changed.
 
+### 4A. Update (IMG-1 / IMG-2, 2026-12-22): GoDaddy edge rejects `?url=`, temporary fallback
+
+The current failure is different from the 400 above. On GoDaddy (Demo and Production) any request with a lowercase `url` query parameter returns a plain-text `404 page not found` before it reaches Next.js (`/en?url=x` → 404, `/en?URL=x` → 200). The same build answers 200 locally and on Vercel. Root cause is on the hosting side (GoDaddy ticket open); no frontend regression was found.
+
+The hypothesis about `NEXT_PUBLIC_WPGRAPHQL_ENDPOINT` is now confirmed as a separate requirement: `next start` re-reads `next.config.ts`, so the optimizer's CMS allowlist comes from the endpoint present at **runtime**. Without it the optimizer answers 400 `"url" parameter is not allowed`. Keep the endpoint set at build **and** runtime.
+
+**Temporary fallback: `NEXT_IMAGE_UNOPTIMIZED=1` (build-time, GoDaddy only).**
+
+- Exactly `1` sets `images.unoptimized`; `next/image` then emits the original URLs (`/assets/...`, `https://<cms>/wp-content/uploads/...`) and the page makes no `/_next/image` requests. Unset or any other value keeps the optimizer. The CMS allowlist and other image settings are unchanged.
+- It is read when `next build` runs and baked into the bundles. Setting it only at runtime (for example as a GoDaddy Secret that is not exposed to the build) has **no effect**.
+- Supported activation that does not depend on the dashboard: a file named `.env.production` that contains only `NEXT_IMAGE_UNOPTIMIZED=1`, at the root of the deployment repository. Next loads it automatically for `next build` and ignores it for `next dev`. It is not a secret. The repo's `.gitignore` ignores `.env*`, so it must be added with `git add -f .env.production`. Do not add it to the source repository, or Vercel would pick it up too.
+- Verify the build: the build log shows `- Environments: .env.production` before `Running next.config.ts`. Verify the site: page source of `/en` has `src="/assets/...` and no `/_next/image?url=`.
+- **Activation on GoDaddy is still pending:** validated locally only. Confirm on the Demo with both checks above before treating it as done.
+- CMS icons (`components/ui/cms-icon`): in this mode a cross-origin raster icon is drawn as a plain `<img>` instead of a CSS mask, because the CMS sends no CORS header (BE-12). The PNGs are already brand blue, so they look the same. The Government sector icon file is `#1c97d4` where the mask painted `#157aac`. SVG CMS icons would still need BE-12. Optimized mode is unchanged.
+- About hero now uses `/assets/about/hero-muscat.webp`: 401 KB, same 2880×2027 cut-out with transparency, made from the original PNG (which is kept). The opaque `hero-muscat.jpg` is not equivalent, because it would cover the hero video.
+- Other images are served at original size. `/en` on mobile is about 1.8 MB of images over the full page.
+- Rollback: delete `.env.production` (or the variable) and rebuild. Optimization returns with no code change.
+
 ## 5. Owner / action matrix
 
 | Item | Owner | Action | Depends on |

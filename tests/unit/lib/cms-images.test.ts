@@ -18,6 +18,31 @@ describe("cmsImageConfig", () => {
     expect(cmsImageConfig({ NEXT_PUBLIC_WPGRAPHQL_ENDPOINT: "not a url" })).toEqual({ remotePatterns: [] });
   });
 
+  describe("NEXT_IMAGE_UNOPTIMIZED (GoDaddy build-time fallback)", () => {
+    const CMS = { NEXT_PUBLIC_WPGRAPHQL_ENDPOINT: "https://cms.example.com/graphql" };
+
+    it("keeps the optimizer when the flag is unset", () => {
+      expect(cmsImageConfig(CMS)).not.toHaveProperty("unoptimized");
+      expect(cmsImageConfig({})).not.toHaveProperty("unoptimized");
+    });
+
+    it("keeps the optimizer for any value other than exactly 1", () => {
+      for (const value of ["", "0", "true", "yes", " 1"]) {
+        expect(cmsImageConfig({ ...CMS, NEXT_IMAGE_UNOPTIMIZED: value })).not.toHaveProperty("unoptimized");
+      }
+    });
+
+    it("disables optimization when set to 1 and preserves the remote allow-list", () => {
+      expect(cmsImageConfig({ ...CMS, NEXT_IMAGE_UNOPTIMIZED: "1" })).toEqual({
+        remotePatterns: [{ protocol: "https", hostname: "cms.example.com" }],
+        unoptimized: true,
+      });
+      expect(cmsImageConfig({ NEXT_IMAGE_UNOPTIMIZED: "1" })).toEqual({ remotePatterns: [], unoptimized: true });
+      // loopback protection is unaffected by the flag
+      expect(cmsImageConfig({ ...CMS, NEXT_IMAGE_UNOPTIMIZED: "1", CMS_ISOLATED: "1" }).dangerouslyAllowLocalIP).toBeUndefined();
+    });
+  });
+
   it("permits local-IP upstream images only for an isolated loopback endpoint", () => {
     expect(cmsImageConfig({ NEXT_PUBLIC_WPGRAPHQL_ENDPOINT: STUB, CMS_ISOLATED: "1" }).dangerouslyAllowLocalIP).toBe(true);
     // no isolation flag: a production-style build keeps the protection

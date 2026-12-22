@@ -52,7 +52,7 @@ export default function Hero({ data }: { data: AboutHero }) {
           speed={0.04}
         >
           <Image
-            src="/assets/about/hero-muscat.png"
+            src="/assets/about/hero-muscat.webp"
             alt=""
             fill
             priority
