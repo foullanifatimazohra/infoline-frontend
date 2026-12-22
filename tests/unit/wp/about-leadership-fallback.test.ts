@@ -95,7 +95,7 @@ describe("resolveLeadership (source selection)", () => {
   it("valid CMS members win over every fallback, and lists are never mixed", () => {
     const r = resolveLeadership(cms({ members: people([undefined]) }), "en", approved("En"), LEADERSHIP_FALLBACK);
     expect(namesOf(r)).toEqual(["Cms 0"]);
-    expect(r.groups).toBeUndefined();
+    expect(r.groups?.map((g) => g.key)).toEqual(["executive"]);
   });
 
   it.each(["ok", "empty"] as const)("a successful answer (%s) without members uses the approved fallback", (status) => {
@@ -162,10 +162,15 @@ describe("resolveLeadership (grouping)", () => {
     expect([two.lead?.name, two.members.map((m) => m.name)]).toEqual(["Cms 0", ["Cms 1"]]);
   });
 
-  it("stays flat, losing nobody, when any member has no group", () => {
-    const members = people(["board", undefined, "ceo"]);
-    const r = resolve(members);
-    expect(r.groups).toBeUndefined();
-    expect(r.members).toEqual(members);
+  it("infers a missing group from the role, and lets an explicit group win", () => {
+    const r = resolve([
+      { ...person("explicit exec"), role: "Chairman", group: "executive" },
+      { ...person("inferred board"), role: "Board Member" },
+      { ...person("explicit board"), role: "CEO", group: "board" },
+      { ...person("inferred ceo"), role: "CEO" },
+    ]);
+    expect(r.members).toEqual([]);
+    expect(r.groups![0].members.map((m) => m.name)).toEqual(["inferred board", "explicit board"]);
+    expect([r.groups![1].lead?.name, r.groups![1].members.map((m) => m.name)]).toEqual(["inferred ceo", ["explicit exec"]]);
   });
 });

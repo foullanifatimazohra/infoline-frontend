@@ -12,8 +12,8 @@ import { isPreviewContentAllowed } from "@/lib/preview-content";
  * through `previewLeadership`, which is closed on Production and on unknown
  * environments (lib/preview-content.ts). English only: Figma has no Arabic.
  *
- * Grouping is explicit here (the CMS contract still has no group field). It is
- * never inferred for CMS records.
+ * Grouping is written out here. CMS records are grouped by `resolveLeadership`
+ * (explicit `group`, else the role).
  */
 const portrait = (slug: string, name: string): AboutMember["photo"] => ({
   // 157x172 Figma export of the portrait group: blue disc, ring and cut-out already composed.

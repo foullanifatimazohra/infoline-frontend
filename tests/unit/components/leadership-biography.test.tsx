@@ -124,3 +124,12 @@ describe("Leadership portraits", () => {
     expect(container.querySelector("span.rounded-full")).toBeNull();
   });
 });
+
+describe("Leadership groups", () => {
+  it("leaves no empty row under a CEO who is alone in the box", () => {
+    const groups = [{ key: "executive" as const, lead: person(), members: [] }];
+    const { container } = render(<Leadership data={{ heading: "H", intro: null, members: [], groups }} />);
+    expect(container.querySelector("[data-leadership-row]")).toBeNull();
+    expect(trigger()).toBeTruthy();
+  });
+});

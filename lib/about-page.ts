@@ -74,7 +74,7 @@ export type AboutVision = { heading: string | null; statement: string | null; pi
 export type AboutCapability = { heading: string | null; intro: string | null; items: AboutFigure[] };
 /** Biography as plain-text blocks, so paragraph and list boundaries survive without any HTML. */
 export type AboutBioBlock = { type: "paragraph"; text: string } | { type: "list"; items: string[] };
-/** CMS grouping value. `ceo` is not a third section: it is the Executive group's centred lead. */
+/** Grouping value, explicit from the CMS or inferred from the role. `ceo` is not a third section: it is the Executive group's centred lead. */
 export type AboutLeadershipRole = "board" | "ceo" | "executive";
 export type AboutMember = {
   name: string;
@@ -91,7 +91,7 @@ export type AboutMember = {
    */
   cutout?: boolean;
 };
-/** One labelled box. Built from explicit `group` values only; never inferred from job titles. */
+/** One labelled box. A presentation layout, not a record of governance appointments. */
 export type AboutLeadershipGroup = {
   key: "board" | "executive";
   /** Set by the Preview fallback; otherwise the component uses the locale label. */
@@ -130,7 +130,7 @@ export type AboutPageContent = {
 export type AboutPageIssue = {
   /** Contract path in the English group naming, e.g. `closingCta.primaryUrl`, `leadership.members[2].photo`. */
   field: string;
-  kind: "missing" | "invalid-url" | "invalid-image" | "invalid-video";
+  kind: "missing" | "invalid-url" | "invalid-image" | "invalid-video" | "duplicate-ceo";
 };
 
 export type AboutPageResult = {
@@ -235,6 +235,51 @@ export function toBiography(value: string | null | undefined): AboutBioBlock[] |
 function toLeadershipRole(value: string[] | string | null | undefined): AboutLeadershipRole | null {
   const v = text(Array.isArray(value) ? value[0] : value)?.toLowerCase();
   return v === "board" || v === "ceo" || v === "executive" ? v : null;
+}
+
+/**
+ * Comparison form of a role title, for classification only (the displayed role is
+ * never changed). Case, spacing and punctuation are ignored; Arabic diacritics,
+ * tatweel and Alef variants are unified.
+ */
+function normalizeRole(role: string | null): string {
+  return (role ?? "")
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[\u064B-\u065F\u0670\u0640]|\p{Cf}/gu, "")
+    .replace(/[\u0622\u0623\u0625\u0671]/g, "\u0627")
+    .replace(/\./g, "")
+    .replace(/[\p{P}\s]+/gu, " ")
+    .trim();
+}
+
+/*
+ * Whole titles only, never substrings: "Chief Strategist, CEO Office", "Deputy CEO"
+ * or "Finance Director" must not match.
+ */
+const titles = (...roles: string[]) => new Set(roles.map(normalizeRole));
+const CHAIR_TITLES = titles(
+  "Chairman", "Chairperson", "Chair of the Board", "Board Chairman",
+  "رئيس مجلس الإدارة", "رئيسة مجلس الإدارة",
+);
+const BOARD_TITLES = titles(
+  "Board Member", "Member of the Board", "Board Director", "Vice Chairman", "Vice Chairperson",
+  "عضو مجلس الإدارة", "عضوة مجلس الإدارة", "نائب رئيس مجلس الإدارة", "نائبة رئيس مجلس الإدارة",
+);
+const CEO_TITLES = titles(
+  "CEO", "Chief Executive Officer",
+  "الرئيس التنفيذي", "رئيس تنفيذي", "الرئيسة التنفيذية", "رئيسة تنفيذية",
+);
+
+/**
+ * A valid CMS `group` wins; otherwise the role decides. Unknown and empty roles go
+ * to the executive group (a layout default, not verified membership).
+ */
+function leadershipGroupOf({ group, role }: Pick<AboutMember, "group" | "role">): AboutLeadershipRole {
+  if (group) return group;
+  const title = normalizeRole(role);
+  if (CHAIR_TITLES.has(title) || BOARD_TITLES.has(title)) return "board";
+  return CEO_TITLES.has(title) ? "ceo" : "executive";
 }
 
 /** The host `next/image` is configured for (the CMS endpoint's). */
@@ -405,6 +450,7 @@ export function toAboutPage(raw: RawAboutLanguage | null | undefined): {
 
   const members: AboutMember[] = [];
   const ungrouped: number[] = [];
+  const rows = new Map<AboutMember, number>();
   (lead?.members ?? []).forEach((row, i) => {
     const name = text(row?.name);
     const role = text(row?.role);
@@ -420,12 +466,19 @@ export function toAboutPage(raw: RawAboutLanguage | null | undefined): {
       issues.push({ field: `leadership.members[${i}].photo`, kind: "missing" });
     }
     if (!group) ungrouped.push(i);
-    members.push({ name, role, bio, photo, ...(group ? { group } : {}) });
+    const member: AboutMember = { name, role, bio, photo, ...(group ? { group } : {}) };
+    rows.set(member, i);
+    members.push(member);
   });
   // Only a half-grouped list is a content problem; a list with no groups at all is the current contract.
   if (ungrouped.length < members.length) {
     ungrouped.forEach((i) => issues.push({ field: `leadership.members[${i}].group`, kind: "missing" }));
   }
+  // The first CEO takes the dedicated row; any other is shown with the executives and reported.
+  members
+    .filter((m) => leadershipGroupOf(m) === "ceo")
+    .slice(1)
+    .forEach((m) => issues.push({ field: `leadership.members[${rows.get(m)}].group`, kind: "duplicate-ceo" }));
 
   return {
     issues,
@@ -713,15 +766,15 @@ export const getAboutPageSafe = cache(async (locale: WpLocale = "en"): Promise<A
 });
 
 /**
- * Two boxes from explicit `group` values: Board, and Executive with the `ceo`
- * member as its lead. If anyone lacks a group the list stays as one flat box, so
- * nobody disappears.
+ * Two boxes: Board (chair first, then source order) and Executive, with the first
+ * CEO as its lead and everyone else in source order. Each member is placed on
+ * their own (explicit group, else role); nobody is dropped or repeated.
  */
 function groupLeadership(members: AboutMember[]): Pick<AboutLeadership, "members" | "groups"> {
-  if (members.some((m) => !m.group)) return { members };
-  const board = members.filter((m) => m.group === "board");
-  const [lead, ...otherCeos] = members.filter((m) => m.group === "ceo");
-  const executives = [...otherCeos, ...members.filter((m) => m.group === "executive")];
+  const isChair = (m: AboutMember) => Number(CHAIR_TITLES.has(normalizeRole(m.role)));
+  const board = members.filter((m) => leadershipGroupOf(m) === "board").sort((a, b) => isChair(b) - isChair(a));
+  const lead = members.find((m) => leadershipGroupOf(m) === "ceo");
+  const executives = members.filter((m) => m !== lead && leadershipGroupOf(m) !== "board");
   const groups: AboutLeadershipGroup[] = [];
   if (board.length) groups.push({ key: "board", members: board });
   if (lead || executives.length) groups.push({ key: "executive", ...(lead ? { lead } : {}), members: executives });

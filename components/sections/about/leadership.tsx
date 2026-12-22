@@ -142,9 +142,9 @@ function DashedSection({
  * the eyebrow and group labels are fixed UI labels. Each member shows a portrait, name
  * and role, plus "View biography" when there is a biography (biography-dialog.tsx).
  *
- * `data.groups` (explicit group values, or the Preview fallback) renders the two labelled
- * boxes. `data.members` (no usable grouping) renders one unlabelled box in CMS order.
- * Source selection is `resolveLeadership` (lib/about-page.ts).
+ * `data.groups` renders the two labelled boxes (what the resolver returns for any
+ * people). `data.members` renders one unlabelled box in the given order.
+ * Source selection and grouping are `resolveLeadership` (lib/about-page.ts).
  */
 /**
  * Grouped layout of the Figma fallback (Board 636:23321, Executive 636:23413 / 636:23372):
@@ -167,22 +167,24 @@ function GroupBox({ group, label, first }: { group: AboutLeadershipGroup; label:
           </div>
         )}
         {/* Flex, not grid, so an incomplete row is centred; the column widths are the grid's. */}
-        <div
-          data-leadership-row
-          className={`mx-auto flex flex-wrap justify-center gap-x-5 gap-y-10 ${
-            executive ? "lg:max-w-[896px]" : "lg:max-w-[1125px]"
-          } ${group.lead ? "mt-10 lg:mt-20" : ""}`}
-        >
-          {group.members.map((member, i) => (
-            <PersonCard
-              key={`${i}-${member.name}`}
-              member={member}
-              className={`w-[calc((100%-20px)/2)] sm:w-[calc((100%-40px)/3)] ${
-                executive ? "lg:w-[calc((100%-60px)/4)]" : "lg:w-[calc((100%-80px)/5)]"
-              }`}
-            />
-          ))}
-        </div>
+        {group.members.length > 0 && (
+          <div
+            data-leadership-row
+            className={`mx-auto flex flex-wrap justify-center gap-x-5 gap-y-10 ${
+              executive ? "lg:max-w-[896px]" : "lg:max-w-[1125px]"
+            } ${group.lead ? "mt-10 lg:mt-20" : ""}`}
+          >
+            {group.members.map((member, i) => (
+              <PersonCard
+                key={`${i}-${member.name}`}
+                member={member}
+                className={`w-[calc((100%-20px)/2)] sm:w-[calc((100%-40px)/3)] ${
+                  executive ? "lg:w-[calc((100%-60px)/4)]" : "lg:w-[calc((100%-80px)/5)]"
+                }`}
+              />
+            ))}
+          </div>
+        )}
       </Stagger>
     </DashedSection>
   );

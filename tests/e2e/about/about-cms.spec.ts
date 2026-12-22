@@ -95,7 +95,7 @@ for (const motion of ["reduce", "no-preference"] as const) {
           await expect(cap.getByText(cms.capability.intro!, { exact: true })).toBeVisible();
           await expect(cap.locator("dt")).toHaveText(cms.capability.items!.map((i) => i.description!));
 
-          // Leadership: every member's name and role with a portrait, in one box.
+          // Leadership: the CMS sends no group, so the role places each member in one of two boxes.
           const lead = sectionWith(page, 2, cms.leadership.heading!);
           await lead.scrollIntoViewIfNeeded();
           await expect(lead.getByText(cms.leadership.intro!, { exact: true })).toBeVisible();
@@ -105,7 +105,14 @@ for (const motion of ["reduce", "no-preference"] as const) {
             await expect(lead.getByText(m.name!, { exact: true })).toBeVisible();
             await expect(lead.getByText(m.role!, { exact: true }).first()).toBeVisible();
           }
-          await expect(lead.locator("svg rect")).toHaveCount(1);
+          await expect(lead.locator("svg rect")).toHaveCount(2);
+          await expect(lead.getByText(label.leadership.boardLabel, { exact: true })).toBeVisible();
+          await expect(lead.getByText(label.leadership.executiveLabel, { exact: true })).toBeVisible();
+          // Board of five; then the CEO (6th) alone above the four executives, including the
+          // "CEO Office" strategist who must not take the CEO's place.
+          const rows = lead.locator("[data-leadership-row]");
+          await expect(rows.nth(0).locator("p.font-bold")).toHaveText(members.slice(0, 5).map((m) => m.name!));
+          await expect(rows.nth(1).locator("p.font-bold")).toHaveText(members.slice(6).map((m) => m.name!));
 
           // Closing CTA: copy and both buttons, localised internal routes.
           const band = sectionWith(page, 3, cms.closingCta.heading!);
