@@ -333,7 +333,7 @@ Every item below uses an **existing** contract or an existing locale-file string
 
 | ID | Pri | Type | Action | Blocked by |
 |----|-----|------|--------|------------|
-| FE-01 | RESOLVED | Was verified defect | Solutions CMS icons were invisible (CSS mask + no CORS). `08eb04d` adds `CmsIcon`, which resolves the URL through the same-origin `next/image` optimizer; resolved for the PNG icons now in use. **Conditional dependency:** SVG icons are not optimized by Next, keep the original URL and need CORS (BE-12, P3). The fix also relies on the image optimizer working on the target host (see IT-06; the Company Demo optimizer currently returns 400) | resolved |
+| FE-01 | RESOLVED | Was verified defect | Solutions CMS icons were invisible (CSS mask + no CORS). `08eb04d` adds `CmsIcon`, which resolves the URL through the same-origin `next/image` optimizer; resolved for the PNG icons now in use. **Conditional dependency:** SVG icons are not optimized by Next, keep the original URL and need CORS (BE-12, P3). The fix relies on the image optimizer, except on GoDaddy builds with `NEXT_IMAGE_UNOPTIMIZED=1`, where raster CMS icons render as a plain `<img>` (`0e5b9b9`; see IT-06) | resolved |
 | FE-02 | RESOLVED | Was verified defect | Industries rail clipping from 8 records. `08eb04d` narrows closed pills (108 to 56px) to keep the open card at its approved 488px, then scrolls horizontally beyond that; geometry unchanged up to 7 records, no record cap. Resolved for the validated layouts and counts (EN/AR, 1440/390). Designer review of the large-count scrolling is **open (DS-10)**; not labelled design-approved | DS-10 |
 | FE-03 | RESOLVED | Follow-up | All delivered contracts (BE-01…06, BE-08…11, BE-15) are wired (Slices 10–15); remaining wiring waits on BE-07, BE-12…14, BE-16 and PM-04 | resolved |
 | FE-13 | P2 | Decision | No `h1` on About, Solutions and Case Studies while the CMS headline is empty or the CMS errors (documented no-fallback behaviour; accessibility and SEO risk on a build reading today's live CMS). Accept until content lands, or add a minimal accessible fallback heading | PM / Designer |
@@ -379,7 +379,7 @@ Parity classes: **Figma parity verified** (a Figma-diff spec exists in `tests/vi
 | IT-03 | P0 | Turnstile: obtain keys, approve the domain, follow the activation order (frontend key deployed before backend enforcement) |
 | IT-04 | P0 | Authorize email delivery recipients and confirm delivery |
 | IT-05 | P0 | Authorized end-to-end submission per form (Contact, Service/Project, Vendor); record entry stored and email result. Not done |
-| IT-06 | P1 | Company Demo `/_next/image` returns 400 (root cause unknown; checks listed in the Demo handoff §4); CMS icons now depend on this optimizer (FE-01); CORS on media (BE-12) is needed only for SVG icons |
+| IT-06 | P1 | **Mitigated.** GoDaddy edge returns 404 for any lowercase `url` query parameter, which breaks `/_next/image`. Mitigated on Demo and Production on 2026-12-22 by deploying `0e5b9b9` with `NEXT_IMAGE_UNOPTIMIZED=1` (manual ZIP upload). Open: the GoDaddy ticket, optimization off on GoDaddy, the disconnected GitHub integration, and the dashboard redirect warning. CORS on media (BE-12) is still needed for SVG icons. Details: Demo handoff §4A–4B |
 | IT-07 | P1 | Canonical domain and `NEXT_PUBLIC_SITE_URL`; `CMS_ISOLATED` unset on Demo/Production |
 | IT-08 | P1 | Keep `NEXT_PUBLIC_DISABLE_FORM_SUBMISSIONS=true` until IT-03..IT-05 complete |
 | IT-09 | P2 | Optional on-demand revalidation webhook from WordPress (currently up to 5 min stale) |
