@@ -63,14 +63,16 @@ const wordVariants = (
 });
 
 // The clip window. `overflow: hidden` hides the word until it rises into place;
-// the padding/negative-margin pair gives descenders (g, y, p) room so they are
-// not shaved off by the mask.
+// each padding is cancelled by an equal negative margin, so layout is unchanged
+// while the window stays larger than the glyphs: bottom for descenders (g, y, p, ي),
+// top for Arabic marks above the line (the tanween in عادةً), sides for tails
+// that reach past the word's advance width (the final ر in عبر).
 const clipStyle: CSSProperties = {
   display: "inline-block",
   overflow: "hidden",
   verticalAlign: "top",
-  paddingBottom: "0.16em",
-  marginBottom: "-0.16em",
+  padding: "0.3em 0.12em 0.25em",
+  margin: "-0.3em -0.12em -0.25em",
 };
 
 const innerStyle: CSSProperties = {

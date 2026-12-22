@@ -24,6 +24,53 @@ const settled = (words: Locator) =>
     }),
   );
 
+/** How far (px) any word's ink reaches past its clip window. */
+const clippedInk = (words: Locator) =>
+  words.evaluateAll((els) => {
+    const ctx = document.createElement("canvas").getContext("2d")!;
+    return els.flatMap((el) => {
+      const cs = getComputedStyle(el);
+      ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      ctx.direction = cs.direction as CanvasDirection;
+      ctx.textAlign = "left";
+      const ink = ctx.measureText(el.textContent!);
+      const word = el.getBoundingClientRect();
+      const clip = el.parentElement!.getBoundingClientRect();
+      const probe = document.createElement("i");
+      probe.style.cssText = "display:inline-block;width:0;height:0";
+      el.prepend(probe);
+      const baseline = probe.getBoundingClientRect().top;
+      probe.remove();
+      const over = Math.max(
+        clip.top - (baseline - ink.actualBoundingBoxAscent),
+        baseline + ink.actualBoundingBoxDescent - clip.bottom,
+        clip.left - (word.left - ink.actualBoundingBoxLeft),
+        word.left + ink.actualBoundingBoxRight - clip.right,
+      );
+      return over > 0.5 ? [`${el.textContent} ${over.toFixed(1)}px`] : [];
+    });
+  });
+
+// Arabic marks above the line and letter tails were cut by the mask.
+for (const path of ["about", "solutions", "industries"]) {
+  for (const width of [1440, 320]) {
+    test(`ar / ${width}: /${path} MaskText never clips a glyph`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await setMotionPreference(page, "reduce");
+      await page.goto(`/ar/${path}`);
+      await waitForHydration(page);
+      await page.evaluate(() => document.fonts.ready);
+      const words = page.locator("main").locator(WORDS);
+      await expect(words.first()).toBeAttached();
+      for (const h of await page.locator("main h1, main h2").filter({ has: page.locator(WORDS) }).all()) {
+        await scrollElementTo(page, h, 200);
+        await expect(h.locator(WORDS).first()).toHaveCSS("opacity", "1");
+        expect(await clippedInk(h.locator(WORDS))).toEqual([]);
+      }
+    });
+  }
+}
+
 const viewports = [
   { name: "desktop", width: 1440, height: 900 },
   { name: "mobile", width: 390, height: 844 },
