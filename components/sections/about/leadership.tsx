@@ -1,15 +1,25 @@
 import { useTranslations } from "next-intl";
 import Image from "next/image";
+import BiographyDialog from "@/components/sections/about/biography-dialog";
 import { Eyebrow } from "@/components/sections/home-1/shared";
 import { MaskText, Stagger, StaggerItem } from "@/components/ui/motion";
 import type { AboutLeadership, AboutLeadershipGroup, AboutMember } from "@/lib/about-page";
 
+/** The design's 157×172 card; on phones it shrinks with a narrow column and keeps its proportions. */
+const FRAME = "relative aspect-[157/172] w-[157px] max-w-full sm:max-w-[none]";
+/** The 1px #ABD7ED ring (146px) and the blue disc (133px), at Figma's offsets. min() keeps the
+ * exact pixels at full size (percentages alone round to a different 1/64px) and scales below it. */
+const RING =
+  "absolute left-[min(5.5px,3.51%)] top-[min(16.27px,9.47%)] aspect-square w-[min(146px,93%)] rounded-full border border-[#ABD7ED]";
+const DISC =
+  "absolute left-[min(12px,7.65%)] top-[min(22.55px,13.12%)] aspect-square w-[min(133px,84.72%)] rounded-full bg-brandblue-500";
+
 /**
- * One CMS portrait inside the design's frame. The approved portraits are SVGs that
- * already carry the blue disc (133px) and the 1px #ABD7ED ring (146px) of the
- * 157×172 Figma card (e.g. I1.svg). A CMS photo is a plain image, so the same disc
- * and ring are drawn here at the same offsets and the photo is cropped to the disc.
- * A member without a (usable) photo keeps the disc and ring.
+ * One portrait inside the design's frame. A CMS photo is a plain image, so the disc
+ * and ring are drawn here and the photo is cropped to the disc. A verified
+ * transparent cut-out (`member.cutout`) instead rises above the disc and follows
+ * its lower curve, like the approved artwork. A member without a (usable) photo
+ * keeps the disc and ring.
  */
 function Portrait({ member }: { member: AboutMember }) {
   // Figma fallback portraits are exports of the whole portrait group (disc, ring and
@@ -21,35 +31,68 @@ function Portrait({ member }: { member: AboutMember }) {
         alt={member.photo.alt || member.name}
         width={157}
         height={172}
-        className="h-[172px] w-[157px]"
+        className="h-auto w-[157px] max-w-full sm:max-w-[none]"
       />
     );
   }
+  const alt = member.photo?.alt || member.name;
   return (
-    <div aria-hidden={member.photo ? undefined : true} className="relative h-[172px] w-[157px]">
-      <span className="absolute left-[5.5px] top-[16.27px] size-[146px] rounded-full border border-[#ABD7ED]" />
-      <span className="absolute left-3 top-[22.55px] size-[133px] overflow-hidden rounded-full bg-brandblue-500">
-        {member.photo && (
-          <Image
-            src={member.photo.src}
-            alt={member.photo.alt || member.name}
-            width={133}
-            height={133}
-            className="size-full object-cover"
-          />
-        )}
-      </span>
+    <div aria-hidden={member.photo ? undefined : true} className={FRAME}>
+      <span className={RING} />
+      {member.photo && member.cutout ? (
+        <>
+          <span className={DISC} />
+          {/* Straight sides above the disc's centre line, the disc's curve below it. */}
+          <span className="absolute left-[7.64331%] top-0 h-[90.43605%] w-[84.71338%] overflow-hidden rounded-b-[50%_42.7515%]">
+            <Image
+              src={member.photo.src}
+              alt={alt}
+              width={157}
+              height={172}
+              className="absolute left-[-9.02256%] top-0 h-[110.57538%] w-[118.04511%] max-w-[none]"
+            />
+          </span>
+        </>
+      ) : (
+        <span className={`${DISC} overflow-hidden`}>
+          {member.photo && (
+            <Image src={member.photo.src} alt={alt} width={133} height={133} className="size-full object-cover" />
+          )}
+        </span>
+      )}
     </div>
   );
 }
 
-function PersonCard({ member }: { member: AboutMember }) {
+function PersonCard({ member, className = "" }: { member: AboutMember; className?: string }) {
+  const t = useTranslations("AboutPage");
+  const bio = member.bio?.length ? member.bio : null;
   return (
-    <StaggerItem className="flex flex-col items-center text-center">
+    <StaggerItem
+      className={`relative flex flex-col items-center text-center ${className} ${
+        bio
+          ? "rounded-2xl has-[[data-bio-trigger]:focus-visible]:outline-2 has-[[data-bio-trigger]:focus-visible]:outline-offset-4 has-[[data-bio-trigger]:focus-visible]:outline-brandblue-600"
+          : ""
+      }`}
+    >
       <Portrait member={member} />
       <p className="mt-3 text-[14px] leading-5 font-bold text-slate-900">{member.name}</p>
       {member.role && (
         <p className="mt-1.5 max-w-[209px] text-[13px] leading-5 text-brandblue-600">{member.role}</p>
+      )}
+      {bio && (
+        <BiographyDialog
+          name={member.name}
+          role={member.role}
+          bio={bio}
+          portrait={<Portrait member={member} />}
+          labels={{
+            trigger: t("leadership.viewBiography"),
+            triggerFor: t("leadership.viewBiographyOf", { name: member.name }),
+            close: t("leadership.close"),
+            biography: t("leadership.biography"),
+          }}
+        />
       )}
     </StaggerItem>
   );
@@ -85,7 +128,7 @@ function DashedSection({
         />
       </svg>
       {label && (
-        <span className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap bg-white px-2 py-2.5 text-[13px] leading-4 font-medium uppercase tracking-[1.5px] text-slate-400">
+        <span className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap bg-white px-2 py-2.5 text-[13px] leading-4 font-medium uppercase tracking-[1.5px] text-slate-600">
           {label}
         </span>
       )}
@@ -97,14 +140,11 @@ function DashedSection({
 /**
  * Leadership. Heading, intro and members come from the CMS (`aboutPage.leadership`);
  * the eyebrow and group labels are fixed UI labels. Each member shows a portrait, name
- * and role (`bio` is carried in the data but has no interface yet).
+ * and role, plus "View biography" when there is a biography (biography-dialog.tsx).
  *
  * `data.groups` (explicit group values, or the Preview fallback) renders the two labelled
  * boxes. `data.members` (no usable grouping) renders one unlabelled box in CMS order.
  * Source selection is `resolveLeadership` (lib/about-page.ts).
- *
- * A CMS photo is cropped to the disc; the composed fallback exports keep the cut-out
- * above it. That difference is a design item for the biography phase.
  */
 /**
  * Grouped layout of the Figma fallback (Board 636:23321, Executive 636:23413 / 636:23372):
@@ -126,13 +166,21 @@ function GroupBox({ group, label, first }: { group: AboutLeadershipGroup; label:
             <PersonCard member={group.lead} />
           </div>
         )}
+        {/* Flex, not grid, so an incomplete row is centred; the column widths are the grid's. */}
         <div
-          className={`mx-auto grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 ${
-            executive ? "lg:max-w-[896px] lg:grid-cols-4" : "lg:max-w-[1125px] lg:grid-cols-5"
+          data-leadership-row
+          className={`mx-auto flex flex-wrap justify-center gap-x-5 gap-y-10 ${
+            executive ? "lg:max-w-[896px]" : "lg:max-w-[1125px]"
           } ${group.lead ? "mt-10 lg:mt-20" : ""}`}
         >
           {group.members.map((member, i) => (
-            <PersonCard key={`${i}-${member.name}`} member={member} />
+            <PersonCard
+              key={`${i}-${member.name}`}
+              member={member}
+              className={`w-[calc((100%-20px)/2)] sm:w-[calc((100%-40px)/3)] ${
+                executive ? "lg:w-[calc((100%-60px)/4)]" : "lg:w-[calc((100%-80px)/5)]"
+              }`}
+            />
           ))}
         </div>
       </Stagger>
@@ -176,10 +224,10 @@ export default function Leadership({ data }: { data: AboutLeadership }) {
         ))}
 
         {data.members.length > 0 && (
-          <DashedSection className="mt-16 px-6 pb-10 pt-8 xl:mx-[44px] lg:px-10">
+          <DashedSection className="mt-16 px-4 pb-10 pt-8 sm:px-6 xl:mx-[44px] lg:px-10">
             <Stagger
               as="div"
-              className="grid grid-cols-2 gap-x-6 gap-y-10 p-4 sm:grid-cols-3 lg:grid-cols-5 lg:p-7"
+              className="grid grid-cols-2 gap-x-6 gap-y-10 py-4 sm:grid-cols-3 sm:p-4 lg:grid-cols-5 lg:p-7"
               stagger={0.09}
               amount={0.2}
             >

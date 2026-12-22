@@ -943,3 +943,178 @@ html[dir="rtl"] :is(.home-headings, .industries-headings) :is(h1, h2) {
     animation: none;
   }
 }
+
+/* Leadership biography dialog (components/sections/about/biography-dialog.tsx). */
+html:has(.bio-dialog[open]) {
+  overflow: hidden;
+}
+@media (min-width: 640px) {
+  html:has(.bio-dialog[open]) {
+    scrollbar-gutter: stable;
+  }
+}
+/* The follower cursor sits under the dialog's top layer: hand back the native pointer. */
+html:has(.bio-dialog[open]) .cursor-root {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-custom-cursor] .bio-dialog,
+  html[data-custom-cursor] .bio-dialog * {
+    cursor: auto !important;
+  }
+  html[data-custom-cursor] .bio-dialog button {
+    cursor: pointer !important;
+  }
+}
+.bio-dialog {
+  margin: auto;
+  width: min(720px, 100vw - 48px);
+  max-width: none;
+  max-height: min(85vh, 760px);
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--color-white);
+  color: var(--color-ink);
+  text-align: start;
+}
+.bio-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  animation: bio-in 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.bio-dialog::backdrop {
+  background: rgba(13, 22, 27, 0.6);
+}
+@keyframes bio-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.bio-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 20px;
+  padding-block: 24px;
+  padding-inline: 32px 76px;
+  border-bottom: 1px solid var(--color-slate-50);
+}
+.bio-portrait {
+  flex: none;
+  width: 120px;
+}
+.bio-portrait > * {
+  max-width: 100%;
+}
+.bio-name {
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 900;
+  color: var(--color-slate-900);
+  overflow-wrap: anywhere;
+}
+.bio-role {
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--color-brandblue-600);
+  overflow-wrap: anywhere;
+}
+.bio-close {
+  position: absolute;
+  top: 16px;
+  inset-inline-end: 16px;
+  z-index: 1;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid var(--color-slate-100);
+  border-radius: 9999px;
+  background: var(--color-white);
+}
+.bio-close:focus-visible,
+.bio-body:focus-visible {
+  outline: 2px solid var(--color-brandblue-600);
+  outline-offset: -2px;
+}
+.bio-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 24px 32px 32px;
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--color-slate-700);
+  overflow-wrap: anywhere;
+}
+html[lang="ar"] .bio-body {
+  font-size: 17px;
+  line-height: 1.85;
+}
+.bio-body > * + * {
+  margin-top: 14px;
+}
+.bio-body ul {
+  list-style: disc;
+  padding-inline-start: 20px;
+}
+.bio-body li + li {
+  margin-top: 8px;
+}
+@media (max-width: 639px), (max-height: 500px) {
+  .bio-dialog {
+    margin: 0;
+    width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+  }
+}
+@media (max-width: 639px) {
+  .bio-head {
+    gap: 12px;
+    padding-block: 20px 16px;
+    padding-inline: 20px 68px;
+  }
+  .bio-portrait {
+    width: 80px;
+  }
+  .bio-name {
+    font-size: 19px;
+    line-height: 26px;
+  }
+  .bio-role {
+    font-size: 13px;
+    line-height: 19px;
+  }
+  .bio-close {
+    top: 12px;
+    inset-inline-end: 12px;
+  }
+  .bio-body {
+    padding: 20px 20px calc(32px + env(safe-area-inset-bottom));
+  }
+}
+/* Short screens (phone landscape): the whole dialog scrolls, the close button stays. */
+@media (max-height: 500px) {
+  .bio-dialog[open] {
+    display: block;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  /* The close button is fixed over the scrolling text: keep the lines clear of it. */
+  .bio-body {
+    overflow: visible;
+    padding-inline-end: 72px;
+  }
+  .bio-close {
+    position: fixed;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bio-dialog[open] {
+    animation: none;
+  }
+}

@@ -1650,14 +1650,14 @@ export const ABOUT_PAGE_FIXTURE = {
       "intro": "A Board and executive team who set the direction and keep delivery close to clients, people and the market.",
       "members": [
         {
-          "name": "Khalifa Al Abri",
+          "name": "Test Person",
           "role": "Chairman",
-          "bio": null,
+          "bio": "<p>Fictional test biography: it describes no real person.</p><ul><li>First sample point.</li><li>Second sample point.</li></ul>",
           "photo": {
             "node": {
               "sourceUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
               "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
-              "altText": "Khalifa Al Abri",
+              "altText": "Test Person",
               "mimeType": "image/jpeg"
             }
           }
@@ -1946,14 +1946,14 @@ export const ABOUT_PAGE_FIXTURE = {
       "intro": "مجلس إدارة وفريق تنفيذي يحددون الاتجاه ويبقون التسليم قريباً من العملاء والأفراد والسوق.",
       "members": [
         {
-          "name": "خليفة العبري",
+          "name": "شخص تجريبي",
           "role": "رئيس مجلس الإدارة",
-          "bio": null,
+          "bio": "<p>سيرة تجريبية للاختبار لا تصف شخصًا حقيقيًا.</p><ul><li>نقطة تجريبية أولى.</li><li>نقطة تجريبية ثانية.</li></ul>",
           "photo": {
             "node": {
               "sourceUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
               "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
-              "altText": "خليفة العبري",
+              "altText": "شخص تجريبي",
               "mimeType": "image/jpeg"
             }
           }

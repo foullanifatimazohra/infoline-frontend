@@ -673,7 +673,11 @@
     "leadership": {
       "eyebrow": "مجلس القيادة",
       "boardLabel": "مجلس الإدارة",
-      "executiveLabel": "القيادة التنفيذية"
+      "executiveLabel": "القيادة التنفيذية",
+      "viewBiography": "عرض السيرة الذاتية",
+      "viewBiographyOf": "عرض السيرة الذاتية لـ {name}",
+      "close": "إغلاق",
+      "biography": "السيرة الذاتية"
     },
     "documents": {
       "eyebrow": "وثائق الشركة",

@@ -24,8 +24,10 @@ describe("approved statistics content", () => {
     expect(Object.keys(about).sort()).toEqual(["accountability", "capability", "credentials", "documents", "fallback", "leadership", "meta", "scale", "vision", "whoWeAre"]);
     for (const section of ["whoWeAre", "accountability", "scale", "credentials", "vision", "capability", "leadership"]) {
       expect(Object.keys(about[section] as object)).toEqual(
-        // Leadership also carries its two fixed group labels (UI text, not people).
-        section === "leadership" ? ["eyebrow", "boardLabel", "executiveLabel"] : ["eyebrow"],
+        // Leadership also carries its group labels and biography strings (UI text, not people).
+        section === "leadership"
+          ? ["eyebrow", "boardLabel", "executiveLabel", "viewBiography", "viewBiographyOf", "close", "biography"]
+          : ["eyebrow"],
       );
     }
     const { fallback, ...labels } = about;

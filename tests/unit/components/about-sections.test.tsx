@@ -264,13 +264,13 @@ describe("About › Leadership (CMS groups)", () => {
     const { container } = render(<Leadership data={{ heading: "H", intro: null, members: [], groups }} />);
     expect(screen.getByText("[leadership.boardLabel]")).toBeTruthy();
     expect(screen.getByText("[leadership.executiveLabel]")).toBeTruthy();
-    for (const grid of container.querySelectorAll(".grid")) expect(grid.className).not.toContain("mt-10");
+    for (const row of container.querySelectorAll("[data-leadership-row]")) expect(row.className).not.toContain("mt-10");
   });
   it("keeps the spacing below a ceo, and spaces an executive box that comes first like a first box", () => {
     const { container } = render(
       <Leadership data={{ heading: "H", intro: null, members: [], groups: [{ key: "executive", lead: m("C"), members: [m("B")] }] }} />,
     );
-    expect(container.querySelector(".grid")?.className).toContain("mt-10 lg:mt-20");
+    expect(container.querySelector("[data-leadership-row]")?.className).toContain("mt-10 lg:mt-20");
     expect(container.querySelector("svg")?.parentElement?.className).toContain("mt-16");
   });
   it("renders nothing when the section is hidden", () => {

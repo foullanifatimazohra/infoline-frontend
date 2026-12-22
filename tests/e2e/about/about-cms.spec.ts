@@ -168,3 +168,50 @@ test.describe("About hero video and motion", () => {
     expect(await overflow(page)).toBe(0);
   });
 });
+
+test.describe("About leadership biography", () => {
+  for (const locale of locales) {
+    test(`${locale}: opens from the card, traps focus, locks scroll and restores it`, async ({ page, consoleErrors }) => {
+      const cms = aboutFixture(locale);
+      const t = messages[locale].AboutPage.leadership;
+      const member = cms.leadership.members![0];
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(`/${locale}/about`);
+      await waitForHydration(page);
+
+      const lead = sectionWith(page, 2, cms.leadership.heading!);
+      const triggers = lead.getByRole("button");
+      await expect(triggers).toHaveCount(1); // only the member with a biography
+      const trigger = lead.getByRole("button", { name: t.viewBiographyOf.replace("{name}", member.name!) });
+      const overflowStyle = () => page.evaluate(() => getComputedStyle(document.documentElement).overflowY);
+      const before = await overflowStyle();
+
+      await trigger.focus();
+      await page.keyboard.press("Enter");
+      const dialog = page.getByRole("dialog", { name: member.name! });
+      await expect(dialog).toBeVisible();
+      await expect(dialog.getByRole("listitem")).toHaveCount(2);
+      await expect(dialog.getByRole("button", { name: t.close })).toBeFocused();
+      expect(await overflowStyle()).toBe("hidden");
+      await page.keyboard.press("Tab");
+      await expect(dialog.getByRole("region", { name: t.biography })).toBeFocused();
+      await page.keyboard.press("Tab");
+      await expect(dialog.getByRole("button", { name: t.close })).toBeFocused();
+
+      await page.keyboard.press("Escape");
+      await expect(dialog).toHaveCount(0);
+      await expect(trigger).toBeFocused();
+      expect(await overflowStyle()).toBe(before);
+
+      // The whole card is the button's hit area: a click on the portrait opens it too.
+      await trigger.scrollIntoViewIfNeeded();
+      const card = await trigger.locator("xpath=..").boundingBox();
+      await page.mouse.click(card!.x + card!.width / 2, card!.y + 60);
+      await expect(dialog).toBeVisible();
+      await dialog.getByRole("button", { name: t.close }).click();
+      await expect(dialog).toHaveCount(0);
+      expect(await overflow(page)).toBe(0);
+      expect(consoleErrors).toEqual([]);
+    });
+  }
+});

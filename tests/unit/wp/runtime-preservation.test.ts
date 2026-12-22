@@ -110,6 +110,7 @@ const WIRED_ROUTE_FILES = [
   "components/sections/about/vision.tsx",
   "components/sections/about/capability.tsx",
   "components/sections/about/leadership.tsx",
+  "components/sections/about/biography-dialog.tsx",
   "components/sections/about/cta.tsx",
   // Home: one loader reusing the Solutions/Industries loaders; two async sections.
   "lib/home.ts",
@@ -282,6 +283,7 @@ describe("WordPress infrastructure is reachable only from the wired route", () =
         "components/sections/about/vision.tsx", // type-only import of lib/about-page
         "components/sections/about/capability.tsx", // type-only import of lib/about-page
         "components/sections/about/leadership.tsx", // type-only import of lib/about-page
+        "components/sections/about/biography-dialog.tsx", // type-only import of lib/about-page
         "lib/about-leadership-fallback.ts", // type-only import of lib/about-page (Preview-only Leadership fallback)
         "components/sections/about/cta.tsx", // type-only import of lib/about-page
         "components/sections/industries/differ.tsx", // type-only import of lib/industries

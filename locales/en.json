@@ -673,7 +673,11 @@
     "leadership": {
       "eyebrow": "Leadership board",
       "boardLabel": "Board of Directors",
-      "executiveLabel": "Executive Leadership"
+      "executiveLabel": "Executive Leadership",
+      "viewBiography": "View biography",
+      "viewBiographyOf": "View biography of {name}",
+      "close": "Close",
+      "biography": "Biography"
     },
     "documents": {
       "eyebrow": "Company documents",

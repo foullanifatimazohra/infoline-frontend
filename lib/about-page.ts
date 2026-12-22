@@ -84,6 +84,12 @@ export type AboutMember = {
   photo: AboutImage | null;
   /** The photo is a Figma export that already carries the blue disc and ring (fallback portraits only). */
   composed?: boolean;
+  /**
+   * The photo is a verified transparent cut-out (157:172, at least 471×516) to be
+   * set into the site's disc and ring. Set in code for known assets only: the CMS
+   * has no such field and a file type does not prove transparency.
+   */
+  cutout?: boolean;
 };
 /** One labelled box. Built from explicit `group` values only; never inferred from job titles. */
 export type AboutLeadershipGroup = {
