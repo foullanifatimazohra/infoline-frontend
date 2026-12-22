@@ -22,6 +22,24 @@ import type { MenuNode, MenuResult } from "@/lib/menu-model";
 import { MenuLink } from "../menu-link";
 import { useHeaderForceLight } from "./theme";
 
+/**
+ * Official wordmarks per locale. `onDark` / `onLight` name the header
+ * background they sit on (not a user theme). Both locales are 2400px wide, so
+ * `height` is each asset's own ratio at 100px.
+ */
+const LOGOS = {
+  en: {
+    onDark: "/assets/Infoline_Logo_English_Colour_OnDark.png",
+    onLight: "/assets/Infoline_Logo_English_Colour_OnLight.png",
+    height: 28,
+  },
+  ar: {
+    onDark: "/assets/Infoline_Logo_Arabic_Colour_OnDark.png",
+    onLight: "/assets/Infoline_Logo_Arabic_Colour_OnLight.png",
+    height: 26,
+  },
+};
+
 /** Routes whose hero is light, so the header uses its light theme (per Figma). */
 const LIGHT_HERO_ROUTES = ["/contact", "/solutions/managed-branch-retail"];
 
@@ -34,6 +52,7 @@ export const Header = ({ menu }: { menu: MenuResult<MenuNode> }) => {
     route: item.target.kind === "internal" ? item.target.href.split(/[?#]/)[0] : null,
   }));
   const isRtl = useLocale() === "ar";
+  const logo = LOGOS[isRtl ? "ar" : "en"];
   const reduce = useReducedMotion();
   const menuId = useId();
 
@@ -127,27 +146,29 @@ export const Header = ({ menu }: { menu: MenuResult<MenuNode> }) => {
         }
       >
         <div className="mx-auto flex h-21 max-w-360 items-center justify-between gap-7 px-6 md:px-12 xl:px-20">
-          <Link
-            href="/"
-            className="relative flex flex-none items-baseline gap-3"
-          >
-            {/* White + dark logos stacked; crossfade with the header theme. */}
+          {/* Fixed box: the two locales' ratios differ, the header must not. */}
+          <Link href="/" className="relative block h-7.5 w-25 flex-none">
+            {/* On-dark + on-light logos stacked; crossfade with the header theme.
+                `key` gives a locale switch a fresh <img>, so the previous
+                language is never left on screen while the next one loads. */}
             <Image
-              src="/assets/logo.svg"
+              key={logo.onDark}
+              src={logo.onDark}
               alt={t("logoAlt")}
               width={100}
-              height={24}
-              priority
-              className={`transition-opacity duration-300 ${light ? "opacity-0" : "opacity-100"}`}
+              height={logo.height}
+              preload
+              className={`absolute inset-0 size-full object-contain transition-opacity duration-300 ${light ? "opacity-0" : "opacity-100"}`}
             />
             <Image
-              src="/assets/logo-dark.svg"
+              key={logo.onLight}
+              src={logo.onLight}
               alt=""
               aria-hidden
               width={100}
-              height={24}
-              priority
-              className={`absolute inset-0 transition-opacity duration-300 ${light ? "opacity-100" : "opacity-0"}`}
+              height={logo.height}
+              preload
+              className={`absolute inset-0 size-full object-contain transition-opacity duration-300 ${light ? "opacity-100" : "opacity-0"}`}
             />
           </Link>
 

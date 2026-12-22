@@ -6,7 +6,7 @@ import { headerLabels } from "../support/menus";
 
 const header = (page: Page) => page.locator("header").first();
 const logo = (page: Page) => header(page).getByRole("img", { name: messages.en.Header.logoAlt });
-const darkLogo = (page: Page) => header(page).locator('img[src*="logo-dark"]');
+const darkLogo = (page: Page) => header(page).locator('img[src*="OnLight"]');
 // Figma at-rest header: rgba(255,255,255,0.01) over a 9px backdrop blur.
 const AT_REST_BG = /\/ 0\.0(1|0999+)\)$|^rgba\(255, 255, 255, 0\.01\)$/;
 
@@ -67,6 +67,49 @@ test.describe("header theme", () => {
 
     await scrollToY(page, 400);
     await expect(header(page)).toHaveClass(/bg-white\/85/);
+  });
+});
+
+test.describe("localized logos", () => {
+  const images = (page: Page) => header(page).locator('img[src*="Infoline_Logo"]');
+  const names = { en: "English", ar: "Arabic" } as const;
+
+  for (const locale of ["en", "ar"] as const) {
+    test(`${locale}: server HTML carries only this locale's pair, in one fixed box`, async ({ page, request }) => {
+      const html = await (await request.get(`/${locale}/about`)).text();
+      const other = names[locale === "en" ? "ar" : "en"];
+      expect(html).toContain(`Infoline_Logo_${names[locale]}_Colour_OnDark`);
+      expect(html).toContain(`Infoline_Logo_${names[locale]}_Colour_OnLight`);
+      expect(html).not.toContain(`Infoline_Logo_${other}`);
+
+      await page.goto(`/${locale}/about`);
+      await expect(images(page)).toHaveCount(2);
+      for (const img of await images(page).all()) {
+        await expect(img).toHaveCSS("object-fit", "contain");
+        expect(await img.boundingBox()).toMatchObject({ width: 100, height: 30 });
+      }
+    });
+
+    test(`${locale}: the background picks the variant and the drawer keeps the language`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(`/${locale}/contact`);
+      const variant = (tone: "OnDark" | "OnLight") => header(page).locator(`img[src*="${names[locale]}_Colour_${tone}"]`);
+      await expect(variant("OnLight")).toHaveCSS("opacity", "1");
+      await expect(variant("OnDark")).toHaveCSS("opacity", "0");
+
+      await header(page).locator("button[aria-expanded]").click();
+      await expect(variant("OnDark")).toHaveCSS("opacity", "1");
+      await expect(variant("OnLight")).toHaveCSS("opacity", "0");
+      await expect(images(page)).toHaveCount(2);
+    });
+  }
+
+  test("switching language swaps both variants and keeps the box", async ({ page }) => {
+    await page.goto("/en/about");
+    await header(page).getByRole("button", { name: "العربية" }).filter({ visible: true }).click();
+    await expect(page).toHaveURL(/\/ar\/about$/);
+    await expect(header(page).locator('img[src*="Infoline_Logo_Arabic"]')).toHaveCount(2);
+    await expect(header(page).locator('img[src*="Infoline_Logo_English"]')).toHaveCount(0);
   });
 });
 
