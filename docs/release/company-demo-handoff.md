@@ -4,6 +4,8 @@ Audience: PM, Backend, IT/Deployment. Scope: hand-off only. Sections 1-3 and 5-7
 
 **Current Demo release (2026-12-22): `0a7e85e`**, deployed and accepted. See section 4C and [`demo-release-closure-0a7e85e.md`](demo-release-closure-0a7e85e.md). Sections 1-6 are kept as history.
 
+**Current Production release (2026-12-23): `0a7e85e`**, deployed and accepted with a Production-only corrective package. See section 4D and [`production-release-closure-0a7e85e.md`](production-release-closure-0a7e85e.md).
+
 ## 1. Release candidate
 
 | Item | Value |
@@ -18,9 +20,7 @@ Audience: PM, Backend, IT/Deployment. Scope: hand-off only. Sections 1-3 and 5-7
 
 This document is committed on top of `4515da7`; the code release candidate remains `4515da7`.
 
-**Personal Preview (QA reference only, not the Demo):**
-https://infoline-preview-demo-bu9d8y8d1-alimonapours-projects.vercel.app
-Deployment `dpl_BDPD6JYyt6epjur9xLuWoCA3Bu8h`, source `4515da7`. The SHA was verified from the clean source archive, not Vercel metadata. The URL is behind Vercel auth.
+**Personal Preview (QA reference only, not the Demo):** an access-protected Vercel Preview of `4515da7`. The SHA was verified from the clean source archive, not Vercel metadata.
 
 ## 2. Verified capabilities
 
@@ -59,7 +59,7 @@ All variables below exist in code (`.env.example`, `lib/`, `components/`). No ot
 
 | Variable | Rule |
 | --- | --- |
-| `NEXT_PUBLIC_DISABLE_FORM_SUBMISSIONS=true` | Only the exact string `true` disables Contact, Vendor and Careers submit. Reads still work. **Keep it on Company Demo until PM and Backend explicitly approve submissions.** It is a client-side guard and does not protect the CMS API from direct requests |
+| `NEXT_PUBLIC_DISABLE_FORM_SUBMISSIONS=true` | Only the exact string `true` disables Contact, Vendor and Careers submit. Reads still work. **Keep it on Company Demo until PM and Backend explicitly approve submissions.** It is a client-side guard only |
 | `ENABLE_HOME_VARIANT_PREVIEW=1` | Internal design review only. Leave unset on public hosts |
 | `CMS_ISOLATED=1` | Tests/CI only (see above) |
 
@@ -84,6 +84,7 @@ Unconfirmed: Backend's exact token-rejection payload (frontend falls back to a g
 - Set `NEXT_PUBLIC_SITE_URL` to the final origin and rebuild. Canonical/hreflang tags follow the request host; sitemap and robots use `SITE_URL`, so they must agree.
 - Without it the code falls back to `https://${VERCEL_URL}`, then `https://infoline.om`. On a self-hosted Demo that silently yields `infoline.om`.
 - The canonical domain is not yet decided (see matrix).
+- **GoDaddy (2026-12-23):** `NEXT_PUBLIC_*` variables set for the app did not reach the build, so setting one and rebuilding is not enough there. Build-time values come from the deployment-only `.env.production` (section 4D). Production uses `https://infoline.om`.
 
 ## 4. Known issue: Company Demo image optimizer returns HTTP 400
 
@@ -194,9 +195,23 @@ These checks read HTML only. They do not show that images are drawn, that icons 
 
 ### 4C. Demo release `0a7e85e` (DR-5, 2026-12-22)
 
-**Status: `DEMO_RELEASE_DEPLOYED_AND_ACCEPTED`.** Demo now runs `0a7e85ec7d43c6556a31f64e2d588ee327a79782` (Next.js 16.5.3, Node.js 22.24.0) from `infoline-godaddy-0a7e85e.zip`. Production was not changed and needs a separate authorized security upgrade. The image fallback from section 4B remains in use.
+**Status: `DEMO_RELEASE_DEPLOYED_AND_ACCEPTED`.** Demo now runs `0a7e85ec7d43c6556a31f64e2d588ee327a79782` (Next.js 16.5.3, Node.js 22.24.0) from `infoline-godaddy-0a7e85e.zip`. At the time of this Demo release Production had not been changed; it was upgraded afterwards (section 4D). The image fallback from section 4B remains in use.
 
 Identity, evidence (operator-confirmed and automated kept apart), follow-ups, limitations and rollback are in [`demo-release-closure-0a7e85e.md`](demo-release-closure-0a7e85e.md).
+
+### 4D. Production release `0a7e85e` (PR-5, 2026-12-23)
+
+**Status: `PRODUCTION_RELEASE_DEPLOYED_AND_ACCEPTED`.** Production runs `0a7e85e` (Next.js 16.5.3) from `infoline-godaddy-0a7e85e-production.zip`, which replaced a first publish whose sitemap pointed to a GoDaddy Preview host. Form submissions stay disabled, now by the build-time flag.
+
+Its `.env.production` is **Production only**:
+
+```dotenv
+NEXT_IMAGE_UNOPTIMIZED=1
+NEXT_PUBLIC_SITE_URL=https://infoline.om
+NEXT_PUBLIC_DISABLE_FORM_SUBMISSIONS=true
+```
+
+Chronology, evidence, recovery and follow-ups are in [`production-release-closure-0a7e85e.md`](production-release-closure-0a7e85e.md).
 
 ## 5. Owner / action matrix
 
@@ -214,7 +229,8 @@ Identity, evidence (operator-confirmed and automated kept apart), follow-ups, li
 | GoDaddy image handling | IT | Done: `0e5b9b9` deployed with the fallback (section 4B). Track the GoDaddy ticket | GoDaddy support |
 | GoDaddy GitHub integration | IT | Reconnect separately; check branch, auto-deploy and `.env.production` first (section 4B) | IT decision |
 | Demo deploy | IT | Done: `0a7e85e` deployed and accepted (section 4C) | - |
-| Production security upgrade | PM / IT | Authorize and deploy separately | Authorization |
+| Production security upgrade | IT | Done: `0a7e85e` published (section 4D) | - |
+| Demo deployment file | Frontend / IT | Add the Demo origin and the form guard to Demo's `.env.production` (section 4D follow-ups) | Next Demo release |
 | Final form E2E authorization | PM + Backend | Written go-ahead for real submissions | Turnstile steps 1-4 |
 | Env var correctness, final E2E run, fixes | Frontend | Support IT; re-run validation on release SHA | - |
 
@@ -245,10 +261,11 @@ Demo is **review-ready** after gates 1-5 with submissions disabled. **Production
 
 ## 8. Unresolved items
 
-- GoDaddy image recovery is closed with follow-ups (section 4B). Demo now runs `0a7e85e` (section 4C); Production was last deployed with `0e5b9b9`.
+- GoDaddy image recovery is closed with follow-ups (section 4B). Demo and Production now run `0a7e85e` (sections 4C and 4D).
 - Open items from the `0a7e85e` release are listed in [`demo-release-closure-0a7e85e.md`](demo-release-closure-0a7e85e.md).
 - Still open from `0e5b9b9`: the GoDaddy ticket, optimization off on GoDaddy, the disconnected GitHub integration, BE-12 CORS, and the dashboard redirect warning.
-- Canonical domain undecided.
+- Production release follow-ups are listed in [`production-release-closure-0a7e85e.md`](production-release-closure-0a7e85e.md), section 10.
+- Canonical domain: Production publishes `https://infoline.om`; formal PM / IT sign-off is not recorded.
 - Turnstile keys, domain approval, backend enforcement and rejection payload unconfirmed.
 - No real form submission or email delivery has been verified.
 - Arabic legal approval, Careers destinations, About Scale/Board, Company Profile PDF pending.
