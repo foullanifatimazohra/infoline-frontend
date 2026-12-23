@@ -1486,7 +1486,7 @@ function homeSettings(variant) {
 
 /**
  * About page options group (EN `aboutPage`, AR `aboutPageAr`, every group suffixed
- * `Ar`). TEST CONTENT ONLY: the live CMS fields are still empty (2026-11-18). The
+ * `Ar`). TEST CONTENT ONLY, with fictional people, not the live copy. The
  * strings are the copy the About sections used to ship statically, so Figma
  * comparisons stay meaningful; the media point at repo assets served by the stub
  * (see server.mjs). Capability items follow the interpretation title = figure,
@@ -1646,12 +1646,14 @@ export const ABOUT_PAGE_FIXTURE = {
       ]
     },
     "leadership": {
+      "hideSection": false,
       "heading": "Leadership",
       "intro": "A Board and executive team who set the direction and keep delivery close to clients, people and the market.",
       "members": [
         {
           "name": "Test Person",
           "role": "Chairman",
+          "group": ["board"],
           "bio": "<p>Fictional test biography: it describes no real person.</p><ul><li>First sample point.</li><li>Second sample point.</li></ul>",
           "photo": {
             "node": {
@@ -1665,6 +1667,7 @@ export const ABOUT_PAGE_FIXTURE = {
         {
           "name": "Salim Al Hinai",
           "role": "Board Member",
+          "group": ["board"],
           "bio": null,
           "photo": {
             "node": {
@@ -1678,6 +1681,7 @@ export const ABOUT_PAGE_FIXTURE = {
         {
           "name": "Hamad Al Rawahi",
           "role": "Board Member",
+          "group": ["board"],
           "bio": null,
           "photo": {
             "node": {
@@ -1691,6 +1695,7 @@ export const ABOUT_PAGE_FIXTURE = {
         {
           "name": "Saif Al Amri",
           "role": "Board Member",
+          "group": ["board"],
           "bio": null,
           "photo": {
             "node": {
@@ -1704,6 +1709,7 @@ export const ABOUT_PAGE_FIXTURE = {
         {
           "name": "Bassim Al Kindi",
           "role": "Board Member",
+          "group": ["board"],
           "bio": null,
           "photo": {
             "node": {
@@ -1717,6 +1723,7 @@ export const ABOUT_PAGE_FIXTURE = {
         {
           "name": "Yousuf Al Harthy",
           "role": "Chief Executive Officer",
+          "group": ["ceo"],
           "bio": null,
           "photo": {
             "node": {
@@ -1730,6 +1737,7 @@ export const ABOUT_PAGE_FIXTURE = {
         {
           "name": "Adil Al Maskari",
           "role": "Finance Director",
+          "group": ["executive"],
           "bio": null,
           "photo": {
             "node": {
@@ -1743,6 +1751,7 @@ export const ABOUT_PAGE_FIXTURE = {
         {
           "name": "Kamal Al Balushi",
           "role": "Operations Director",
+          "group": ["executive"],
           "bio": null,
           "photo": {
             "node": {
@@ -1756,6 +1765,7 @@ export const ABOUT_PAGE_FIXTURE = {
         {
           "name": "Nabil Al Lawati",
           "role": "VP, Business Development",
+          "group": ["executive"],
           "bio": null,
           "photo": {
             "node": {
@@ -1769,6 +1779,7 @@ export const ABOUT_PAGE_FIXTURE = {
         {
           "name": "Dr. Mohammed El Badri",
           "role": "Chief Strategist, CEO Office",
+          "group": ["executive"],
           "bio": null,
           "photo": {
             "node": {
@@ -1942,12 +1953,14 @@ export const ABOUT_PAGE_FIXTURE = {
       ]
     },
     "leadershipAr": {
+      "hideSection": false,
       "heading": "القيادة",
       "intro": "مجلس إدارة وفريق تنفيذي يحددون الاتجاه ويبقون التسليم قريباً من العملاء والأفراد والسوق.",
       "members": [
         {
           "name": "شخص تجريبي",
           "role": "رئيس مجلس الإدارة",
+          "group": ["board"],
           "bio": "<p>سيرة تجريبية للاختبار لا تصف شخصًا حقيقيًا.</p><ul><li>نقطة تجريبية أولى.</li><li>نقطة تجريبية ثانية.</li></ul>",
           "photo": {
             "node": {
@@ -1961,6 +1974,7 @@ export const ABOUT_PAGE_FIXTURE = {
         {
           "name": "سالم الهنائي",
           "role": "عضو مجلس الإدارة",
+          "group": ["board"],
           "bio": null,
           "photo": {
             "node": {
@@ -1974,6 +1988,7 @@ export const ABOUT_PAGE_FIXTURE = {
         {
           "name": "حمد الرواحي",
           "role": "عضو مجلس الإدارة",
+          "group": ["board"],
           "bio": null,
           "photo": {
             "node": {
@@ -1987,6 +2002,7 @@ export const ABOUT_PAGE_FIXTURE = {
         {
           "name": "سيف العامري",
           "role": "عضو مجلس الإدارة",
+          "group": ["board"],
           "bio": null,
           "photo": {
             "node": {
@@ -2000,6 +2016,7 @@ export const ABOUT_PAGE_FIXTURE = {
         {
           "name": "باسم الكندي",
           "role": "عضو مجلس الإدارة",
+          "group": ["board"],
           "bio": null,
           "photo": {
             "node": {
@@ -2013,6 +2030,7 @@ export const ABOUT_PAGE_FIXTURE = {
         {
           "name": "يوسف الحارثي",
           "role": "الرئيس التنفيذي",
+          "group": ["ceo"],
           "bio": null,
           "photo": {
             "node": {
@@ -2026,6 +2044,7 @@ export const ABOUT_PAGE_FIXTURE = {
         {
           "name": "عادل المسكري",
           "role": "المدير المالي",
+          "group": ["executive"],
           "bio": null,
           "photo": {
             "node": {
@@ -2039,6 +2058,7 @@ export const ABOUT_PAGE_FIXTURE = {
         {
           "name": "كمال البلوشي",
           "role": "مدير العمليات",
+          "group": ["executive"],
           "bio": null,
           "photo": {
             "node": {
@@ -2052,6 +2072,7 @@ export const ABOUT_PAGE_FIXTURE = {
         {
           "name": "نبيل اللواتي",
           "role": "نائب الرئيس لتطوير الأعمال",
+          "group": ["executive"],
           "bio": null,
           "photo": {
             "node": {
@@ -2065,6 +2086,7 @@ export const ABOUT_PAGE_FIXTURE = {
         {
           "name": "د. محمد البدري",
           "role": "الاستراتيجي الرئيسي، مكتب الرئيس التنفيذي",
+          "group": ["executive"],
           "bio": null,
           "photo": {
             "node": {
@@ -2096,7 +2118,7 @@ const ABOUT_PARTIAL = {
   credentials: { heading: null, description: null, items: null },
   vision: { heading: null, statement: null, pillars: null },
   capability: { heading: null, intro: null, items: null },
-  leadership: { heading: null, intro: null, members: null },
+  leadership: { hideSection: null, heading: null, intro: null, members: null },
   closingCta: { heading: null, description: null, primaryLabel: null, primaryUrl: null, secondaryLabel: null, secondaryUrl: null },
 };
 

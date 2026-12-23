@@ -54,7 +54,7 @@ describe("toAboutPage", () => {
     );
   });
 
-  it("reads Leadership group and hideSection when the CMS sends them", () => {
+  it("reads Leadership group and hideSection", () => {
     const row = (name: string, group: string[] | string | null) => ({ name, group, photo: img("/a.jpg") });
     const { content, issues } = toAboutPage({
       leadership: { hideSection: true, members: [row("A", ["board"]), row("B", "CEO"), row("C", ["other"])] },

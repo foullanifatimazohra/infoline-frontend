@@ -34,7 +34,7 @@ import arMessages from "@/locales/ar.json";
  *                      rendered (`invalid-image` / `invalid-video`).
  *
  * Contract shapes the design needs but the CMS cannot express are documented in
- * docs/backend/about-page-handoff.md (Leadership groups, Credentials copy, ...).
+ * docs/backend/about-page-handoff.md (Credentials copy, ...).
  */
 
 export type AboutImage = { src: string; alt: string };
@@ -282,6 +282,11 @@ function leadershipGroupOf({ group, role }: Pick<AboutMember, "group" | "role">)
   return CEO_TITLES.has(title) ? "ceo" : "executive";
 }
 
+/** The CEO row: the first explicit `ceo`, else the first member whose role says so. */
+function findCeo(members: AboutMember[]): AboutMember | undefined {
+  return members.find((m) => m.group === "ceo") ?? members.find((m) => leadershipGroupOf(m) === "ceo");
+}
+
 /** The host `next/image` is configured for (the CMS endpoint's). */
 function cmsHost(): string | null {
   try {
@@ -470,14 +475,14 @@ export function toAboutPage(raw: RawAboutLanguage | null | undefined): {
     rows.set(member, i);
     members.push(member);
   });
-  // Only a half-grouped list is a content problem; a list with no groups at all is the current contract.
+  // Only a half-grouped list is a content problem; with no groups at all the roles decide.
   if (ungrouped.length < members.length) {
     ungrouped.forEach((i) => issues.push({ field: `leadership.members[${i}].group`, kind: "missing" }));
   }
-  // The first CEO takes the dedicated row; any other is shown with the executives and reported.
+  // One CEO takes the dedicated row; any other is shown with the executives and reported.
+  const ceo = findCeo(members);
   members
-    .filter((m) => leadershipGroupOf(m) === "ceo")
-    .slice(1)
+    .filter((m) => m !== ceo && leadershipGroupOf(m) === "ceo")
     .forEach((m) => issues.push({ field: `leadership.members[${rows.get(m)}].group`, kind: "duplicate-ceo" }));
 
   return {
@@ -766,14 +771,14 @@ export const getAboutPageSafe = cache(async (locale: WpLocale = "en"): Promise<A
 });
 
 /**
- * Two boxes: Board (chair first, then source order) and Executive, with the first
- * CEO as its lead and everyone else in source order. Each member is placed on
+ * Two boxes: Board (chair first, then source order) and Executive, with the CEO
+ * (`findCeo`) as its lead and everyone else in source order. Each member is placed on
  * their own (explicit group, else role); nobody is dropped or repeated.
  */
 function groupLeadership(members: AboutMember[]): Pick<AboutLeadership, "members" | "groups"> {
   const isChair = (m: AboutMember) => Number(CHAIR_TITLES.has(normalizeRole(m.role)));
   const board = members.filter((m) => leadershipGroupOf(m) === "board").sort((a, b) => isChair(b) - isChair(a));
-  const lead = members.find((m) => leadershipGroupOf(m) === "ceo");
+  const lead = findCeo(members);
   const executives = members.filter((m) => m !== lead && leadershipGroupOf(m) !== "board");
   const groups: AboutLeadershipGroup[] = [];
   if (board.length) groups.push({ key: "board", members: board });

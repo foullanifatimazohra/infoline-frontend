@@ -95,7 +95,7 @@ for (const motion of ["reduce", "no-preference"] as const) {
           await expect(cap.getByText(cms.capability.intro!, { exact: true })).toBeVisible();
           await expect(cap.locator("dt")).toHaveText(cms.capability.items!.map((i) => i.description!));
 
-          // Leadership: the CMS sends no group, so the role places each member in one of two boxes.
+          // Leadership: the CMS `group` places each member in one of two boxes.
           const lead = sectionWith(page, 2, cms.leadership.heading!);
           await lead.scrollIntoViewIfNeeded();
           await expect(lead.getByText(cms.leadership.intro!, { exact: true })).toBeVisible();

@@ -3,7 +3,7 @@ import type { Locale } from "./messages";
 
 /**
  * The About stub fixture for a locale, under the English group names (the Arabic
- * groups are suffixed `Ar` in the CMS). TEST CONTENT: the live fields are empty.
+ * groups are suffixed `Ar` in the CMS). TEST CONTENT, not the live copy.
  */
 export function aboutFixture(locale: Locale) {
   const en = ABOUT_PAGE_FIXTURE.en;

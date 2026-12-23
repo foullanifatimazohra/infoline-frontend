@@ -742,10 +742,10 @@ export type RawAboutLanguage = {
       role?: string | null;
       bio?: string | null;
       photo?: RawAboutMedia;
-      /** Not queried until the CMS field exists (Release 2). */
+      /** ACF select (`board` / `ceo` / `executive`): WPGraphQL returns a list. */
       group?: string[] | string | null;
     }[] | null;
-    /** Not queried until the CMS field exists (Release 2). */
+    /** Hides the whole section for this language. */
     hideSection?: boolean | null;
   } | null;
   closingCta?: {

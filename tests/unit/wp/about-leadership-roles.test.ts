@@ -102,6 +102,25 @@ describe("role-based grouping of a CMS response", () => {
   });
 
   it.each([
+    ["en", "Chief Executive Officer", "Managing Director"],
+    ["ar", "الرئيس التنفيذي", "المدير العام"],
+  ] as const)("an explicit CEO leads over an earlier role-inferred one (%s)", (locale, ceoRole, otherRole) => {
+    const { leadership, issues } = resolve(
+      [
+        { name: "Inferred", role: ceoRole },
+        { name: "Exec", role: otherRole, group: ["executive"] },
+        { name: "Explicit", role: otherRole, group: ["ceo"] },
+      ],
+      locale,
+    );
+    expect(shape(leadership)).toEqual({ executive: { lead: "Explicit", members: ["Inferred", "Exec"] } });
+    expect(issues).toEqual([
+      { field: "leadership.members[0].group", kind: "missing" },
+      { field: "leadership.members[0].group", kind: "duplicate-ceo" },
+    ]);
+  });
+
+  it.each([
     ["board only", [ten[0], ten[1]], ["board"]],
     ["executives only, no CEO", [ten[6], ten[7]], ["executive"]],
     ["CEO only", [ten[5]], ["executive"]],
