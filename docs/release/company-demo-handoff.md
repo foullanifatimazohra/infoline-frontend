@@ -2,9 +2,9 @@
 
 Audience: PM, Backend, IT/Deployment. Scope: hand-off only. Sections 1-3 and 5-7 describe the original `4515da7` hand-off. The GoDaddy image incident and the `0e5b9b9` deployment are covered in sections 4A and 4B.
 
-**Current Demo release (2026-12-22): `0a7e85e`**, deployed and accepted. See section 4C and [`demo-release-closure-0a7e85e.md`](demo-release-closure-0a7e85e.md). Sections 1-6 are kept as history.
+**Current Demo and Production release (2026-12-23): `e91b478`**, deployed and accepted. See section 4E and [`release-closure-e91b478.md`](release-closure-e91b478.md). Sections 1-6 are kept as history.
 
-**Current Production release (2026-12-23): `0a7e85e`**, deployed and accepted with a Production-only corrective package. See section 4D and [`production-release-closure-0a7e85e.md`](production-release-closure-0a7e85e.md).
+**Production forms (Service, Project, Vendor) are live with Turnstile. Email delivery is pending Infoline IT, so new inquiries must be checked in the CMS by hand.** Demo forms and all Careers applications stay disabled.
 
 ## 1. Release candidate
 
@@ -59,7 +59,7 @@ All variables below exist in code (`.env.example`, `lib/`, `components/`). No ot
 
 | Variable | Rule |
 | --- | --- |
-| `NEXT_PUBLIC_DISABLE_FORM_SUBMISSIONS=true` | Only the exact string `true` disables Contact, Vendor and Careers submit. Reads still work. **Keep it on Company Demo until PM and Backend explicitly approve submissions.** It is a client-side guard only |
+| `NEXT_PUBLIC_DISABLE_FORM_SUBMISSIONS=true` | Only the exact string `true` disables Contact, Vendor and Careers submit. Reads still work. **Keep it on Company Demo until PM and Backend explicitly approve submissions.** It is a client-side guard only. *Since `e91b478`: `true` on Demo, `false` on Production* |
 | `ENABLE_HOME_VARIANT_PREVIEW=1` | Internal design review only. Leave unset on public hosts |
 | `CMS_ISOLATED=1` | Tests/CI only (see above) |
 
@@ -69,7 +69,7 @@ All variables below exist in code (`.env.example`, `lib/`, `components/`). No ot
 | --- | --- |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Public key, build-time. Unset = widget inert. Set = submit is blocked client-side without a token. The secret key lives only in the backend |
 
-Fail-closed activation sequence (from `docs/backend/turnstile-activation.md`):
+**Completed on Production with `e91b478` (section 4E).** Fail-closed activation sequence (from `docs/backend/turnstile-activation.md`), kept for reference:
 
 1. Client/PM provides Turnstile site key and secret; approve the Demo domain in Cloudflare.
 2. Frontend sets the site key and rebuilds. Backend enforcement still OFF (safe; tokens ignored). Submission guard still ON.
@@ -211,15 +211,26 @@ NEXT_PUBLIC_SITE_URL=https://infoline.om
 NEXT_PUBLIC_DISABLE_FORM_SUBMISSIONS=true
 ```
 
-Chronology, evidence, recovery and follow-ups are in [`production-release-closure-0a7e85e.md`](production-release-closure-0a7e85e.md).
+Chronology, evidence, recovery and follow-ups are in [`production-release-closure-0a7e85e.md`](production-release-closure-0a7e85e.md). This release was replaced by `e91b478` (section 4E).
+
+### 4E. Combined release `e91b478` (FE-8, 2026-12-23)
+
+**Status: `PRODUCTION_FORMS_AND_TURNSTILE_ACCEPTED_EMAIL_DELIVERY_PENDING_IT`.** Demo and Production both run `e91b478`, from separate packages that are not interchangeable.
+
+- **Added:** CMS-driven Leadership groups and visibility, the corrected head office address in both languages, and live Service, Project and Vendor forms on Production.
+- **Turnstile:** backend enforcement and Strict Mode are active on Production. Backend confirmed one stored entry per form (10454, 10455, 10456).
+- **Email:** not configured or tested. Manual CMS monitoring is required; the owner and backup are not assigned yet.
+
+Checksums, evidence by source, monitoring, credential rules, rollback and follow-ups are in [`release-closure-e91b478.md`](release-closure-e91b478.md).
 
 ## 5. Owner / action matrix
 
 | Item | Owner | Action | Depends on |
 | --- | --- | --- | --- |
-| Turnstile keys + domain approval | PM / Client | Provide site key and secret; approve domain | Final domain |
-| Backend Turnstile verification | Backend | Enable enforcement only after frontend has the key deployed | Keys, frontend deploy |
-| Email authorization + delivery checks | Backend / Client | Authorize recipients; confirm delivery | Submission approval |
+| Turnstile keys + domain approval | PM / Client | Done: separate Demo and Production widgets (section 4E) | - |
+| Backend Turnstile verification | Backend | Done on Production: enforcement and Strict Mode active (section 4E) | - |
+| Email authorization + delivery checks | Infoline IT | **Pending.** Configure delivery and recipients, then confirm one authorized test per form | - |
+| Manual inquiry monitoring | PM / Infoline | **Assignment pending.** Name an owner and a backup to check the CMS until email works (closure section 6) | - |
 | Arabic legal content | Client | Approve AR text | - |
 | Careers destinations (4 Apply + Talent Network) | Client | Supply URLs/flow | - |
 | About Scale & Credentials, Board content | Client | Supply content | - |
@@ -228,10 +239,10 @@ Chronology, evidence, recovery and follow-ups are in [`production-release-closur
 | Canonical domain | PM / IT | Decide and configure DNS | - |
 | GoDaddy image handling | IT | Done: `0e5b9b9` deployed with the fallback (section 4B). Track the GoDaddy ticket | GoDaddy support |
 | GoDaddy GitHub integration | IT | Reconnect separately; check branch, auto-deploy and `.env.production` first (section 4B) | IT decision |
-| Demo deploy | IT | Done: `0a7e85e` deployed and accepted (section 4C) | - |
+| Demo and Production deploy | IT | Done: `e91b478` deployed and accepted (section 4E) | - |
 | Production security upgrade | IT | Done: `0a7e85e` published (section 4D) | - |
-| Demo deployment file | Frontend / IT | Add the Demo origin and the form guard to Demo's `.env.production` (section 4D follow-ups) | Next Demo release |
-| Final form E2E authorization | PM + Backend | Written go-ahead for real submissions | Turnstile steps 1-4 |
+| Demo deployment file | Frontend / IT | Done with `e91b478` (section 4E) | - |
+| Final form E2E authorization | PM + Backend | Done: PM approved activation with email deferred; three live submissions accepted (section 4E) | - |
 | Env var correctness, final E2E run, fixes | Frontend | Support IT; re-run validation on release SHA | - |
 
 ## 6. Minimum Demo rollout sequence (review readiness)
@@ -244,7 +255,7 @@ Chronology, evidence, recovery and follow-ups are in [`production-release-closur
 
 ## 7. Go-Live gates
 
-Demo is **review-ready** after gates 1-5 with submissions disabled. **Production launch** needs all ten.
+Demo is **review-ready** after gates 1-5 with submissions disabled. **Production launch** needs all ten. *Status at `e91b478`: gate 6 is met; gate 7 is met for storage, with email delivery deferred by the PM.*
 
 | # | Gate | Pass condition |
 | --- | --- | --- |
@@ -261,13 +272,14 @@ Demo is **review-ready** after gates 1-5 with submissions disabled. **Production
 
 ## 8. Unresolved items
 
-- GoDaddy image recovery is closed with follow-ups (section 4B). Demo and Production now run `0a7e85e` (sections 4C and 4D).
+- GoDaddy image recovery is closed with follow-ups (section 4B). Demo and Production now run `e91b478` (section 4E).
 - Open items from the `0a7e85e` release are listed in [`demo-release-closure-0a7e85e.md`](demo-release-closure-0a7e85e.md).
 - Still open from `0e5b9b9`: the GoDaddy ticket, optimization off on GoDaddy, the disconnected GitHub integration, BE-12 CORS, and the dashboard redirect warning.
 - Production release follow-ups are listed in [`production-release-closure-0a7e85e.md`](production-release-closure-0a7e85e.md), section 10.
 - Canonical domain: Production publishes `https://infoline.om`; formal PM / IT sign-off is not recorded.
-- Turnstile keys, domain approval, backend enforcement and rejection payload unconfirmed.
-- No real form submission or email delivery has been verified.
+- Current open items are listed in [`release-closure-e91b478.md`](release-closure-e91b478.md), section 9.
+- Email delivery is pending Infoline IT and has not been verified for any form. The monitoring owner and backup are not assigned.
+- The live backend's rejection of a bad Turnstile token has not been observed by Frontend.
 - Arabic legal approval, Careers destinations, About Scale/Board, Company Profile PDF pending.
 - CMS Blog/WPML launch decision pending.
 - Unit/E2E counts to be re-run on the release SHA.

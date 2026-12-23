@@ -2,6 +2,8 @@
 
 **Final update 2026-11-18 at HEAD `3358053` (Slices 10–15 complete, release-readiness verified): Personal Preview verdict is NO-GO. Start at section 0.**
 
+> **Update 2026-12-23 (`e91b478`):** Service, Project and Vendor forms are live on Production with Turnstile enforced (BE-13, IT-03, IT-05 and IT-08 closed). Email delivery (IT-04) is pending Infoline IT. Leadership now comes from the CMS in both languages. Earlier statements below that forms are disabled or unverified describe the state at their own date. See [the release closure](release-closure-e91b478.md).
+
 > **Policy change 2026-12-01 (project owner): CMS first, approved static fallback per field.** Where this report says "no static fallback" or "section hidden / empty until the Content Team fills it", that no longer holds for Home Settings, About, Careers, the Solutions and Industries hubs and service/sector copy, and the Clients / Partners logo lists: an empty CMS field now shows the Figma AFTER copy or image (Arabic: previously accepted copy only; Figma is the only source per the PM, 2026-12-01), and the CMS value replaces it automatically once entered. Statistics and personal information (hero stats, Scale, Leadership, Omanisation figures) still have no fallback. The CMS checklist and per-section status now live in `docs/qa/full-website-figma-parity.md`.
 
 Branch `feature/home-2-redesign`. Originally audited at `b80fd3e` (nine local CMS slices, report commit `9794602`); refreshed after Frontend Stabilization at `08eb04d`. Production CMS `https://cms.infoline.om/graphql`, read-only.
@@ -376,12 +378,12 @@ Parity classes: **Figma parity verified** (a Figma-diff spec exists in `tests/vi
 |----|-----|--------|
 | IT-01 | P0 | The Personal Preview was built from `4515da7`; local HEAD `3358053` adds Slices 1–15 (Preview is behind). **Do not redeploy until the 0.8 conditions are met** (NO-GO) |
 | IT-02 | P0 | Company Demo (last audited `a7bff33`) contains none of Sprints 1-5 or the nine slices. Deploy the approved SHA with the env from [company-demo-handoff §3A](company-demo-handoff.md), guard ON |
-| IT-03 | P0 | Turnstile: obtain keys, approve the domain, follow the activation order (frontend key deployed before backend enforcement) |
-| IT-04 | P0 | Authorize email delivery recipients and confirm delivery |
-| IT-05 | P0 | Authorized end-to-end submission per form (Contact, Service/Project, Vendor); record entry stored and email result. Not done |
+| IT-03 | P0 | **Done on Production (2026-12-23).** Turnstile: obtain keys, approve the domain, follow the activation order (frontend key deployed before backend enforcement) |
+| IT-04 | P0 | **Pending Infoline IT.** Until done, inquiries are checked in the CMS by hand. Authorize email delivery recipients and confirm delivery |
+| IT-05 | P0 | Authorized end-to-end submission per form (Contact, Service/Project, Vendor); record entry stored and email result. **Storage done (2026-12-23, backend-confirmed: 10454, 10455, 10456); email result pending IT-04** |
 | IT-06 | P1 | **Mitigated.** GoDaddy edge returns 404 for any lowercase `url` query parameter, which breaks `/_next/image`. Mitigated on Demo and Production on 2026-12-22 by deploying `0e5b9b9` with `NEXT_IMAGE_UNOPTIMIZED=1` (manual ZIP upload). Open: the GoDaddy ticket, optimization off on GoDaddy, the disconnected GitHub integration, and the dashboard redirect warning. CORS on media (BE-12) is still needed for SVG icons. Details: Demo handoff §4A–4B |
 | IT-07 | P1 | Canonical domain and `NEXT_PUBLIC_SITE_URL`; `CMS_ISOLATED` unset on Demo/Production |
-| IT-08 | P1 | Keep `NEXT_PUBLIC_DISABLE_FORM_SUBMISSIONS=true` until IT-03..IT-05 complete |
+| IT-08 | P1 | **Closed for Production (2026-12-23):** the PM approved activation with email deferred. Keep `NEXT_PUBLIC_DISABLE_FORM_SUBMISSIONS=true` on Demo |
 | IT-09 | P2 | Optional on-demand revalidation webhook from WordPress (currently up to 5 min stale) |
 
 ---

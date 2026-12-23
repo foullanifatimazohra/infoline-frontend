@@ -99,6 +99,8 @@ If `website` has any value, the API returns `success: true` and stores nothing. 
 
 ### Turnstile — wire it now, it switches on later
 
+> **Update 2026-12-23:** Turnstile is now enforced on Production, in Strict Mode. Submissions without a valid token are rejected. Emails are not sent yet, so expect `emailSent: false`. See the [release closure](../release/release-closure-e91b478.md).
+
 Cloudflare Turnstile verification is built in but inactive until the secret key is set. Add the widget now and send its token as `turnstileToken`. While the key is unset the token is ignored, so nothing breaks; once it is set, submissions without a valid token are rejected.
 
 ### Populate "Choose service" from the API

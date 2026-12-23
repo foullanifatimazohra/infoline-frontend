@@ -174,7 +174,7 @@ const handleJobSubmit = async (formData, cvFile) => {
 
 ### Vendor form (Sprint 3 — connected)
 - `?route=vendor` submits `submitInquiry` with `action: vendor_registration` (name, organisation, workEmail, country, message required; `service` = selected registration type). Success UI only follows `success: true` with no validation errors; every failure keeps the typed data.
-- Real end-to-end submission and Turnstile behaviour are NOT verified (Sprint 4 dependency).
+- Live on Production since 2026-12-23 with Turnstile (`e91b478`); one submission confirmed stored by Backend. Email delivery is pending Infoline IT. See `docs/release/release-closure-e91b478.md`.
 
 ## 🎨 SEO Integration
 
@@ -219,7 +219,7 @@ export async function generateMetadata() {
    - [ ] Documents component (About)
 
 2. **Medium Priority** (Forms)
-   - [ ] Contact form submissions
+   - [x] Contact form submissions (live on Production; email delivery pending)
    - [ ] Job application submission
    - [ ] Validation error handling
 

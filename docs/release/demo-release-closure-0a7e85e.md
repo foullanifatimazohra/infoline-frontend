@@ -2,6 +2,8 @@
 
 **Verdict: `DEMO_RELEASE_DEPLOYED_AND_ACCEPTED`** (closed 2026-12-22, DR-5)
 
+> **Replaced on 2026-12-23 by `e91b478`.** See [the combined closure](release-closure-e91b478.md). This page is kept as history.
+
 This closes the release on the company GoDaddy **Demo** only. Production was not part of it.
 
 ## Release identity

@@ -2,6 +2,8 @@
 
 **Verdict: `PRODUCTION_RELEASE_DEPLOYED_AND_ACCEPTED`** (documented 2026-12-23, PR-5)
 
+> **Replaced on 2026-12-23 by `e91b478`, which enables the Service, Project and Vendor forms.** See [the combined closure](release-closure-e91b478.md) for the current state and rollback. This page is kept as history; the follow-ups in section 10 that it does not close stay open.
+
 ## 1. Release identity
 
 | Item | Value |
