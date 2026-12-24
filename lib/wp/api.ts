@@ -720,6 +720,10 @@ export type RawAboutMedia = {
     mediaItemUrl?: string | null;
     altText?: string | null;
     mimeType?: string | null;
+    /** Requested for Leadership photos only, like `portrait`. */
+    mediaDetails?: { width?: number | null; height?: number | null } | null;
+    /** Media-level flag, off by default: the editor approved this file as a transparent cut-out. */
+    portrait?: { photoIsCutout?: boolean | null } | null;
   } | null;
 } | null;
 export type RawAboutLanguage = {

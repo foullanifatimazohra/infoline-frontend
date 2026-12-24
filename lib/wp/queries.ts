@@ -740,8 +740,8 @@ export const INSIGHT_TOPIC_INSIGHTS = /* GraphQL */ `
 /**
  * `aboutSettings.aboutPage` (EN) and `aboutSettings.aboutPageAr` (AR; every
  * group suffixed `Ar`), live 2026-11-18; Leadership `hideSection` and `members.group`
- * verified live 2026-12-23. No field here is assumed. The Arabic groups are never
- * merged with the English.
+ * verified live 2026-12-23 and the photo `portrait.photoIsCutout` 2026-12-24. No field
+ * here is assumed. The Arabic groups are never merged with the English.
  */
 export const ABOUT_PAGE = /* GraphQL */ `
   query AboutPage {
@@ -754,7 +754,7 @@ export const ABOUT_PAGE = /* GraphQL */ `
         credentials { heading description items { title issuer description logo { node { sourceUrl mediaItemUrl altText mimeType } } } }
         vision { heading statement pillars { title description } }
         capability { heading intro items { title description } }
-        leadership { hideSection heading intro members { name role group bio photo { node { sourceUrl mediaItemUrl altText mimeType } } } }
+        leadership { hideSection heading intro members { name role group bio photo { node { sourceUrl mediaItemUrl altText mimeType mediaDetails { width height } portrait { photoIsCutout } } } } }
         closingCta { heading description primaryLabel primaryUrl secondaryLabel secondaryUrl }
       }
       aboutPageAr {
@@ -765,7 +765,7 @@ export const ABOUT_PAGE = /* GraphQL */ `
         credentialsAr { heading description items { title issuer description logo { node { sourceUrl mediaItemUrl altText mimeType } } } }
         visionAr { heading statement pillars { title description } }
         capabilityAr { heading intro items { title description } }
-        leadershipAr { hideSection heading intro members { name role group bio photo { node { sourceUrl mediaItemUrl altText mimeType } } } }
+        leadershipAr { hideSection heading intro members { name role group bio photo { node { sourceUrl mediaItemUrl altText mimeType mediaDetails { width height } portrait { photoIsCutout } } } } }
         closingCtaAr { heading description primaryLabel primaryUrl secondaryLabel secondaryUrl }
       }
     }

@@ -1535,8 +1535,8 @@
           "description": "اعمل مع شريك تشغيل موثوق",
           "cta": "تحدث إلى فريقنا",
           "href": "/contact",
-          "image": "/assets/home-1/engage-clients.webp",
-          "imageAlt": "ممثل عملاء إنفولاين"
+          "image": "/assets/clients-vendors-partners/card-clients.webp",
+          "imageAlt": "شخصان يطّلعان معًا على جهاز لوحي"
         },
         {
           "id": "vendors",
@@ -1544,8 +1544,8 @@
           "description": "عرّف بقدرتك وسجّل كمورّد",
           "cta": "سجّل كمورّد",
           "href": "/contact",
-          "image": "/assets/home-1/engage-vendors.webp",
-          "imageAlt": "ممثلة موردي إنفولاين"
+          "image": "/assets/clients-vendors-partners/card-vendors.webp",
+          "imageAlt": "شخصان ينظران إلى حقيبة مفتوحة على طاولة"
         },
         {
           "id": "partners",
@@ -1553,8 +1553,8 @@
           "description": "لنبنِ شيئًا معًا مع شريك تشغيل موثوق",
           "cta": "استكشف شراكة",
           "href": "/contact",
-          "image": "/assets/home-1/engage-partners.webp",
-          "imageAlt": "ممثل شركاء إنفولاين"
+          "image": "/assets/clients-vendors-partners/card-partners.webp",
+          "imageAlt": "شخصان يتصافحان"
         }
       ]
     },

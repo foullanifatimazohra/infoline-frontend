@@ -67,6 +67,38 @@ describe("toAboutPage", () => {
     }
   });
 
+  it("uses the cut-out rendering only for a flagged photo that fits the frame", () => {
+    const size = (width: unknown, height: unknown) => ({ mediaDetails: { width, height } });
+    const on = { portrait: { photoIsCutout: true } };
+    const cases: [string, Record<string, unknown>, boolean][] = [
+      ["flagged at the minimum size", { ...on, ...size(471, 516) }, true],
+      ["flagged at a larger size", { ...on, ...size(942, 1032) }, true],
+      ["flag off", { portrait: { photoIsCutout: false }, ...size(471, 516) }, false],
+      ["flag null", { portrait: { photoIsCutout: null }, ...size(471, 516) }, false],
+      ["flag as text", { portrait: { photoIsCutout: "true" }, ...size(471, 516) }, false],
+      ["portrait null", { portrait: null, ...size(471, 516) }, false],
+      ["no flag", size(471, 516), false],
+      ["no dimensions", on, false],
+      ["dimensions null", { ...on, mediaDetails: null }, false],
+      ["width null", { ...on, ...size(null, 516) }, false],
+      ["dimensions not numbers", { ...on, ...size("471", "516") }, false],
+      ["dimensions not finite", { ...on, ...size(Infinity, Infinity) }, false],
+      ["too small", { ...on, ...size(314, 344) }, false],
+      ["wrong ratio", { ...on, ...size(900, 900) }, false],
+      ["ratio off by one pixel", { ...on, ...size(471, 517) }, false],
+    ];
+    const members = cases.map(([name, over]) => ({ name, group: ["board"], photo: img("/a.webp", over) }));
+    const { content, issues } = toAboutPage({ leadership: { members } });
+    // One list, so this also covers cut-outs mixed with regular photos, in the CMS order.
+    expect(content.leadership.members.map((m) => [m.name, m.cutout === true])).toEqual(cases.map(([name, , cutout]) => [name, cutout]));
+    expect(content.leadership.members.every((m) => m.photo && m.group === "board")).toBe(true);
+    expect(issues).toEqual([]);
+    // A photo that cannot be rendered is never a cut-out.
+    const bad = toAboutPage({ leadership: { members: [{ name: "X", photo: img("/a.webp", { ...on, ...size(471, 516), mimeType: "video/mp4" }) }] } });
+    expect(bad.content.leadership.members[0]).toMatchObject({ photo: null });
+    expect(bad.content.leadership.members[0].cutout).toBeUndefined();
+  });
+
   it("treats null groups and empty strings as empty, not as an error", () => {
     expect(toAboutPage(null).issues).toEqual([]);
     const { content, issues } = toAboutPage({ hero: { eyebrow: "  ", title: "", description: null }, scale: { items: [] } });

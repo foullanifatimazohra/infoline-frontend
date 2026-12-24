@@ -1535,8 +1535,8 @@
           "description": "Work with a trusted operations partner",
           "cta": "Talk to Our Team",
           "href": "/contact",
-          "image": "/assets/home-1/engage-clients.webp",
-          "imageAlt": "Infoline client representative"
+          "image": "/assets/clients-vendors-partners/card-clients.webp",
+          "imageAlt": "Two people reviewing a tablet together"
         },
         {
           "id": "vendors",
@@ -1544,8 +1544,8 @@
           "description": "Introduce your capability",
           "cta": "Become a Vendor",
           "href": "/contact",
-          "image": "/assets/home-1/engage-vendors.webp",
-          "imageAlt": "Infoline vendor representative"
+          "image": "/assets/clients-vendors-partners/card-vendors.webp",
+          "imageAlt": "Two people looking into an open case on a table"
         },
         {
           "id": "partners",
@@ -1553,8 +1553,8 @@
           "description": "Build something together",
           "cta": "Explore a Partnership",
           "href": "/contact",
-          "image": "/assets/home-1/engage-partners.webp",
-          "imageAlt": "Infoline partner representative"
+          "image": "/assets/clients-vendors-partners/card-partners.webp",
+          "imageAlt": "Two people shaking hands"
         }
       ]
     },

@@ -16,6 +16,9 @@ import { scrollToY } from "../support/motion";
 const overflow = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
+/** A Leadership photo in the transparent cut-out rendering. */
+const CUTOUT = 'span[class*="rounded-b-"] > img';
+
 const sectionWith = (page: Page, level: 1 | 2 | 3, name: string) =>
   page.locator("main > section", { has: page.getByRole("heading", { level, name, exact: true }) });
 
@@ -105,6 +108,10 @@ for (const motion of ["reduce", "no-preference"] as const) {
             await expect(lead.getByText(m.name!, { exact: true })).toBeVisible();
             await expect(lead.getByText(m.role!, { exact: true }).first()).toBeVisible();
           }
+          // Only the first member's photo is flagged as a cut-out; the others stay circular.
+          await expect(lead.locator(CUTOUT)).toHaveCount(1);
+          await expect(lead.locator(CUTOUT)).toHaveAttribute("alt", members[0].name!);
+          await expect(lead.locator("img.object-cover")).toHaveCount(members.length - 1);
           await expect(lead.locator("svg rect")).toHaveCount(2);
           await expect(lead.getByText(label.leadership.boardLabel, { exact: true })).toBeVisible();
           await expect(lead.getByText(label.leadership.executiveLabel, { exact: true })).toBeVisible();
@@ -198,6 +205,7 @@ test.describe("About leadership biography", () => {
       const dialog = page.getByRole("dialog", { name: member.name! });
       await expect(dialog).toBeVisible();
       await expect(dialog.getByRole("listitem")).toHaveCount(2);
+      await expect(dialog.locator(CUTOUT)).toHaveCount(1); // the same portrait as on the card
       await expect(dialog.getByRole("button", { name: t.close })).toBeFocused();
       expect(await overflowStyle()).toBe("hidden");
       await page.keyboard.press("Tab");

@@ -14,21 +14,21 @@ type Pillar = {
 };
 
 /**
- * Per-card tint from Figma: blue / indigo / amber fading to white at 78%.
+ * Per-card icon tile: blue / indigo / amber.
  * The tile icon is the Figma layer (636:22932 / 22960 / 22988): a black stroke
  * drawn three times with `mix-blend-mode: overlay` over the tile gradient, which
  * is what turns it blue / indigo / gold. The files are the exported layers.
  */
-const tones: Record<string, { bg: string; tile: string; icon: string }> = {
-  clients: { bg: "from-[#98d4eb]", tile: "to-[#c5e7f3]", icon: "/assets/home-1/engage/icon-clients.svg" },
-  vendors: { bg: "from-[#c5cae9]", tile: "to-[#c7ccea]", icon: "/assets/home-1/engage/icon-vendors.svg" },
-  partners: { bg: "from-[#ffecb3]", tile: "to-[#ffedb5]", icon: "/assets/home-1/engage/icon-partners.svg" },
+const tones: Record<string, { tile: string; icon: string }> = {
+  clients: { tile: "to-[#c5e7f3]", icon: "/assets/home-1/engage/icon-clients.svg" },
+  vendors: { tile: "to-[#c7ccea]", icon: "/assets/home-1/engage/icon-vendors.svg" },
+  partners: { tile: "to-[#ffedb5]", icon: "/assets/home-1/engage/icon-partners.svg" },
 };
 
 /**
  * Section 7 — "Three ways we take work off your operation".
- * Tinted cards with a cut-out portrait on the reading-end side that fades
- * into the card, and a full-width outlined CTA at the foot.
+ * Full-card photos (designer PDF "Website Section Updates", page 4) with the text at
+ * the top, clear of the people, and a full-width outlined CTA at the foot.
  */
 export default function ThreeWays() {
   const t = useTranslations("HomeV1.threeWays");
@@ -60,23 +60,24 @@ export default function ThreeWays() {
             return (
               <StaggerItem as="li" key={p.id} className="h-full">
                 <article
-                  className={`group relative flex h-full min-h-[440px] flex-col overflow-hidden rounded-2xl border border-[#e6ebee] bg-gradient-to-b ${tone.bg} to-white to-78% transition-[transform,box-shadow] duration-500 [transition-timing-function:cubic-bezier(.16,1,.3,1)] hover:-translate-y-1.5 hover:shadow-[0_40px_70px_-40px_rgba(13,22,27,0.35)] lg:min-h-[492px]`}
+                  className={`group relative flex h-full min-h-[492px] flex-col overflow-hidden rounded-2xl border border-[#e6ebee] transition-[transform,box-shadow] duration-500 [transition-timing-function:cubic-bezier(.16,1,.3,1)] hover:-translate-y-1.5 hover:shadow-[0_40px_70px_-40px_rgba(13,22,27,0.35)] max-[359px]:min-h-[528px] min-[1400px]:min-h-[528px]`}
                 >
-                  {/* Portrait (does not flip — it is a photo), fades at the bottom. From lg the
-                      box is the Figma mask (Home AFTER 636:22948: 223x486, 2px from the top,
-                      flush with the end edge); the images are the designer crops of stock
-                      35 / 39 / 20 at 2x, and the fade is the same 11.5%-87.75% alpha mask. */}
-                  <div className="pointer-events-none absolute end-0 top-6 h-[82%] w-[56%] lg:top-0.5 lg:h-[486px] lg:w-[223px] [mask-image:linear-gradient(to_bottom,#000_12%,transparent_88%)]">
+                  {/* The 3:4 photo covers the card and does not flip in Arabic. Below 370px of card
+                      width the card height sets its scale, hence the 370px floor in `sizes`. The wide
+                      single-column cards (540px to md) shift it up so the CTA stays below the faces. */}
+                  <div className="pointer-events-none absolute inset-0">
                     <Image
                       src={p.image}
                       alt={p.imageAlt}
                       fill
-                      sizes="(min-width: 1024px) 240px, 50vw"
-                      className="object-contain object-top transition-transform duration-700 [transition-timing-function:cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.04]"
+                      sizes="(min-width: 1024px) 416px, (min-width: 768px) 50vw, (min-width: 370px) 100vw, 370px"
+                      className="object-cover object-top min-[540px]:max-md:object-[50%_35%] transition-transform duration-700 [transition-timing-function:cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.04]"
                     />
+                    {/* Arabic text sits on the dark side of the photo: a soft light keeps it above 4.5:1. */}
+                    <div className="absolute inset-0 hidden bg-[radial-gradient(110%_45%_at_100%_20%,rgba(255,255,255,0.24)_45%,transparent)] rtl:block" />
                   </div>
 
-                  <div className="relative flex flex-1 flex-col p-6 sm:p-8">
+                  <div className="relative flex flex-1 flex-col p-6 sm:p-8 lg:max-xl:p-6">
                     <span
                       className={`relative isolate size-10 overflow-clip rounded-full border-[1.7px] border-[#f7f7f7] bg-gradient-to-b from-[#f7f7f8] ${tone.tile} shadow-[1.7px_3.3px_3.3px_rgba(0,0,0,0.06),1.7px_6.7px_3.3px_rgba(0,0,0,0.04)]`}
                     >
@@ -92,10 +93,10 @@ export default function ThreeWays() {
                         />
                       ))}
                     </span>
-                    <h3 className="mt-7 text-[28px] leading-10 font-extrabold sm:text-[32px]">
+                    <h3 className="mt-5 text-[28px] leading-10 font-extrabold sm:text-[32px]">
                       {p.title}
                     </h3>
-                    <p className="mt-1 max-w-[18ch] text-[14px] leading-5 text-slate-700">
+                    <p className="mt-1 text-[14px] leading-5">
                       {p.description}
                     </p>
                   </div>

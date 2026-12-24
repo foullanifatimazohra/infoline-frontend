@@ -1660,7 +1660,9 @@ export const ABOUT_PAGE_FIXTURE = {
               "sourceUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
               "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
               "altText": "Test Person",
-              "mimeType": "image/jpeg"
+              "mimeType": "image/jpeg",
+              "mediaDetails": { "width": 471, "height": 516 },
+              "portrait": { "photoIsCutout": true }
             }
           }
         },
@@ -1674,7 +1676,9 @@ export const ABOUT_PAGE_FIXTURE = {
               "sourceUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
               "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
               "altText": "Salim Al Hinai",
-              "mimeType": "image/jpeg"
+              "mimeType": "image/jpeg",
+              "mediaDetails": { "width": 314, "height": 344 },
+              "portrait": { "photoIsCutout": false }
             }
           }
         },
@@ -1688,7 +1692,9 @@ export const ABOUT_PAGE_FIXTURE = {
               "sourceUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
               "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
               "altText": "Hamad Al Rawahi",
-              "mimeType": "image/jpeg"
+              "mimeType": "image/jpeg",
+              "mediaDetails": { "width": 314, "height": 344 },
+              "portrait": { "photoIsCutout": false }
             }
           }
         },
@@ -1702,7 +1708,9 @@ export const ABOUT_PAGE_FIXTURE = {
               "sourceUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
               "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
               "altText": "Saif Al Amri",
-              "mimeType": "image/jpeg"
+              "mimeType": "image/jpeg",
+              "mediaDetails": { "width": 314, "height": 344 },
+              "portrait": { "photoIsCutout": false }
             }
           }
         },
@@ -1716,7 +1724,9 @@ export const ABOUT_PAGE_FIXTURE = {
               "sourceUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
               "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
               "altText": "Bassim Al Kindi",
-              "mimeType": "image/jpeg"
+              "mimeType": "image/jpeg",
+              "mediaDetails": { "width": 314, "height": 344 },
+              "portrait": { "photoIsCutout": false }
             }
           }
         },
@@ -1730,7 +1740,9 @@ export const ABOUT_PAGE_FIXTURE = {
               "sourceUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
               "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
               "altText": "Yousuf Al Harthy",
-              "mimeType": "image/jpeg"
+              "mimeType": "image/jpeg",
+              "mediaDetails": { "width": 314, "height": 344 },
+              "portrait": { "photoIsCutout": false }
             }
           }
         },
@@ -1744,7 +1756,9 @@ export const ABOUT_PAGE_FIXTURE = {
               "sourceUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
               "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
               "altText": "Adil Al Maskari",
-              "mimeType": "image/jpeg"
+              "mimeType": "image/jpeg",
+              "mediaDetails": { "width": 314, "height": 344 },
+              "portrait": { "photoIsCutout": false }
             }
           }
         },
@@ -1758,7 +1772,9 @@ export const ABOUT_PAGE_FIXTURE = {
               "sourceUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
               "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
               "altText": "Kamal Al Balushi",
-              "mimeType": "image/jpeg"
+              "mimeType": "image/jpeg",
+              "mediaDetails": { "width": 314, "height": 344 },
+              "portrait": { "photoIsCutout": false }
             }
           }
         },
@@ -1772,7 +1788,9 @@ export const ABOUT_PAGE_FIXTURE = {
               "sourceUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
               "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
               "altText": "Nabil Al Lawati",
-              "mimeType": "image/jpeg"
+              "mimeType": "image/jpeg",
+              "mediaDetails": { "width": 314, "height": 344 },
+              "portrait": { "photoIsCutout": false }
             }
           }
         },
@@ -1786,7 +1804,9 @@ export const ABOUT_PAGE_FIXTURE = {
               "sourceUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
               "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
               "altText": "Dr. Mohammed El Badri",
-              "mimeType": "image/jpeg"
+              "mimeType": "image/jpeg",
+              "mediaDetails": { "width": 314, "height": 344 },
+              "portrait": { "photoIsCutout": false }
             }
           }
         }
@@ -1967,7 +1987,9 @@ export const ABOUT_PAGE_FIXTURE = {
               "sourceUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
               "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
               "altText": "شخص تجريبي",
-              "mimeType": "image/jpeg"
+              "mimeType": "image/jpeg",
+              "mediaDetails": { "width": 471, "height": 516 },
+              "portrait": { "photoIsCutout": true }
             }
           }
         },
@@ -1981,7 +2003,9 @@ export const ABOUT_PAGE_FIXTURE = {
               "sourceUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
               "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
               "altText": "سالم الهنائي",
-              "mimeType": "image/jpeg"
+              "mimeType": "image/jpeg",
+              "mediaDetails": { "width": 314, "height": 344 },
+              "portrait": { "photoIsCutout": false }
             }
           }
         },
@@ -1995,7 +2019,9 @@ export const ABOUT_PAGE_FIXTURE = {
               "sourceUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
               "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
               "altText": "حمد الرواحي",
-              "mimeType": "image/jpeg"
+              "mimeType": "image/jpeg",
+              "mediaDetails": { "width": 314, "height": 344 },
+              "portrait": { "photoIsCutout": false }
             }
           }
         },
@@ -2009,7 +2035,9 @@ export const ABOUT_PAGE_FIXTURE = {
               "sourceUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
               "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
               "altText": "سيف العامري",
-              "mimeType": "image/jpeg"
+              "mimeType": "image/jpeg",
+              "mediaDetails": { "width": 314, "height": 344 },
+              "portrait": { "photoIsCutout": false }
             }
           }
         },
@@ -2023,7 +2051,9 @@ export const ABOUT_PAGE_FIXTURE = {
               "sourceUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
               "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
               "altText": "باسم الكندي",
-              "mimeType": "image/jpeg"
+              "mimeType": "image/jpeg",
+              "mediaDetails": { "width": 314, "height": 344 },
+              "portrait": { "photoIsCutout": false }
             }
           }
         },
@@ -2037,7 +2067,9 @@ export const ABOUT_PAGE_FIXTURE = {
               "sourceUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
               "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
               "altText": "يوسف الحارثي",
-              "mimeType": "image/jpeg"
+              "mimeType": "image/jpeg",
+              "mediaDetails": { "width": 314, "height": 344 },
+              "portrait": { "photoIsCutout": false }
             }
           }
         },
@@ -2051,7 +2083,9 @@ export const ABOUT_PAGE_FIXTURE = {
               "sourceUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
               "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
               "altText": "عادل المسكري",
-              "mimeType": "image/jpeg"
+              "mimeType": "image/jpeg",
+              "mediaDetails": { "width": 314, "height": 344 },
+              "portrait": { "photoIsCutout": false }
             }
           }
         },
@@ -2065,7 +2099,9 @@ export const ABOUT_PAGE_FIXTURE = {
               "sourceUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
               "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
               "altText": "كمال البلوشي",
-              "mimeType": "image/jpeg"
+              "mimeType": "image/jpeg",
+              "mediaDetails": { "width": 314, "height": 344 },
+              "portrait": { "photoIsCutout": false }
             }
           }
         },
@@ -2079,7 +2115,9 @@ export const ABOUT_PAGE_FIXTURE = {
               "sourceUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
               "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
               "altText": "نبيل اللواتي",
-              "mimeType": "image/jpeg"
+              "mimeType": "image/jpeg",
+              "mediaDetails": { "width": 314, "height": 344 },
+              "portrait": { "photoIsCutout": false }
             }
           }
         },
@@ -2093,7 +2131,9 @@ export const ABOUT_PAGE_FIXTURE = {
               "sourceUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
               "mediaItemUrl": "http://127.0.0.1:3199/stub-media/about-leader.jpg",
               "altText": "د. محمد البدري",
-              "mimeType": "image/jpeg"
+              "mimeType": "image/jpeg",
+              "mediaDetails": { "width": 314, "height": 344 },
+              "portrait": { "photoIsCutout": false }
             }
           }
         }

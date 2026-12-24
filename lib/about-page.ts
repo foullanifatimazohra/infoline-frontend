@@ -85,9 +85,8 @@ export type AboutMember = {
   /** The photo is a Figma export that already carries the blue disc and ring (fallback portraits only). */
   composed?: boolean;
   /**
-   * The photo is a verified transparent cut-out (157:172, at least 471×516) to be
-   * set into the site's disc and ring. Set in code for known assets only: the CMS
-   * has no such field and a file type does not prove transparency.
+   * The photo is an approved transparent cut-out (157:172, at least 471×516) to be
+   * set into the site's disc and ring. See `isCutout`.
    */
   cutout?: boolean;
 };
@@ -331,6 +330,23 @@ function toImage(media: RawAboutMedia | undefined, field: string, issues: AboutP
   return { src: url.href, alt: text(m.node.altText) ?? altFallback };
 }
 
+/**
+ * The editor marked the media item as a cut-out and its size fits the portrait frame.
+ * Transparency itself is not checked: the flag is the approval. Anything else, including
+ * missing metadata, keeps the regular circular photo.
+ */
+function isCutout(media: RawAboutMedia | undefined): boolean {
+  const { width, height } = media?.node?.mediaDetails ?? {};
+  return (
+    media?.node?.portrait?.photoIsCutout === true &&
+    Number.isFinite(width) &&
+    Number.isFinite(height) &&
+    width! >= 471 &&
+    height! >= 516 &&
+    width! * 172 === height! * 157
+  );
+}
+
 function toVideo(media: RawAboutMedia | undefined, field: string, issues: AboutPageIssue[]): AboutVideo | null {
   const m = mediaUrl(media);
   if (!m) return null;
@@ -471,7 +487,14 @@ export function toAboutPage(raw: RawAboutLanguage | null | undefined): {
       issues.push({ field: `leadership.members[${i}].photo`, kind: "missing" });
     }
     if (!group) ungrouped.push(i);
-    const member: AboutMember = { name, role, bio, photo, ...(group ? { group } : {}) };
+    const member: AboutMember = {
+      name,
+      role,
+      bio,
+      photo,
+      ...(group ? { group } : {}),
+      ...(photo && isCutout(row?.photo) ? { cutout: true } : {}),
+    };
     rows.set(member, i);
     members.push(member);
   });
