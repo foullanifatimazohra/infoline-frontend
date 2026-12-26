@@ -2,6 +2,8 @@
 
 **Verdict: `PRODUCTION_FORMS_AND_TURNSTILE_ACCEPTED_EMAIL_DELIVERY_PENDING_IT`** (documented 2026-12-23, FE-8)
 
+> **Replaced on Demo and Production by `2572844`** (2026-12-26). See [the current closure](release-closure-2572844.md). The forms, Turnstile and email sections below still apply.
+
 Service, Project and Vendor forms are live on Production, protected by Turnstile. **No email is sent for new inquiries yet: they exist only in the CMS and must be checked by hand (section 6).** Careers applications stay off.
 
 ## 1. Release identity

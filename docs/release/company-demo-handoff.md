@@ -2,7 +2,7 @@
 
 Audience: PM, Backend, IT/Deployment. Scope: hand-off only. Sections 1-3 and 5-7 describe the original `4515da7` hand-off. The GoDaddy image incident and the `0e5b9b9` deployment are covered in sections 4A and 4B.
 
-**Current Demo and Production release (2026-12-23): `e91b478`**, deployed and accepted. See section 4E and [`release-closure-e91b478.md`](release-closure-e91b478.md). Sections 1-6 are kept as history.
+**Current Demo and Production release (documented 2026-12-26): `2572844`**, deployed and accepted. See section 4F and [`release-closure-2572844.md`](release-closure-2572844.md). Sections 1-6 are kept as history.
 
 **Production forms (Service, Project, Vendor) are live with Turnstile. Email delivery is pending Infoline IT, so new inquiries must be checked in the CMS by hand.** Demo forms and all Careers applications stay disabled.
 
@@ -221,7 +221,13 @@ Chronology, evidence, recovery and follow-ups are in [`production-release-closur
 - **Turnstile:** backend enforcement and Strict Mode are active on Production. Backend confirmed one stored entry per form (10454, 10455, 10456).
 - **Email:** not configured or tested. Manual CMS monitoring is required; the owner and backup are not assigned yet.
 
-Checksums, evidence by source, monitoring, credential rules, rollback and follow-ups are in [`release-closure-e91b478.md`](release-closure-e91b478.md).
+Checksums, evidence by source, monitoring, credential rules, rollback and follow-ups are in [`release-closure-e91b478.md`](release-closure-e91b478.md). This release was replaced by `2572844` (section 4F).
+
+### 4F. Visual updates release `2572844` (VIS-8, 2026-12-26)
+
+**Status: `DEMO_AND_PRODUCTION_DEPLOYED_AND_ACCEPTED`.** Demo and Production both run `2572844`, from separate packages that are not interchangeable. It brings new Leadership portraits, engagement card photos and "Why Trust Infoline" photos. Forms, Turnstile and email status are unchanged from section 4E.
+
+Checksums, evidence, rollback and follow-ups are in [`release-closure-2572844.md`](release-closure-2572844.md).
 
 ## 5. Owner / action matrix
 
@@ -239,7 +245,7 @@ Checksums, evidence by source, monitoring, credential rules, rollback and follow
 | Canonical domain | PM / IT | Decide and configure DNS | - |
 | GoDaddy image handling | IT | Done: `0e5b9b9` deployed with the fallback (section 4B). Track the GoDaddy ticket | GoDaddy support |
 | GoDaddy GitHub integration | IT | Reconnect separately; check branch, auto-deploy and `.env.production` first (section 4B) | IT decision |
-| Demo and Production deploy | IT | Done: `e91b478` deployed and accepted (section 4E) | - |
+| Demo and Production deploy | IT | Done: `2572844` deployed and accepted (section 4F) | - |
 | Production security upgrade | IT | Done: `0a7e85e` published (section 4D) | - |
 | Demo deployment file | Frontend / IT | Done with `e91b478` (section 4E) | - |
 | Final form E2E authorization | PM + Backend | Done: PM approved activation with email deferred; three live submissions accepted (section 4E) | - |
@@ -272,12 +278,12 @@ Demo is **review-ready** after gates 1-5 with submissions disabled. **Production
 
 ## 8. Unresolved items
 
-- GoDaddy image recovery is closed with follow-ups (section 4B). Demo and Production now run `e91b478` (section 4E).
+- GoDaddy image recovery is closed with follow-ups (section 4B). Demo and Production now run `2572844` (section 4F).
 - Open items from the `0a7e85e` release are listed in [`demo-release-closure-0a7e85e.md`](demo-release-closure-0a7e85e.md).
 - Still open from `0e5b9b9`: the GoDaddy ticket, optimization off on GoDaddy, the disconnected GitHub integration, BE-12 CORS, and the dashboard redirect warning.
 - Production release follow-ups are listed in [`production-release-closure-0a7e85e.md`](production-release-closure-0a7e85e.md), section 10.
 - Canonical domain: Production publishes `https://infoline.om`; formal PM / IT sign-off is not recorded.
-- Current open items are listed in [`release-closure-e91b478.md`](release-closure-e91b478.md), section 9.
+- Current open items are listed in [`release-closure-2572844.md`](release-closure-2572844.md), section 5, and [`release-closure-e91b478.md`](release-closure-e91b478.md), section 9.
 - Email delivery is pending Infoline IT and has not been verified for any form. The monitoring owner and backup are not assigned.
 - The live backend's rejection of a bad Turnstile token has not been observed by Frontend.
 - Arabic legal approval, Careers destinations, About Scale/Board, Company Profile PDF pending.

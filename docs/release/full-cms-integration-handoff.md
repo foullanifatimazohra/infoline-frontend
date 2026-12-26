@@ -2,6 +2,8 @@
 
 **Final update 2026-11-18 at HEAD `3358053` (Slices 10–15 complete, release-readiness verified): Personal Preview verdict is NO-GO. Start at section 0.**
 
+> **Update 2026-12-26:** Demo and Production now run `2572844` (visual updates only; form and email status unchanged). See [its closure](release-closure-2572844.md).
+
 > **Update 2026-12-23 (`e91b478`):** Service, Project and Vendor forms are live on Production with Turnstile enforced (BE-13, IT-03, IT-05 and IT-08 closed). Email delivery (IT-04) is pending Infoline IT. Leadership now comes from the CMS in both languages. Earlier statements below that forms are disabled or unverified describe the state at their own date. See [the release closure](release-closure-e91b478.md).
 
 > **Policy change 2026-12-01 (project owner): CMS first, approved static fallback per field.** Where this report says "no static fallback" or "section hidden / empty until the Content Team fills it", that no longer holds for Home Settings, About, Careers, the Solutions and Industries hubs and service/sector copy, and the Clients / Partners logo lists: an empty CMS field now shows the Figma AFTER copy or image (Arabic: previously accepted copy only; Figma is the only source per the PM, 2026-12-01), and the CMS value replaces it automatically once entered. Statistics and personal information (hero stats, Scale, Leadership, Omanisation figures) still have no fallback. The CMS checklist and per-section status now live in `docs/qa/full-website-figma-parity.md`.
