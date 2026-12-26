@@ -1419,26 +1419,26 @@
         {
           "number": "01",
           "title": "Trusted in Oman, close to your customers and operating environment",
-          "image": "/assets/home-1/why-trust-1.webp",
-          "imageAlt": "A colleague serving coffee to a seated Omani gentleman"
+          "image": "/assets/why-trust-circles/why-trust-1.webp",
+          "imageAlt": "Two people talking, seated in facing armchairs"
         },
         {
           "number": "02",
           "title": "One accountable model across people, process, technology and performance",
-          "image": "/assets/home-1/why-trust-2.webp",
-          "imageAlt": "Two colleagues reviewing documents at a standing table"
+          "image": "/assets/why-trust-circles/why-trust-2.webp",
+          "imageAlt": "Four colleagues assembling a segmented ring on a round table"
         },
         {
           "number": "03",
           "title": "Operational scale that can flex with demand",
-          "image": "/assets/home-1/why-trust-3.webp",
-          "imageAlt": "Three colleagues working together around a table"
+          "image": "/assets/why-trust-circles/why-trust-3.webp",
+          "imageAlt": "Two colleagues stacking blue and white blocks on a table"
         },
         {
           "number": "04",
           "title": "Human expertise strengthened by analytics, automation and AI",
-          "image": "/assets/home-1/why-trust-4.webp",
-          "imageAlt": "Two colleagues reviewing a laptop at a standing table"
+          "image": "/assets/why-trust-circles/why-trust-4.webp",
+          "imageAlt": "Two colleagues reviewing analytics on a large display screen"
         }
       ]
     },

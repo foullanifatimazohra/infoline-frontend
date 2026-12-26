@@ -1419,26 +1419,26 @@
         {
           "number": "01",
           "title": "موثوقون في عُمان، قريبون من عملائك وبيئتك التشغيلية",
-          "image": "/assets/home-1/why-trust-1.webp",
-          "imageAlt": "موظفة تقدّم القهوة لرجل عماني جالس"
+          "image": "/assets/why-trust-circles/why-trust-1.webp",
+          "imageAlt": "شخصان يتحدثان جالسين على كرسيين متقابلين"
         },
         {
           "number": "02",
           "title": "نموذج واحد مسؤول يشمل الأفراد والعمليات والتقنية والأداء",
-          "image": "/assets/home-1/why-trust-2.webp",
-          "imageAlt": "فريق يراجع تقارير الأداء معًا"
+          "image": "/assets/why-trust-circles/why-trust-2.webp",
+          "imageAlt": "أربعة زملاء يجمعون أجزاء حلقة على طاولة مستديرة"
         },
         {
           "number": "03",
           "title": "قدرة تشغيلية تتّسم بالمرونة مع الطلب",
-          "image": "/assets/home-1/why-trust-3.webp",
-          "imageAlt": "قادة العمليات في اجتماع تخطيط"
+          "image": "/assets/why-trust-circles/why-trust-3.webp",
+          "imageAlt": "زميلان يرصّان مكعبات زرقاء وبيضاء على طاولة"
         },
         {
           "number": "04",
           "title": "خبرة بشرية معزَّزة بالتحليلات والأتمتة والذكاء الاصطناعي",
-          "image": "/assets/home-1/why-trust-4.webp",
-          "imageAlt": "محلل يعمل على لوحة بيانات بالذكاء الاصطناعي"
+          "image": "/assets/why-trust-circles/why-trust-4.webp",
+          "imageAlt": "زميلان يراجعان بيانات تحليلية على شاشة عرض كبيرة"
         }
       ]
     },
