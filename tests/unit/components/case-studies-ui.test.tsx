@@ -141,6 +141,18 @@ describe.each(["en", "ar"] as const)("Case Studies sections (%s)", (locale) => {
     expect(c.textContent).not.toContain(t.titleAccent);
   });
 
+  it("Hero: the approved photo is decorative and always present; the movement panel gets the heavier wash", () => {
+    const row = { value: "+7.0", title: "Voice", subtitle: null };
+    for (const movement of [[], [row]]) {
+      const c = wrap(<Hero headingLead="Lead" headingAccent={null} intro={null} movement={movement} />, locale);
+      const img = c.querySelector("[data-testid=case-studies-hero-image]")!;
+      expect(decodeURIComponent(img.getAttribute("src")!)).toContain("/assets/careers-casestudies-branch/case-studies-review.webp");
+      expect(img.getAttribute("alt")).toBe("");
+      expect(c.querySelector(".bg-ink\\/85") !== null).toBe(movement.length > 0);
+      cleanup();
+    }
+  });
+
   it("Approach rows replace the plain lines: bold label + text; rows without a label still render", () => {
     const c = wrap(
       <Chapters

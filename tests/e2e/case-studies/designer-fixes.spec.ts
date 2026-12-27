@@ -15,7 +15,7 @@ const VIDEO_SRC = "/videos/4779866-hd_1920_1080_30fps.mp4";
 const rgb = {
   brandblue300: "rgb(116, 192, 231)", // #74C0E7
   slate100: "rgb(207, 216, 220)", // #CFD8DC
-  slate400: "rgb(120, 144, 156)", // #78909C
+  slate300: "rgb(144, 164, 174)", // #90A4AE
   e3: "rgb(227, 227, 227)", // #E3E3E3
   brandblue500: "rgb(28, 151, 212)", // #1C97D4
 };
@@ -61,7 +61,9 @@ test.describe("Case Studies › typography and colour", () => {
       expect(await css(eyebrow, "color")).toBe(rgb.brandblue300);
       expect(await css(heroFigures(page), "color")).toBe(rgb.brandblue300);
       expect(await css(hero(page).getByText(exp.movement[0].title, { exact: true }), "color")).toBe(rgb.slate100);
-      expect(await css(hero(page).getByText(exp.movement[0].subtitle!, { exact: true }).first(), "color")).toBe(rgb.slate400);
+      // From lg the panel sits over the hero photo: one step lighter than Figma's slate-400 for 4.5:1 contrast.
+      expect(await css(movementLabel, "color")).toBe(rgb.slate300);
+      expect(await css(hero(page).getByText(exp.movement[0].subtitle!, { exact: true }).first(), "color")).toBe(rgb.slate300);
       expect(await css(hero(page).getByText(exp.intro, { exact: true }), "color")).toBe(rgb.slate100);
       expect(await css(band(page).getByText(exp.cta.description, { exact: true }), "color")).toBe(rgb.e3);
       expect(await css(resultFigures(page).first(), "color")).toBe(rgb.brandblue500);

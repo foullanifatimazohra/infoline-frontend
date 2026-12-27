@@ -53,6 +53,23 @@ for (const locale of locales) {
         await expect(page.locator("main h1")).not.toContainText(t.titleLead);
       });
 
+      test("hero: the approved photo loads and nothing overflows", async ({ page }) => {
+        const photo = page.getByTestId("case-studies-hero-image");
+        await expect(photo).toBeVisible();
+        expect(decodeURIComponent((await photo.getAttribute("src")) ?? "")).toContain("case-studies-review.webp");
+        await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+        const box = (await photo.boundingBox())!;
+        if (width >= 1024) {
+          // Tall enough for the whole 16:9 photo.
+          expect(box.height).toBeGreaterThanOrEqual((width * 9) / 16 - 1);
+        } else {
+          // Stacked under the copy, so text never covers the people.
+          const copy = (await page.locator("main > section").first().locator("ul").boundingBox())!;
+          expect(box.y).toBeGreaterThanOrEqual(copy.y + copy.height);
+        }
+        expect(await overflow(page)).toBe(0);
+      });
+
       test("chapters follow the CMS menuOrder", async ({ page }) => {
         const exp = expectedCaseStudies(locale);
         await expect(articles(page).locator("h2")).toHaveText(exp.titles);
