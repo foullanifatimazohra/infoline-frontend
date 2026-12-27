@@ -90,7 +90,9 @@ import Differ from "@/components/sections/industries/differ";
 import IndustriesFaq from "@/components/sections/industries/faq";
 import Sectors from "@/components/sections/industries/sectors";
 import IndustryCards from "@/components/sections/home-1/industry-cards";
-import type { SolutionService, SolutionsHero as Hero } from "@/lib/solutions";
+import { getSolutionsPageData, type SolutionService, type SolutionsHero as Hero } from "@/lib/solutions";
+import type { getHubs, getSolutions } from "@/lib/wp/api";
+import type { Solution } from "@/lib/wp/types";
 import type { SectorCard } from "@/lib/industries";
 
 beforeEach(() => {
@@ -206,6 +208,33 @@ describe("Solutions catalogue (family, headline, summary)", () => {
       <Catalogue status="cms" managedNumber="09" heading={null} intro={null} services={[service()]} />,
     );
     expect(container.querySelectorAll("a[href='/solutions/managed-branch-retail']")).toHaveLength(2);
+  });
+
+  it.each([
+    ["en", "managed-branch-retail-2", "/en/contact", "Talk to Our Team"],
+    ["ar", "managed-branch-retail", "/ar/contact", "تواصل مع فريقنا"],
+  ] as const)("SOL-03: %s Managed Branch record with a locale-prefixed CTA URL shows its CMS button", async (locale, slug, url, label) => {
+    const record = (title: string, path: string, cta: Solution["cta"]): Solution => ({
+      title, uri: `/solutions/${path}/`, icon: null, image: null, pillarLabel: null, family: null, headline: null, summary: null,
+      menuOrder: 1, problemStatement: null, services: [], cta,
+    });
+    const items = [
+      ...Array.from({ length: 8 }, (_, i) => record(`S${i + 1}`, `s${i + 1}x`, { label: null, url: null })),
+      record("Managed", slug, { label, url }),
+    ];
+    const data = await getSolutionsPageData(locale, {
+      solutions: (async () => ({ items, nextPage: null })) as unknown as typeof getSolutions,
+      hubs: (async () => { throw new Error("no hub"); }) as unknown as typeof getHubs,
+    });
+    expect(data.services.map((s) => s.title)).toEqual([...items.map((i) => i.title)]);
+    expect(data.managedNumber).toBeNull();
+
+    window.history.replaceState(null, "", `#cat-${slug}`); // opens the Managed Branch entry
+    const { container } = render(<Catalogue status={data.status} services={data.services} managedNumber={data.managedNumber} heading={null} intro={null} />);
+    window.history.replaceState(null, "", window.location.pathname);
+    const buttons = [...container.querySelectorAll("#catalogue a")].map((a) => [a.textContent, a.getAttribute("href")]);
+    expect(buttons.length).toBeGreaterThan(0);
+    for (const b of buttons) expect(b).toEqual([label, "/contact"]);
   });
 });
 

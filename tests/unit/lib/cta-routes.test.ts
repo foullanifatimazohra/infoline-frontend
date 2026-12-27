@@ -3,6 +3,8 @@ import { resolveCtaHref } from "@/lib/case-studies";
 import { resolveIndustryHref } from "@/lib/industries";
 import { toServices } from "@/lib/solutions";
 import { isRoutableInternalPath } from "@/lib/routes";
+import { getPathname } from "@/i18n/navigation";
+import { routing } from "@/i18n/routing";
 import type { Solution } from "@/lib/wp/types";
 
 /** CMS CTA destinations must be pages this frontend serves (Slice 8, Task A). */
@@ -64,6 +66,47 @@ describe("resolveCtaHref route check", () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     expect(resolveIndustryHref("/solutions/people-finance-outsourcing/", CMS)).toBeNull();
     expect(resolveIndustryHref("/contact", CMS)).toBe("/contact");
+  });
+});
+
+describe("resolveCtaHref locale prefixes (SOL-03)", () => {
+  const prefixed = ["", ...routing.locales.map((l) => `/${l}`)];
+
+  it.each(prefixed)("'%s/contact' lands on the active locale's contact page, never a doubled prefix", (prefix) => {
+    const href = resolveCtaHref(`${prefix}/contact`);
+    expect(href).toBe("/contact");
+    // The rendered URL, as the router's locale-aware Link builds it.
+    for (const locale of routing.locales) expect(getPathname({ href: href!, locale })).toBe(`/${locale}/contact`);
+  });
+
+  it.each(prefixed.slice(1))("%s keeps query, hash, trailing slash and the home page", (prefix) => {
+    expect(resolveCtaHref(`${prefix}/contact?x=1#form`)).toBe("/contact?x=1#form");
+    expect(resolveCtaHref(`${prefix}/contact/`)).toBe("/contact/");
+    expect(resolveCtaHref(prefix)).toBe("/");
+    expect(resolveCtaHref(`${prefix}/`)).toBe("/");
+  });
+
+  it.each([
+    "/en/solutions/people-finance-outsourcing/", // allowlist still applies after the prefix
+    "/en/nope",
+    "/english/contact", // only a whole segment is a prefix
+    "/fr/contact", // unsupported locale
+    "/en/en/contact", // one prefix only
+    "/en/ar/contact",
+    "/en//evil.example", // must not become protocol-relative
+    "/ar//evil.example",
+    "/en/javascript:alert(1)",
+    "//en/contact",
+    "en/contact",
+  ])("still rejects %s", (raw) => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect(resolveCtaHref(raw)).toBeNull();
+  });
+
+  it("leaves external URLs untouched and the CMS host hidden", () => {
+    expect(resolveCtaHref("https://example.com/en/contact")).toBe("https://example.com/en/contact");
+    expect(resolveIndustryHref(`${CMS}/en/contact`, CMS)).toBeNull();
+    expect(resolveIndustryHref("/en/contact", CMS)).toBe("/contact");
   });
 });
 

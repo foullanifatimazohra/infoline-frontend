@@ -1,4 +1,5 @@
 import { getCaseStudies, getHubs, type WpLocale } from "@/lib/wp/api";
+import { routing } from "@/i18n/routing";
 import { resolveCmsHref } from "@/lib/cms-html";
 import { isRoutableInternalPath } from "@/lib/routes";
 import type { CaseStudy, Hubs } from "@/lib/wp/types";
@@ -96,15 +97,17 @@ export function cleanText(value: string | null | undefined): string | null {
 
 const reportedDestinations = new Set<string>();
 
+/** One leading locale segment (`/en`, `/ar`), for every locale in i18n/routing.ts. */
+const LOCALE_PREFIX = new RegExp(`^/(?:${routing.locales.join("|")})(?=/|$|[?#])`);
+
 /** Validates a CMS destination for the router's locale-aware Link; null when unusable. */
 export function resolveCtaHref(raw: string | null | undefined): string | null {
   if (!raw) return null;
   const link = resolveCmsHref(raw, "en");
   if (!link) return null;
-  // The router adds the locale prefix itself; a CMS Arabic path must not double it.
   if (link.kind === "internal") {
-    // The router adds the locale prefix itself; a CMS Arabic path must not double it.
-    const href = link.href.replace(/^\/ar(?=\/|$|[?#])/, "") || "/";
+    // The router adds the active locale's prefix itself; a CMS path must not double it.
+    const href = link.href.replace(LOCALE_PREFIX, "") || "/";
     // A well-formed path to a page this site does not serve (e.g. `/solutions/<pillar>/`)
     // would land on the soft-404: drop it and log once for the Content Team.
     if (!isRoutableInternalPath(href)) {
