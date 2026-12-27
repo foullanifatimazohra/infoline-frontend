@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { Gem } from "lucide-react";
@@ -9,15 +9,23 @@ type Row = { without: string; with: string; impact: string };
 type Variant = "without" | "with" | "impact";
 
 /**
+ * From lg the columns share one set of row tracks through subgrid (icon, heading,
+ * one per comparison row, CTA), so a row is as tall as its tallest cell in every
+ * column. Below lg each column is an independent stacked card.
+ */
+const columnTracks = "lg:row-span-(--changes-tracks) lg:grid lg:grid-rows-subgrid";
+
+/**
  * Section 5 — Without / With / Business impact comparison.
  * The "With Infoline" column is the raised, blue-tinted card with the CTA.
  */
 export default function WhatChanges() {
   const t = useTranslations("HomeV1.whatChanges");
   const rows = t.raw("rows") as Row[];
+  const tracks = { "--changes-rows": rows.length, "--changes-tracks": rows.length + 3 } as CSSProperties;
 
   return (
-    <section className="bg-[#f6f8f9] py-20 text-[#1a1a1c] sm:py-24 lg:py-20">
+    <section style={tracks} className="bg-[#f6f8f9] py-20 text-[#1a1a1c] sm:py-24 lg:py-20">
       <div className="mx-auto w-full max-w-360 px-6 md:px-12 lg:px-20">
         <Stagger as="div" className="mx-auto flex max-w-[760px] flex-col items-center text-center" stagger={0.12}>
           <StaggerItem distance={24}>
@@ -34,10 +42,10 @@ export default function WhatChanges() {
           stagger={0.14}
           amount={0.25}
         >
-          <StaggerItem>
+          <StaggerItem className={columnTracks}>
             <Column variant="without" heading={t("columns.without")} cells={rows.map((r) => r.without)} />
           </StaggerItem>
-          <StaggerItem>
+          <StaggerItem className={columnTracks}>
             <Column
               variant="with"
               heading={t("columns.with")}
@@ -49,7 +57,7 @@ export default function WhatChanges() {
               }
             />
           </StaggerItem>
-          <StaggerItem>
+          <StaggerItem className={columnTracks}>
             <Column variant="impact" heading={t("columns.impact")} cells={rows.map((r) => r.impact)} />
           </StaggerItem>
         </Stagger>
@@ -80,7 +88,7 @@ function Column({
 
   return (
     <div
-      className={`flex h-full flex-col rounded-2xl p-6 transition-transform duration-500 sm:p-10 ${
+      className={`flex h-full flex-col rounded-2xl p-6 transition-transform duration-500 sm:p-10 lg:h-auto ${columnTracks} ${
         featured
           ? "bg-gradient-to-b from-[#98d4eb] to-white to-78% shadow-[0_30px_60px_-34px_rgba(28,151,212,0.55)] lg:-my-1 lg:hover:-translate-y-1"
           : ""
@@ -99,7 +107,7 @@ function Column({
         {heading}
       </h3>
 
-      <ul className="mt-6 flex flex-col gap-7.5">
+      <ul className="mt-6 flex flex-col gap-7.5 lg:row-span-(--changes-rows) lg:grid lg:grid-rows-subgrid">
         {cells.map((cell) => (
           <li key={cell} className="flex items-start gap-2 text-[14px] leading-5 text-slate-900">
             <Mark variant={variant} />
