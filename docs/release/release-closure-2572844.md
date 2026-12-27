@@ -2,6 +2,8 @@
 
 **Verdict: `DEMO_AND_PRODUCTION_DEPLOYED_AND_ACCEPTED`** (documented 2026-12-26, VIS-8)
 
+> **Replaced on Demo and Production by `1021848`** (documented 2026-12-27). See [the current closure](release-closure-1021848.md). These packages are now the rollback.
+
 ## 1. Release identity
 
 | Item | Demo | Production |

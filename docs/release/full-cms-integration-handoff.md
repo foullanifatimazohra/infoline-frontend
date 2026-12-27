@@ -2,7 +2,9 @@
 
 **Final update 2026-11-18 at HEAD `3358053` (Slices 10–15 complete, release-readiness verified): Personal Preview verdict is NO-GO. Start at section 0.**
 
-> **Update 2026-12-26:** Demo and Production now run `2572844` (visual updates only; form and email status unchanged). See [its closure](release-closure-2572844.md).
+> **Update 2026-12-27:** Demo and Production now run `1021848` (Home copy, Case Studies hero, Managed Branch page, CMS button links; form and email status unchanged). See [its closure](release-closure-1021848.md).
+
+> **Update 2026-12-26:** Demo and Production ran `2572844` (visual updates only; form and email status unchanged). See [its closure](release-closure-2572844.md).
 
 > **Update 2026-12-23 (`e91b478`):** Service, Project and Vendor forms are live on Production with Turnstile enforced (BE-13, IT-03, IT-05 and IT-08 closed). Email delivery (IT-04) is pending Infoline IT. Leadership now comes from the CMS in both languages. Earlier statements below that forms are disabled or unverified describe the state at their own date. See [the release closure](release-closure-e91b478.md).
 
