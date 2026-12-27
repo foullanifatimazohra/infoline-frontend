@@ -5,7 +5,7 @@ import Catalogue from "@/components/sections/solutions/catalogue";
 import PartnerCta from "@/components/sections/solutions/partner-cta";
 import Faq from "@/components/sections/solutions/faq";
 import Clients from "@/components/sections/solutions/clients";
-import { getSolutionsMeta, getSolutionsPageData } from "@/lib/solutions";
+import { getSolutionsMeta, getSolutionsPageData, isManagedBranchId } from "@/lib/solutions";
 import { localeAlternates } from "@/lib/site";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -34,6 +34,7 @@ export default async function SolutionsPage() {
         status={data.status}
         services={data.services}
         managedNumber={data.managedNumber}
+        managedId={data.services.find((s) => isManagedBranchId(s.id))?.id}
         heading={data.heading}
         intro={data.intro}
       />

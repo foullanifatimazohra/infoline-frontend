@@ -297,15 +297,53 @@
     "managedBranch": {
       "meta": {
         "title": "Managed Branch & Retail Services — Infoline",
-        "description": "Infoline offers managed services for branch and retail operations across people, training, quality, and technology."
+        "description": "Infoline provides an integrated managed service covering the full scope of branch and retail operations."
       },
       "number": "09",
       "family": "Comprehensive Retail Solutions",
       "title": "Managed Branch & Retail Services",
-      "headline": "Technology & Governance support the operation throughout.",
-      "summary": "Infoline offers managed services for branch and retail operations across people, training, quality, and technology.",
       "overviewLabel": "Overview",
       "overview": "Infoline provides an integrated managed service covering the full scope of branch and retail operations — People, Operations, Training, Quality, Workforce Management, Performance, Governance and Technology.",
+      "provideHeading": "What We Provide",
+      "areas": [
+        {
+          "title": "Branch Operations",
+          "description": "Day-to-day branch management, supervision, service delivery, operational readiness, customer experience and coordination with the client."
+        },
+        {
+          "title": "Recruitment & Onboarding",
+          "description": "Resource selection based on operational requirements, followed by structured onboarding before deployment to the branches."
+        },
+        {
+          "title": "Training & Development",
+          "description": "Product & service knowledge, systems and processes, customer service skills, complaint handling, sales/cross-selling, refresher training and targeted coaching based on performance gaps."
+        },
+        {
+          "title": "Quality & CX",
+          "description": "Quality evaluations and observations, service and compliance checks, customer feedback/VOC analysis, coaching, calibration, root cause analysis and corrective action tracking."
+        },
+        {
+          "title": "Workforce Management",
+          "description": "Manpower and capacity planning, staffing requirements, shift/roster planning, attendance, leave coverage, resource allocation and productivity monitoring."
+        },
+        {
+          "title": "Performance Management",
+          "description": "Individual and branch-level KPI management covering customer experience, quality, productivity, sales, transaction volumes, attendance and other client-specific targets."
+        },
+        {
+          "title": "Governance & Reporting",
+          "description": "KPI/SLA reporting, performance dashboards, operational reviews, trend analysis, escalation management, risk/issue tracking, action plans and regular client governance meetings."
+        },
+        {
+          "title": "Continuous Improvement",
+          "description": "Using performance, quality, VOC and operational data to identify gaps, agree improvement actions and track their impact."
+        },
+        {
+          "title": "Technology Enablement",
+          "description": "Globitel SpeechLog services across Omantel branches — implementation and support of technology solutions within the branch environment. Infoline's model extends beyond manpower and operational outsourcing to include the technology required within the operation."
+        }
+      ],
+      "operateHeading": "How We Operate",
       "tags": [
         "Recruit & Onboard",
         "Train",
@@ -315,10 +353,12 @@
         "Measure Performance",
         "Improve"
       ],
+      "operateNote": "Technology & Governance support the operation throughout.",
       "cta": {
         "label": "Talk to Our Team",
         "href": "/contact"
-      }
+      },
+      "learnMore": "Learn more"
     },
     "states": {
       "empty": "No services are published yet. Please check back soon.",

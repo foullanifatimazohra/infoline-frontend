@@ -40,6 +40,22 @@ for (const locale of locales) {
       await expect(page.getByRole("heading", { level: 1, name: m.title })).toBeVisible();
     });
 
+    test("managed-branch page: overview, nine areas and the seven-stage model, in the approved order", async ({ page }) => {
+      const m = s.managedBranch;
+      expect(m.areas).toHaveLength(9);
+      expect(m.tags).toHaveLength(7);
+      await page.goto(`/${locale}${DETAIL}`);
+      await waitForHydration(page);
+      const main = page.locator("main");
+      await expect(main.getByRole("heading", { level: 1 })).toHaveText(m.title);
+      await expect(main.getByText(m.overview, { exact: true })).toBeVisible();
+      await expect(main.getByRole("heading", { level: 2 })).toHaveText([m.overviewLabel, m.provideHeading, m.operateHeading]);
+      await expect(main.getByRole("heading", { level: 3 })).toHaveText(m.areas.map((a) => a.title));
+      await expect(main.locator("h3 + p")).toHaveText(m.areas.map((a) => a.description));
+      await expect(main.locator("ol > li")).toHaveText(m.tags);
+      await expect(main.getByText(m.operateNote, { exact: true })).toBeVisible();
+    });
+
     test("partner CTA secondary button is a real link from the CMS; there is no disabled placeholder", async ({ page }) => {
       await page.goto(`/${locale}/solutions`);
       await waitForHydration(page);

@@ -25,6 +25,7 @@ export default function ManagedBranch({
   const t = useTranslations("SolutionsPage");
   const m = useTranslations("SolutionsPage.managedBranch");
   const tags = m.raw("tags") as string[];
+  const areas = m.raw("areas") as { title: string; description: string }[];
 
   return (
     <section className="bg-white pt-28 pb-16 lg:pt-32 lg:pb-24">
@@ -102,22 +103,31 @@ export default function ManagedBranch({
                 <h1 className="mt-4 text-[24px] leading-7 font-extrabold text-slate-900">
                   {m("title")}
                 </h1>
-                <h2 className="mt-6 text-[16px] leading-6 font-medium text-slate-900">
-                  {m("headline")}
-                </h2>
-                <p className="mt-1.5 text-[14px] leading-5 text-slate-500">
-                  {m("summary")}
-                </p>
                 <hr className="mt-6 border-[#cfd8dc]" />
 
-                <p className="mt-6 text-[12px] leading-4 font-medium uppercase tracking-[1.5px] text-slate-400">
+                <h2 className="mt-6 text-[12px] leading-4 font-medium uppercase tracking-[1.5px] text-slate-400">
                   {m("overviewLabel")}
-                </p>
+                </h2>
                 <p className="mt-4 text-[14px] leading-5 text-slate-600">
                   {m("overview")}
                 </p>
 
-                <ul className="mt-6 flex flex-wrap gap-x-2 gap-y-3">
+                <h2 className="mt-8 text-[12px] leading-4 font-medium uppercase tracking-[1.5px] text-slate-400">
+                  {m("provideHeading")}
+                </h2>
+                <ul className="mt-4 grid gap-x-8 gap-y-6 sm:grid-cols-2">
+                  {areas.map((area) => (
+                    <li key={area.title}>
+                      <h3 className="text-[14px] leading-5 font-medium text-slate-900">{area.title}</h3>
+                      <p className="mt-1.5 text-[14px] leading-5 text-slate-600">{area.description}</p>
+                    </li>
+                  ))}
+                </ul>
+
+                <h2 className="mt-8 text-[12px] leading-4 font-medium uppercase tracking-[1.5px] text-slate-400">
+                  {m("operateHeading")}
+                </h2>
+                <ol className="mt-4 flex flex-wrap gap-x-2 gap-y-3">
                   {tags.map((tag) => (
                     <li
                       key={tag}
@@ -126,7 +136,8 @@ export default function ManagedBranch({
                       {tag}
                     </li>
                   ))}
-                </ul>
+                </ol>
+                <p className="mt-4 text-[14px] leading-5 text-slate-600">{m("operateNote")}</p>
 
                 <div className="mt-6 py-3">
                   <Button

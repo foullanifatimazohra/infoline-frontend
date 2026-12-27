@@ -17,6 +17,7 @@ export default function Catalogue({
   status,
   services,
   managedNumber,
+  managedId,
   heading,
   intro,
 }: {
@@ -24,6 +25,8 @@ export default function Catalogue({
   services: Service[];
   /** Standalone Managed Branch entry number; null when a CMS record stands for it. */
   managedNumber: string | null;
+  /** The CMS record that has the standalone detail page; its panel links there. */
+  managedId?: string;
   heading: string | null;
   intro: string | null;
 }) {
@@ -242,7 +245,7 @@ export default function Catalogue({
                 {...detailMotion}
                 className="relative max-w-[622px] flex-1 lg:pt-2"
               >
-                <DetailBody service={active} titleAs="h2" />
+                <DetailBody service={active} titleAs="h2" detailPage={active.id === managedId} />
               </motion.div>
             </AnimatePresence>
             {active.image ? <ServicePhoto image={active.image} /> : null}
@@ -291,7 +294,7 @@ export default function Catalogue({
                     className="relative flex flex-col gap-10 overflow-hidden border-t border-[#cfd8dc] p-6"
                   >
                     <div className="relative">
-                      <DetailBody service={s} titleAs="p" />
+                      <DetailBody service={s} titleAs="p" detailPage={s.id === managedId} />
                     </div>
                     {s.image ? <ServicePhoto image={s.image} /> : null}
                   </motion.div>
@@ -323,10 +326,13 @@ export default function Catalogue({
 function DetailBody({
   service: s,
   titleAs,
+  detailPage,
 }: {
   service: Service;
   titleAs: "h2" | "p";
+  detailPage: boolean;
 }) {
+  const managed = useTranslations("SolutionsPage.managedBranch");
   const Title = titleAs;
   return (
     <>
@@ -359,17 +365,28 @@ function DetailBody({
         </div>
       ) : null}
 
-      {s.cta ? (
-        <div className="mt-6 py-3">
-          <Button
-            href={s.cta.href}
-            icon={ArrowRight}
-            iconPosition="right"
-            size="md"
-            variant="primary"
-          >
-            {s.cta.label}
-          </Button>
+      {s.cta || detailPage ? (
+        <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 py-3">
+          {s.cta ? (
+            <Button
+              href={s.cta.href}
+              icon={ArrowRight}
+              iconPosition="right"
+              size="md"
+              variant="primary"
+            >
+              {s.cta.label}
+            </Button>
+          ) : null}
+          {detailPage ? (
+            <Link
+              href="/solutions/managed-branch-retail"
+              aria-label={`${managed("learnMore")}: ${s.title}`}
+              className="inline-flex min-h-10 items-center text-[13px] font-bold text-brandblue-600 underline underline-offset-4 hover:text-brandblue-800 hover:decoration-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brandblue-500"
+            >
+              {managed("learnMore")}
+            </Link>
+          ) : null}
         </div>
       ) : null}
     </>

@@ -236,6 +236,22 @@ describe("Solutions catalogue (family, headline, summary)", () => {
     expect(buttons.length).toBeGreaterThan(0);
     for (const b of buttons) expect(b).toEqual([label, "/contact"]);
   });
+
+  it.each(["managed-branch-retail", "managed-branch-retail-2"])("SOL-04: only the %s panel links to the standalone detail page, next to its CTA", (id) => {
+    const other = service({ cta: link("Discuss", "/contact") });
+    const services = [other, service({ id, title: "Managed", cta: link("Talk", "/contact") })];
+    const links = (hash: string) => {
+      window.history.replaceState(null, "", hash);
+      const { container, unmount } = render(<Catalogue status="cms" services={services} managedNumber={null} managedId={id} heading={null} intro={null} />);
+      const hrefs = [...container.querySelectorAll("#catalogue a")].map((a) => a.getAttribute("href"));
+      unmount();
+      window.history.replaceState(null, "", window.location.pathname);
+      return hrefs;
+    };
+    // Desktop card and mobile accordion are both in the DOM.
+    expect(links(`#cat-${id}`)).toEqual(["/contact", "/solutions/managed-branch-retail", "/contact", "/solutions/managed-branch-retail"]);
+    expect(links(`#cat-${other.id}`)).toEqual(["/contact", "/contact"]);
+  });
 });
 
 describe("Solutions partner CTA band (hub partnerCta group)", () => {
