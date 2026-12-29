@@ -113,7 +113,7 @@ function Column({
       {isFeatured && (
         <div
           aria-hidden
-          className="pointer-events-none absolute -inset-x-0 -top-6 bottom-0 rounded-2xl bg-gradient-to-b from-white to-[#eaf6fd] shadow-[0_30px_60px_-30px_rgba(28,151,212,0.45)] ring-1 ring-brandblue-500/20"
+          className="pointer-events-none absolute -inset-x-0 -top-6 bottom-0 rounded-2xl bg-gradient-to-b from-white to-[#eaf6fd] shadow-[0_30px_60px_-30px_rgba(11,180,255,0.45)] ring-1 ring-brandblue-500/20"
         />
       )}
 

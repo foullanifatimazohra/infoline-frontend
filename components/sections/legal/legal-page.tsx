@@ -3,7 +3,7 @@ type LegalPage = { title: string; html: string };
 
 const bodyClass = [
   "flex flex-col gap-6 text-[16px] leading-7 text-slate-600 lg:text-[18px] [overflow-wrap:anywhere]",
-  "[&_a]:text-brandblue-600 [&_a]:underline [&_a]:underline-offset-2 [&_a:hover]:text-brandblue-500",
+  "[&_a]:text-brandblue-600 [&_a]:underline [&_a]:underline-offset-2 [&_a:hover]:text-brandblue-700",
   "[&_h2]:mt-4 [&_h2]:text-[22px] [&_h2]:leading-8 [&_h2]:font-extrabold [&_h2]:text-slate-900 lg:[&_h2]:text-[24px]",
   "[&_h3]:text-[20px] [&_h3]:leading-7 [&_h3]:font-extrabold [&_h3]:text-slate-900",
   "[&_ul]:list-disc [&_ol]:list-decimal [&_ul]:ps-6 [&_ol]:ps-6 [&_li]:mt-2",

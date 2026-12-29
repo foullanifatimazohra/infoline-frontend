@@ -198,7 +198,7 @@ export default function Leadership({ data }: { data: AboutLeadership }) {
   if (!data.heading && !data.intro && data.members.length === 0 && groups.length === 0) return null;
 
   return (
-    <section className="bg-white py-24 text-ink lg:py-32">
+    <section id="leadership" className="scroll-mt-20 bg-white py-24 text-ink lg:py-32">
       <div className="mx-auto w-full max-w-360 px-6 lg:px-10">
         <div className="flex items-center flex-col text-center">
           <Eyebrow>{t("leadership.eyebrow")}</Eyebrow>

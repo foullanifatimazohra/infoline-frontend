@@ -10,7 +10,7 @@ const VIDEO_SRC = "/videos/4779866-hd_1920_1080_30fps.mp4";
  * Background of the Case Studies contact band, from the Designer's pre-footer
  * assets (Figma 559:1589), bottom to top: the approved footage at 30%, centred
  * cover (557:1586: video fill 0.30, Normal, Fill), then the overlay (557:1587):
- * #1C97D4 at 16%, and a top-to-bottom fade to black. The Designer closure report
+ * #0BB4FF at 16%, and a top-to-bottom fade to black. The Designer closure report
  * (7 Nov 2026) approves the brand-blue tint in Normal blend (Linear Burn is not
  * implementable in CSS and is disregarded), the same value as every other band.
  * The still is the poster and the fallback (server render, reduced motion,
@@ -47,9 +47,9 @@ export default function CtaBackdrop({ image }: { image: string }) {
           </video>
         )}
       </Parallax>
-      {/* Brand-blue tint #1C97D4 at 16%, Normal blend: approved by the Designer
+      {/* Brand-blue tint #0BB4FF at 16%, Normal blend: approved by the Designer
           closure report (7 Nov 2026), consistent with the other video bands. */}
-      <div className="absolute inset-0 bg-[#1C97D4]/16" />
+      <div className="absolute inset-0 bg-[#0BB4FF]/16" />
       {/* Fade to black (Figma: linear gradient, transparent → #000) */}
       <div className="absolute inset-0 bg-gradient-to-b from-transparent to-black" />
     </div>

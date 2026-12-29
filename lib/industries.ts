@@ -142,7 +142,7 @@ export function withSectorFallback(s: SectorCard, locale: WpLocale): SectorCard 
  */
 const FIGMA_SECTOR_TITLES: Record<string, { cms: string; figma: string }> = {
   "banking-insurance-fintech": { cms: "Banking Insurance & Fintech", figma: "Banking, Insurance & Fintech" },
-  "logistics-transport-tourism": { cms: "Logistics, Transport & Tourism", figma: "Logistics, Transport & Tourism, Aviation" },
+  "logistics-transport-tourism": { cms: "Logistics, Transport & Tourism", figma: "Logistics, Transport, Tourism & Aviation" },
 };
 const FIGMA_LOGISTICS_SUMMARY = {
   cms: "CX operations, workforce management, training, omnichannel technology, quality and business intelligence.",
@@ -157,10 +157,15 @@ const FIGMA_TELECOM_TAGS = [
   "Scale without losing discipline",
 ];
 
+/** The two exact-match title corrections alone; Home shows the same sector names. */
+export function withFigmaSectorTitle(s: SectorCard): SectorCard {
+  const title = FIGMA_SECTOR_TITLES[sectorBase(s.id)];
+  return title && s.title === title.cms ? { ...s, title: title.figma } : s;
+}
+
 export function withFigmaSectorCopy(s: SectorCard): SectorCard {
   const base = sectorBase(s.id);
-  const title = FIGMA_SECTOR_TITLES[base];
-  let next = title && s.title === title.cms ? { ...s, title: title.figma } : s;
+  let next = withFigmaSectorTitle(s);
   if (base === "logistics-transport-tourism" && next.summary === FIGMA_LOGISTICS_SUMMARY.cms) {
     next = { ...next, summary: FIGMA_LOGISTICS_SUMMARY.figma };
   }

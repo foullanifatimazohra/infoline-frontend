@@ -28,6 +28,8 @@ export default function Documents({ data }: { data: AboutDocumentsData }) {
   }));
   const heading = data.heading ?? t("documents.title");
   const intro = data.intro ?? t("documents.description");
+  // No file in either language: the section has nothing to offer yet (review item 22).
+  if (!items.some((doc) => doc.href)) return null;
 
   return (
     <section className="pt-12 pb-24 lg:pb-32">
@@ -79,7 +81,7 @@ export default function Documents({ data }: { data: AboutDocumentsData }) {
                   ) : null}
                 </span>
                 {available ? (
-                  <span className="inline-flex flex-none items-center gap-1.5 text-[13px] leading-4 font-medium uppercase tracking-[1.5px] text-brandblue-500">
+                  <span className="inline-flex flex-none items-center gap-1.5 text-[13px] leading-4 font-medium uppercase tracking-[1.5px] text-brandblue-600">
                     {doc.cta}
                     <ArrowRight
                       className="size-4 rtl:rotate-180 transition-transform duration-300 [transition-timing-function:cubic-bezier(.16,1,.3,1)] group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5"

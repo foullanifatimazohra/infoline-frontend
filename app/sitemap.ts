@@ -14,7 +14,7 @@ import enMessages from "@/locales/en.json";
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const blogPaths = enMessages.Blog.posts.map((post) => `/blog/${post.slug}`);
+  const blogPaths = (enMessages.Blog.posts as { slug: string }[]).map((post) => `/blog/${post.slug}`);
   const paths = [...SITEMAP_PATHS, ...LEGAL_SITEMAP_PATHS, ...blogPaths];
 
   const staticEntries: MetadataRoute.Sitemap = paths.map((path) => ({

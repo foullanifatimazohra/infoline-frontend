@@ -65,8 +65,8 @@ for (const motion of ["reduce", "no-preference"] as const) {
           await expect(cards.locator("p")).toHaveText(cms.whyJoin.benefits.map((b) => b.benefitTitle));
           await expect(cards.locator('span[role="img"][style*="mask-image"]')).toHaveCount(cms.whyJoin.benefits.length);
           await expect(why.getByText("Test description")).toHaveCount(0);
-          // The fixed glass CTA keeps its disabled talent-network control.
-          await expect(why.getByRole("button", { name: label.learn.cta.secondary.label })).toBeDisabled();
+          // No dead talent-network control beside the glass CTA's link.
+          await expect(why.locator("button[disabled]")).toHaveCount(0);
 
           // Traits: heading and one pill per title.
           const traits = sectionWith(page, 2, cms.traits.heading);

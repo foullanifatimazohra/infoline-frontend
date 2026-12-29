@@ -1,7 +1,6 @@
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
-import { Eyebrow } from "@/components/sections/home-1/shared";
 import { CountUp, Stagger, StaggerItem } from "@/components/ui/motion";
 
 type FeaturedRow = {
@@ -30,7 +29,6 @@ export default function FeaturedProof() {
        <div className="@container relative flex flex-col gap-8 overflow-hidden rounded-2xl bg-[#eef5fa] px-6 py-10 [--fp-img:max(380px,calc(100cqw_-_716px))] lg:px-10 lg:py-14 xl:min-h-[473px]">
         <Stagger as="div" className="xl:max-w-[min(716px,calc(100cqw_-_var(--fp-img)))]" stagger={0.12} amount={0.2}>
           <StaggerItem direction="start" className="mb-10">
-            <Eyebrow className="mb-4">{t("featured.eyebrow")}</Eyebrow>
             <h2 className="text-[28px] leading-9 font-extrabold lg:text-[36px] lg:leading-11 text-slate-900">
               {t("featured.title")}
             </h2>
@@ -56,7 +54,7 @@ export default function FeaturedProof() {
                   />
                   <CountUp
                     value={row.to}
-                    className="text-[32px] leading-11 font-bold text-brandblue-500 [direction:ltr] lg:text-[36px]"
+                    className="text-[32px] leading-11 font-bold text-brandblue-600 [direction:ltr] lg:text-[36px]"
                   />
                 </p>
               </StaggerItem>

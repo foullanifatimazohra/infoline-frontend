@@ -35,7 +35,7 @@ beforeEach(() => {
 });
 
 describe("Insights closing CTA", () => {
-  it("renders exactly the two approved English buttons and their destinations", () => {
+  it("shows only the Contact button while Case Studies are hidden", () => {
     const { container } = render(
       <NextIntlClientProvider locale="en" messages={en}>
         <Cta />
@@ -44,7 +44,6 @@ describe("Insights closing CTA", () => {
     expect(container.querySelector("h3")?.textContent).toBe("Want the detail behind the result?");
     const links = [...container.querySelectorAll("a")];
     expect(links.map((a) => [a.textContent?.trim(), a.getAttribute("href")])).toEqual([
-      ["View Case Studies", "/case-studies"],
       ["Discuss Your Operation", "/contact"],
     ]);
   });

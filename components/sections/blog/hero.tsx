@@ -14,7 +14,7 @@ export default function Hero() {
       {/* Centre glow (per Figma) */}
       <div
         aria-hidden
-        className="pointer-events-none absolute -top-[73px] left-1/2 size-[618px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(28,151,212,0.3)_0%,transparent_68%)] blur-[12px]"
+        className="pointer-events-none absolute -top-[73px] left-1/2 size-[618px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(11,180,255,0.3)_0%,transparent_68%)] blur-[12px]"
       />
       <div className="relative mx-auto w-full max-w-360 px-6 pb-16 pt-32 lg:px-10 lg:py-24">
         <Stagger

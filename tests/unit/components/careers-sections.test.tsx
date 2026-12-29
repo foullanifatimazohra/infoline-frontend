@@ -116,10 +116,10 @@ describe("Careers › Why join", () => {
     expect(screen.getAllByTestId("cms-icon").map((e) => e.getAttribute("data-src"))).toEqual(["https://cms/i1.png"]);
     expect(document.body.textContent).not.toContain("hidden description");
   });
-  it("keeps the glass CTA, with the talent-network button disabled and never a link", () => {
+  it("keeps the glass CTA with its one working link and no dead talent-network button", () => {
     render(<Learn data={{ heading: null, intro: null, benefits: [] }} />);
-    expect(screen.getByRole("button", { name: "[learn.cta.secondary.label]" }).hasAttribute("disabled")).toBe(true);
-    expect(screen.queryByRole("link", { name: "[learn.cta.secondary.label]" })).toBeNull();
+    expect(screen.getByRole("link", { name: "[learn.cta.primary.label]" })).toBeTruthy();
+    expect(screen.queryByRole("button")).toBeNull();
     expect(screen.getByText("[learn.eyebrow]")).toBeTruthy();
   });
   it("renders no heading, intro or cards when empty", () => {

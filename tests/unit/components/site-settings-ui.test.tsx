@@ -53,17 +53,16 @@ afterEach(cleanup);
 describe.each(["en", "ar"] as const)("site settings UI (%s)", (locale) => {
   const labels: Record<string, string> = locales[locale].Footer.socialLabels;
 
-  it("Footer renders only X, LinkedIn and Facebook (Figma 636:22767), with CMS URLs, localized labels and no '#'", () => {
+  it("Footer renders only X, LinkedIn, Facebook and Instagram (client review item 20), with CMS URLs, localized labels and no '#'", () => {
     renderIn(locale, <Footer settings={SETTINGS} columns={{ status: "empty", items: [] }} legal={{ status: "empty", items: [] }} />);
-    for (const platform of ["x", "linkedin", "facebook"]) {
+    for (const platform of ["x", "linkedin", "facebook", "instagram"]) {
       const { url } = SETTINGS.socialLinks.find((l) => l.platform === platform)!;
       const link = screen.getByRole("link", { name: labels[platform] });
       expect(link.getAttribute("href")).toBe(url);
       expect(link.getAttribute("target")).toBe("_blank");
     }
-    expect(screen.queryByRole("link", { name: labels.instagram })).toBeNull();
     expect(screen.queryByRole("link", { name: labels.youtube })).toBeNull();
-    expect(socialLinks().map((a) => a.getAttribute("aria-label"))).toEqual([labels.x, labels.linkedin, labels.facebook]);
+    expect(socialLinks().map((a) => a.getAttribute("aria-label"))).toEqual([labels.x, labels.linkedin, labels.facebook, labels.instagram]);
     expect(screen.getByText("CMS heading")).toBeTruthy();
   });
 

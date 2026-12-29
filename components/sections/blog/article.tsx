@@ -6,7 +6,7 @@ import PostCard from "./card";
 
 const cmsBodyClass = [
   "flex flex-col gap-7 text-[16px] leading-7 text-slate-600 lg:text-[18px]",
-  "[&_a]:text-brandblue-600 [&_a]:underline [&_a]:underline-offset-2 [&_a:hover]:text-brandblue-500",
+  "[&_a]:text-brandblue-600 [&_a]:underline [&_a]:underline-offset-2 [&_a:hover]:text-brandblue-700",
   "[&_h2]:text-[24px] [&_h2]:leading-8 [&_h2]:font-extrabold [&_h2]:text-slate-900",
   "[&_h3]:text-[20px] [&_h3]:leading-7 [&_h3]:font-extrabold [&_h3]:text-slate-900",
   "[&_h4]:text-[18px] [&_h4]:leading-7 [&_h4]:font-extrabold [&_h4]:text-slate-900",

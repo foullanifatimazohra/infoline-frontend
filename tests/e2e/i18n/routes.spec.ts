@@ -2,18 +2,16 @@ import { test, expect } from "../support/fixtures";
 import { footerGroups, headerLabels } from "../support/menus";
 import { dirFor, locales, messages } from "../support/messages";
 
-/** Locale-stripped public routes (mirrors app/sitemap.ts plus one blog post). */
+/** Locale-stripped public routes (mirrors app/sitemap.ts while Case Studies are hidden). */
 const ROUTES = [
   "",
   "/about",
   "/solutions",
   "/industries",
-  "/case-studies",
   "/insights",
   "/careers",
   "/contact",
   "/blog",
-  `/blog/${messages.en.Blog.posts[0].slug}`,
 ];
 
 test.describe("route smoke", () => {
@@ -148,15 +146,26 @@ test.describe("locale resolution", () => {
     await expect(page).toHaveURL(/\/en\/about$/);
   });
 
-  test("unknown paths render the themed noindex 'coming soon' page with HTTP 200", async ({
-    page,
-  }) => {
-    const response = await page.goto("/en/this-route-does-not-exist");
-    expect(response?.status()).toBe(200);
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
-    await expect(page.locator("header")).toBeVisible();
-    await expect(page.locator("footer")).toBeAttached();
-  });
+  for (const locale of locales) {
+    for (const path of ["/this-route-does-not-exist", "/solutions/nope", "/case-studies"]) {
+      test(`/${locale}${path} answers 404 with the server-rendered, noindex error page`, async ({ page, request }) => {
+        const raw = await request.get(`/${locale}${path}`);
+        expect(raw.status()).toBe(404);
+        const html = await raw.text();
+        expect(html).toContain(`<html lang="${locale}"`);
+        expect(html).toMatch(/<h1/);
+        expect(html).not.toContain("<article");
+
+        const response = await page.goto(`/${locale}${path}`);
+        expect(response?.status()).toBe(404);
+        await expect(page).toHaveURL(new RegExp(`/${locale}${path}$`));
+        await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute("content", /noindex/);
+        await expect(page.locator("main h1, h1").first()).toBeVisible();
+        await expect(page.locator("header")).toBeVisible();
+        await expect(page.locator("footer")).toBeAttached();
+      });
+    }
+  }
 
   test("unknown blog slugs render a noindex soft 404 linking back to the blog", async ({
     page,
@@ -170,15 +179,5 @@ test.describe("locale resolution", () => {
     await expect(
       page.getByRole("link", { name: messages.en.Blog.page.single.notFoundCta }),
     ).toHaveAttribute("href", "/en/blog");
-  });
-});
-
-test.describe("blog article", () => {
-  test("lists the next two posts in publishing order", async ({ page }) => {
-    const [first, second, third] = messages.en.Blog.posts;
-    await page.goto(`/en/blog/${first.slug}`);
-    await expect(page.locator("main h1")).toHaveText(first.title);
-    await expect(page.locator(`main a[href="/en/blog/${second.slug}"]`).first()).toBeAttached();
-    await expect(page.locator(`main a[href="/en/blog/${third.slug}"]`).first()).toBeAttached();
   });
 });

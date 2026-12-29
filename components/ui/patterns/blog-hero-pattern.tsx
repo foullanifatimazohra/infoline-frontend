@@ -234,8 +234,8 @@ export function BlogHeroPattern() {
           <stop offset="1" stopColor="#3EC1F0" stopOpacity="0"/>
         </linearGradient>
         <radialGradient id="paint37_radial_0_1" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(562.998 236) scale(436.992)">
-          <stop stopColor="#1C97D4" stopOpacity="0.3"/>
-          <stop offset="0.68" stopColor="#1C97D4" stopOpacity="0"/>
+          <stop stopColor="#0BB4FF" stopOpacity="0.3"/>
+          <stop offset="0.68" stopColor="#0BB4FF" stopOpacity="0"/>
         </radialGradient>
       </defs>
     </svg>

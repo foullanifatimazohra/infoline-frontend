@@ -20,7 +20,6 @@ describe("isRoutableInternalPath", () => {
     "/solutions",
     "/solutions/managed-branch-retail",
     "/solutions/managed-branch-retail/",
-    "/case-studies",
     "/industries",
     "/careers",
     "/privacy-policy",
@@ -37,6 +36,8 @@ describe("isRoutableInternalPath", () => {
     "/solutions/people-finance-outsourcing/", // pillar path from the CMS: no such route
     "/solutions/cx-operations",
     "/industries/banking",
+    "/blog/copc-audit", // removed article
+    "/case-studies", // hidden until approved (CASE_STUDIES_VISIBLE)
     "/case-studies/some-case",
     "/blog/a/b",
     "/nope",

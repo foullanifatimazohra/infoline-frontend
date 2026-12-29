@@ -5,7 +5,7 @@ import { dirFor, locales, messages, type Locale } from "../support/messages";
 
 /**
  * /[locale]/blog/[slug] against the production build and the shared CMS stub
- * (default `ok` scenario): static locale posts, CMS posts, unknown and
+ * (default `ok` scenario): CMS posts, removed static posts, unknown and
  * wrong-locale slugs. Failure scenarios and request counting need their own
  * server and data cache; they live in cms-scenarios.spec.ts.
  *
@@ -18,7 +18,8 @@ const CMS = {
   ar: { slug: "seasonal-peak-ar", title: "كيف تُجهّز فريقك لموسم الذروة", category: "مقالات" },
 };
 const OTHER: Record<Locale, Locale> = { en: "ar", ar: "en" };
-const staticPost = (locale: Locale) => messages[locale].Blog.posts[0];
+/** The four hardcoded articles removed at the client's request (item 4). */
+const REMOVED = ["copc-audit", "chatbot-roi", "public-sector-procurement", "infoline-omantel-group"];
 const notFoundTitle = (locale: Locale) => messages[locale].Blog.page.single.notFoundTitle;
 
 for (const locale of locales) {
@@ -70,17 +71,14 @@ for (const locale of locales) {
       expect(consoleErrors).toEqual([]);
     });
 
-    test("static post is unchanged: static content, locale-wide alternates", async ({ request, baseURL }) => {
-      const post = staticPost(locale);
-      const html = await (await request.get(`/${locale}/blog/${post.slug}`)).text();
-      expect(h1Text(html)).toBe(post.title);
-      expect(html).toContain(`<title>${post.title} — Infoline</title>`);
-      expect(robotsMeta(html)).toBe("index, follow");
-      expect(html).toContain(`<link rel="canonical" href="${baseURL}/${locale}/blog/${post.slug}"`);
-      for (const l of locales) {
-        expect(html).toContain(`hrefLang="${l}" href="${baseURL}/${l}/blog/${post.slug}"`);
+    test("the removed static articles answer 404 and are noindex", async ({ request }) => {
+      for (const slug of REMOVED) {
+        const response = await request.get(`/${locale}/blog/${slug}`);
+        expect(response.status(), slug).toBe(404);
+        const html = await response.text();
+        expect(h1Text(html), slug).toBe(notFoundTitle(locale));
+        expect(robotsMeta(html), slug).toMatch(/^noindex/);
       }
-      expect(html).toContain(`hrefLang="x-default" href="${baseURL}/en/blog/${post.slug}"`);
     });
 
     test("unknown slug: themed soft 404 and noindex", async ({ request }) => {
@@ -112,10 +110,10 @@ test("blog index lists Insight articles (not Posts) and the sitemap keeps its st
     const blog = await (await request.get(`/${locale}/blog`)).text();
     // The index is the CMS `article` Insight view (see blog-listing.spec.ts); the Posts-based CMS post is not on it.
     expect(blog).toContain('data-content-source="cms"');
-    expect(rendersElementText(blog, messages[locale].Blog.posts[0].title)).toBe(false);
+    for (const slug of REMOVED) expect(blog).not.toContain(slug);
     expect(rendersElementText(blog, CMS[locale].title)).toBe(false);
   }
   const sitemap = await (await request.get("/sitemap.xml")).text();
-  expect(sitemap).toContain(`/en/blog/${staticPost("en").slug}`);
+  for (const slug of REMOVED) expect(sitemap).not.toContain(slug);
   expect(sitemap).not.toContain(CMS.en.slug); // CMS posts are not in the sitemap (out of scope)
 });

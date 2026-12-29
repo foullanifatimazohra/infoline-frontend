@@ -27,10 +27,4 @@ for (const locale of ["en", "ar"] as const) {
     expect([...tops].sort((a, b) => a - b)).toEqual(tops);
   });
 
-  test(`${locale}: Talent Network CTA stays a disabled button, never a link`, async ({ page }) => {
-    await page.goto(`/${locale}/careers`);
-    await waitForHydration(page);
-    await expect(page.getByRole("button", { name: t.learn.cta.secondary.label })).toBeDisabled();
-    await expect(page.getByRole("link", { name: t.learn.cta.secondary.label })).toHaveCount(0);
-  });
 }

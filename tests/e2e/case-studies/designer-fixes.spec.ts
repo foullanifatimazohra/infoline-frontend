@@ -3,6 +3,9 @@ import { test, expect, waitForHydration } from "../support/fixtures";
 import { messages, locales, dirFor, type Locale } from "../support/messages";
 import { scrollElementTo } from "../support/motion";
 import { expectedCaseStudies } from "../support/case-studies";
+import { CASE_STUDIES_VISIBLE } from "../../../lib/routes";
+
+test.skip(!CASE_STUDIES_VISIBLE, "Case Studies are hidden until approved (lib/routes.ts)");
 
 /**
  * Case Studies › Designer review #8 (Figma 406:4321): English weights, hero /
@@ -17,7 +20,7 @@ const rgb = {
   slate100: "rgb(207, 216, 220)", // #CFD8DC
   slate300: "rgb(144, 164, 174)", // #90A4AE
   e3: "rgb(227, 227, 227)", // #E3E3E3
-  brandblue500: "rgb(28, 151, 212)", // #1C97D4
+  brandblue500: "rgb(11, 180, 255)", // #0BB4FF
 };
 
 const copy = (locale: Locale) => messages[locale].CaseStudiesPage;

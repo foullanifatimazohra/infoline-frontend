@@ -19,7 +19,7 @@ export const errorPillClass =
 /** Button styles from the error designs: 44px, 8px radius. */
 export const errorButtonClass = {
   primary:
-    "inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-brandblue-500 px-4 text-[16px] leading-6 font-medium text-white transition-colors duration-300 hover:bg-brandblue-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brandblue-400",
+    "inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-brandblue-500 px-4 text-[16px] leading-6 font-medium text-black transition-colors duration-300 hover:bg-brandblue-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brandblue-400",
   secondary:
     "inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-[#cfd8dc] bg-white px-4 text-[16px] leading-6 font-medium text-slate-600 transition-colors duration-300 hover:border-brandblue-300 hover:text-brandblue-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brandblue-400",
 };
@@ -86,7 +86,7 @@ export default function ErrorPage({
           <div className="mt-10 rounded-3xl border border-[#e0e0e0] bg-white p-2 shadow-[0_8px_20px_rgba(71,75,85,0.08)] lg:mt-14">
             <div className="flex flex-col gap-4 p-4 lg:flex-row lg:items-center lg:gap-3">
               <div className="flex flex-1 items-start gap-6">
-                <span className="flex size-[50px] flex-none items-center justify-center rounded-full bg-[#ecf4f9] text-brandblue-500">
+                <span className="flex size-[50px] flex-none items-center justify-center rounded-full bg-[#ecf4f9] text-brandblue-600">
                   <Headset className="size-6" aria-hidden />
                 </span>
                 <div className="flex flex-col gap-3">

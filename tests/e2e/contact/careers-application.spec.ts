@@ -1,70 +1,35 @@
 import type { Page } from "@playwright/test";
-import { test, expect, waitForHydration } from "../support/fixtures";
+import { test, expect } from "../support/fixtures";
 import { ContactPage, applicant } from "../support/contact";
 import { inquiry, mockApply, mockSubmitInquiry, reply } from "../support/network";
-import { messages } from "../support/messages";
+import { type Locale } from "../support/messages";
 import { careersFixture } from "../support/careers";
 
 /**
- * Careers applications: the Careers page hosts the on-page application form
- * (`#apply`), which posts multipart to REST /apply with the CV. Everything
- * runs against mocks. The contact form's careers route is pinned separately.
+ * Careers applications: the Contact form's careers route posts multipart to REST
+ * /apply with the CV (Forms API v1.4.0). Everything runs against mocks.
  */
-
-const en = messages.en.ContactPage.form;
-const careerMessage = "Five years in contact-centre QA.";
-const role = "Quality analyst";
-
-async function fillCareers(contact: ContactPage) {
-  await contact.fillDetails({ name: applicant.name, email: applicant.email });
-  await contact.field(en.roleInterest).fill(role);
-  await contact.field(en.messageOptional).fill(careerMessage);
-}
-
-const a = messages.en.CareersPage.apply.form;
-const ar = messages.ar.CareersPage.apply.form;
-const roles = messages.en.CareersPage.vacancies.roles;
+const PHONE = "+968 9000 0000";
 const cv = { name: "cv.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 test") };
-const successTitle = messages.en.CareersPage.apply.success.title;
 
-function apply(page: Page, form: typeof a = a) {
-  const root = page.locator("#apply form");
-  return {
-    root,
-    field: (label: string) => root.getByLabel(label, { exact: true }),
-    submit: root.getByRole("button", { name: form.submit, exact: true }),
-    error: (text: string) => root.getByRole("alert").filter({ hasText: text }),
-    generalError: root.getByRole("alert").filter({ hasText: form.submitError }),
-  };
+async function openForm(page: Page, locale: Locale = "en") {
+  const contact = new ContactPage(page, locale);
+  await contact.goto("?route=careers");
+  return { contact, f: contact.copy.form, submit: contact.submitButton("careers") };
 }
 
-async function openApply(page: Page, path = "/en/careers") {
-  await page.goto(path);
-  await waitForHydration(page, "#apply form");
-  return apply(page);
-}
-
-async function fillApplication(page: Page, file: typeof cv = cv) {
-  const f = apply(page);
-  await f.field(a.name).fill(applicant.name);
-  await f.field(a.email).fill(applicant.email);
-  await f.field(a.phone).fill("+968 9000 0000");
-  await f.field(a.position).selectOption(roles[0].title);
-  await f.field(a.message).fill(careerMessage);
-  await f.field(a.cv).setInputFiles(file);
-  return f;
+async function fill({ contact, f }: Awaited<ReturnType<typeof openForm>>, file: typeof cv = cv) {
+  await contact.name.fill(applicant.name);
+  await contact.personalEmail.fill(applicant.email);
+  await contact.field(f.phone).fill(PHONE);
+  await contact.field(f.cv).setInputFiles(file);
 }
 
 test.describe("careers page", () => {
-  test("the general-application CTA opens the contact page (service route)", async ({ page }) => {
+  test("the general-application CTA keeps the CMS destination", async ({ page }) => {
     const cta = careersFixture("en").closingCta;
     await page.goto("/en/careers");
-    const link = page.locator("main").getByRole("link", { name: cta.primaryLabel! });
-    await expect(link).toHaveAttribute("href", `/en${cta.primaryUrl}`);
-
-    await link.click();
-    await expect(page).toHaveURL(/\/en\/contact$/);
-    await expect(new ContactPage(page).routeCard("service")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("main").getByRole("link", { name: cta.primaryLabel! })).toHaveAttribute("href", `/en${cta.primaryUrl}`);
   });
 
   // PQA-033 originally rendered every Apply as a disabled button. Since a111f76 a role with a CMS
@@ -91,171 +56,125 @@ test.describe("careers page", () => {
   });
 });
 
-test.describe("contact form — careers route", () => {
-  test("is reachable by deep link", async ({ page }) => {
-    const contact = new ContactPage(page);
-    await contact.goto("?route=careers");
-    await expect(contact.routeCard("careers")).toHaveAttribute("aria-pressed", "true");
-    await expect(contact.field(en.roleInterest)).toBeVisible();
-  });
-
-  test("a direct visit sends no project_inquiry", async ({ page }) => {
-    const contact = new ContactPage(page);
-    const api = await mockSubmitInquiry(page, reply.payload(inquiry.stored()));
-    await contact.goto("?route=careers");
-    await expect(contact.field(en.roleInterest)).toBeVisible();
-    await page.waitForTimeout(1000);
-    expect(api.requests).toHaveLength(0);
-  });
-
-  test("a valid submission shows the unavailable notice and never calls submitInquiry (02c7e66)", async ({
-    page,
-  }) => {
-    const contact = new ContactPage(page);
-    const api = await mockSubmitInquiry(page, reply.payload(inquiry.stored()));
-    await contact.goto("?route=careers");
-    await fillCareers(contact);
-    await contact.submitButton("careers").click();
-
-    await expect(contact.error(en.unavailable)).toBeVisible();
-    await expect(contact.successHeading("careers")).toHaveCount(0);
-    // Neither a project_inquiry nor any other GraphQL submission leaves the browser.
-    expect(await api.fetchCalls()).toBe(0);
-    expect(api.requests).toHaveLength(0);
-  });
-});
-
-// Skipped: the on-page application form is not rendered (Figma 406:4538 has none). Component kept in components/sections/careers/apply.tsx.
-test.describe.skip("careers application — REST /apply", () => {
-  test("[D-2] sends a multipart application with the role as position and the CV", async ({
-    page,
-  }) => {
-    const api = await mockApply(page, reply.payload(inquiry.stored()));
-    await openApply(page);
-    const f = await fillApplication(page);
-
-    api.hold();
-    await f.submit.click();
-    await expect(f.root.getByRole("button", { name: a.submitting })).toBeDisabled();
-    api.release();
-
-    await expect(page.locator("#apply h3", { hasText: successTitle })).toBeVisible();
-    expect(api.requests).toHaveLength(1);
-    expect(api.last()?.contentType).toMatch(/^multipart\/form-data; boundary=/);
-    expect(api.last()?.fields).toEqual({
-      name: applicant.name,
-      email: applicant.email,
-      phone: "+968 9000 0000",
-      position: roles[0].title,
-      message: careerMessage,
-      website: "",
-      turnstileToken: "",
+for (const locale of ["en", "ar"] as const) {
+  test.describe(`contact form — careers route (${locale})`, () => {
+    test("the deep link opens an application form without Organisation, Work email or Country", async ({ page }) => {
+      const { contact, f, submit } = await openForm(page, locale);
+      await expect(contact.routeCard("careers")).toHaveAttribute("aria-pressed", "true");
+      for (const label of [f.name, f.email, f.phone, f.roleInterest, f.cv, f.messageOptional]) {
+        await expect(contact.field(label)).toBeVisible();
+      }
+      for (const label of [f.organisation, f.workEmail, f.country]) await expect(contact.field(label)).toHaveCount(0);
+      await expect(submit).toBeEnabled();
+      // Media enquiries are not asked for a CV: they get the contact address.
+      await expect(contact.form.getByRole("link", { name: "connect@infoline.om" })).toHaveAttribute("href", "mailto:connect@infoline.om");
+      await expect(contact.routeCard("careers")).toContainText("connect@infoline.om");
     });
-    expect(api.last()?.files).toEqual({ cv: "cv.pdf" });
-  });
 
-  test("an empty submit shows every required error and sends nothing", async ({ page }) => {
-    const api = await mockApply(page, reply.payload(inquiry.stored()));
-    const f = await openApply(page);
-    await f.submit.click();
+    test("posts multipart to /apply once, and never an inquiry", async ({ page }) => {
+      const graphql = await mockSubmitInquiry(page, reply.payload(inquiry.stored()));
+      const api = await mockApply(page, reply.payload(inquiry.stored()));
+      const form = await openForm(page, locale);
+      await fill(form);
+      await form.contact.field(form.f.roleInterest).fill("Quality analyst");
 
-    for (const key of ["name", "email", "phone", "position", "cv"] as const) {
-      await expect(f.error(a.errors[key])).toBeVisible();
-    }
-    expect(api.requests).toHaveLength(0);
-  });
+      api.hold();
+      await form.submit.dblclick();
+      await expect(form.contact.form.getByRole("button", { name: form.f.submitting })).toBeDisabled();
+      api.release();
 
-  test("rejects a CV that is not PDF, DOC or DOCX", async ({ page }) => {
-    const api = await mockApply(page, reply.payload(inquiry.stored()));
-    await openApply(page);
-    const f = await fillApplication(page, {
-      name: "photo.jpg",
-      mimeType: "image/jpeg",
-      buffer: Buffer.from("x"),
+      await expect(form.contact.successHeading("careers")).toBeVisible();
+      expect(api.requests).toHaveLength(1);
+      expect(api.last()?.contentType).toMatch(/^multipart\/form-data; boundary=/);
+      expect(api.last()?.fields).toEqual({
+        name: applicant.name,
+        email: applicant.email,
+        phone: PHONE,
+        position: "Quality analyst",
+        message: "",
+        website: "",
+        turnstileToken: "",
+      });
+      expect(api.last()?.files).toEqual({ cv: "cv.pdf" });
+      expect(await graphql.fetchCalls()).toBe(0);
     });
-    await f.submit.click();
-    await expect(f.error(a.errors.cvType)).toBeVisible();
-    expect(api.requests).toHaveLength(0);
+
+    test("an empty submit and unusable files are explained and send nothing", async ({ page }) => {
+      const api = await mockApply(page, reply.payload(inquiry.stored()));
+      const form = await openForm(page, locale);
+      const { contact, f, submit } = form;
+      await submit.click();
+      for (const key of ["name", "personalEmail", "phone", "cv"] as const) await expect(contact.error(f.errors[key])).toBeVisible();
+
+      await fill(form, { name: "photo.jpg", mimeType: "image/jpeg", buffer: Buffer.from("x") });
+      await submit.click();
+      await expect(contact.error(f.errors.cvType)).toBeVisible();
+      await contact.field(f.cv).setInputFiles({ ...cv, buffer: Buffer.alloc(5 * 1024 * 1024 + 1) });
+      await submit.click();
+      await expect(contact.error(f.errors.cvSize)).toBeVisible();
+      expect(api.requests).toHaveLength(0);
+    });
+
+    test("maps a server error on the CV to our copy and allows a corrected resubmit", async ({ page }) => {
+      const api = await mockApply(
+        page,
+        reply.payload(inquiry.fieldErrors([{ field: "cv", message: "A CV is required." }])),
+        reply.payload(inquiry.stored()),
+      );
+      const form = await openForm(page, locale);
+      await fill(form);
+      await form.submit.click();
+      await expect(form.contact.error(form.f.errors.cv)).toBeVisible();
+      await expect(page.getByText("A CV is required.")).toHaveCount(0);
+
+      await form.contact.field(form.f.cv).setInputFiles({ ...cv, name: "cv.docx" });
+      await form.submit.click();
+      await expect(form.contact.successHeading("careers")).toBeVisible();
+      expect(api.requests).toHaveLength(2);
+    });
   });
+}
 
-  test("rejects a CV over 5 MB", async ({ page }) => {
-    const api = await mockApply(page, reply.payload(inquiry.stored()));
-    await openApply(page);
-    const f = await fillApplication(page, { ...cv, buffer: Buffer.alloc(5 * 1024 * 1024 + 1) });
-    await f.submit.click();
-    await expect(f.error(a.errors.cvSize)).toBeVisible();
-    expect(api.requests).toHaveLength(0);
-  });
-
-  test("maps server field errors to translated copy and allows a corrected resubmit", async ({
-    page,
-  }) => {
-    const serverMessage = "A CV is required.";
-    const api = await mockApply(
-      page,
-      reply.payload(inquiry.fieldErrors([{ field: "cv", message: serverMessage }])),
-      reply.payload(inquiry.stored()),
-    );
-    await openApply(page);
-    const f = await fillApplication(page);
-    await f.submit.click();
-
-    await expect(f.error(a.errors.cv)).toBeVisible();
-    await expect(page.getByText(serverMessage)).toHaveCount(0);
-
-    await f.field(a.cv).setInputFiles({ ...cv, name: "cv.docx" });
-    await expect(f.error(a.errors.cv)).toHaveCount(0);
-    await f.submit.click();
-    await expect(page.locator("#apply h3", { hasText: successTitle })).toBeVisible();
-    expect(api.requests).toHaveLength(2);
-  });
-
+test.describe("contact form — careers failures", () => {
   const failures = [
     ["rate limit (422, no field errors)", reply.payload(inquiry.rateLimited())],
     ["HTTP 500", reply.http(500)],
     ["network failure", reply.networkError()],
   ] as const;
-
   for (const [label, failure] of failures) {
     test(`shows the general error on ${label} and keeps the form`, async ({ page }) => {
       await mockApply(page, failure);
-      await openApply(page);
-      const f = await fillApplication(page);
-      await f.submit.click();
-      await expect(f.generalError).toBeVisible();
-      await expect(f.submit).toBeEnabled();
-      await expect(f.field(a.name)).toHaveValue(applicant.name);
+      const form = await openForm(page);
+      await fill(form);
+      await form.submit.click();
+      await expect(form.contact.generalError).toBeVisible();
+      await expect(form.submit).toBeEnabled();
+      await expect(form.contact.name).toHaveValue(applicant.name);
+      await expect(form.contact.form.getByText("cv.pdf")).toBeVisible();
     });
   }
 
-  test("a double click sends a single request", async ({ page }) => {
-    const api = await mockApply(page, reply.payload(inquiry.stored()));
-    await openApply(page);
-    const f = await fillApplication(page);
-    api.hold();
-    await f.submit.dblclick();
-    api.release();
-    await expect(page.locator("#apply h3", { hasText: successTitle })).toBeVisible();
-    expect(api.requests).toHaveLength(1);
-  });
-
   test("forwards a bot-filled honeypot value", async ({ page }) => {
     const api = await mockApply(page, reply.payload(inquiry.stored({ entryId: 0 })));
-    await openApply(page);
-    const f = await fillApplication(page);
-    await f.root.locator('input[name="website"]').fill("https://spam.example", { force: true });
-    await f.submit.click();
-    await expect(page.locator("#apply h3", { hasText: successTitle })).toBeVisible();
+    const form = await openForm(page);
+    await fill(form);
+    await form.contact.honeypot.fill("https://spam.example", { force: true });
+    await form.submit.click();
+    await expect(form.contact.successHeading("careers")).toBeVisible();
     expect(api.last()?.fields.website).toBe("https://spam.example");
   });
+});
 
-  test("shows Arabic validation copy in RTL", async ({ page }) => {
-    await mockApply(page, reply.payload(inquiry.stored()));
-    await openApply(page, "/ar/careers");
-    const f = apply(page, ar);
-    await f.submit.click();
-    await expect(f.error(ar.errors.name)).toBeVisible();
-    await expect(f.error(ar.errors.cv)).toBeVisible();
-    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-  });
+test("a menu link opens its form while already on Contact", async ({ page }) => {
+  const contact = new ContactPage(page);
+  await contact.goto();
+  for (const route of ["vendor", "project"] as const) {
+    // Same client navigation a menu <Link> makes; the stub menus have no `?route=` item.
+    await page.evaluate(
+      (href) => (window as unknown as { next: { router: { push(h: string): void } } }).next.router.push(href),
+      `/en/contact?route=${route}`,
+    );
+    await expect(contact.routeCard(route)).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("#enquiry")).toBeInViewport();
+  }
 });

@@ -150,7 +150,7 @@
     },
     "clients": {
       "eyebrow": "Clients",
-      "title": "Named across the full catalogue.",
+      "title": "Our clients",
       "logos": [
         {
           "src": "/assets/clients/moh.svg",
@@ -194,7 +194,7 @@
       },
       "differ": {
         "heading": "How does CX differ by industry?",
-        "description": "The disciplines stay the same, service level, quality, workforce, data, governance and technology, but the pressures change. Telecom carries high volume and retention, government carries citizen trust and access, financial services carry regulation and data confidence, utilities carry billing and outage spikes. The operating model is shaped around those realities rather than a template."
+        "description": "The disciplines stay the same (service level, quality, workforce, data, governance and technology), but the pressures change. Telecom carries high volume and retention, government carries citizen trust and access, financial services carry regulation and data confidence, utilities carry billing and outage spikes. The operating model is shaped around those realities rather than a template."
       },
       "sectorsDescription": "Service level, quality, workforce, data, governance and technology stay constant as disciplines, but how they are applied changes by sector. Infoline’s current portfolio spans six sector groups.",
       "sectors": {
@@ -262,7 +262,7 @@
     },
     "clients": {
       "eyebrow": "Clients",
-      "title": "Named across the full catalogue.",
+      "title": "Our clients",
       "logos": [
         {
           "src": "/assets/clients/moh.svg",
@@ -560,7 +560,7 @@
       }
     ],
     "eyebrow": "Trust built on proof",
-    "title": "Established in 2004. Part of Omantel Group",
+    "title": "Established in 2004.",
     "description": "Contracted service relationships, grouped by sector. Public authorities carry the largest share of our delivered volume.",
     "clientsCta": {
       "label": "All clients",
@@ -667,26 +667,7 @@
       "label": "All insights",
       "href": "/insights"
     },
-    "items": [
-      {
-        "category": "Customer Experience",
-        "title": "What a COPC audit actually measures — and why buyers should ask",
-        "image": "/assets/blog/copc-audit.jpg",
-        "href": "/blog/copc-audit"
-      },
-      {
-        "category": "Automation",
-        "title": "Where a chatbot stops paying for itself in Arabic-first service",
-        "image": "/assets/blog/chatbot-roi.jpg",
-        "href": "/blog/chatbot-roi"
-      },
-      {
-        "category": "Public Sector",
-        "title": "Outsourcing inside government procurement rules: the practical route",
-        "image": "/assets/blog/public-sector-procurement.jpg",
-        "href": "/blog/public-sector-procurement"
-      }
-    ]
+    "items": []
   },
   "AboutPage": {
     "meta": {
@@ -738,7 +719,7 @@
       "hero": {
         "eyebrow": "About Infoline",
         "title": "Running customer operations from Oman since 2004",
-        "description": "Part of Omantel Group, based at Knowledge Oasis Muscat"
+        "description": "Based at Knowledge Oasis Muscat"
       },
       "whoWeAre": {
         "heading": "About Infoline, Journey and Commitment",
@@ -842,9 +823,6 @@
         "primary": {
           "label": "View Careers",
           "href": "#vacancies"
-        },
-        "secondary": {
-          "label": "Join Our Talent Network"
         }
       }
     },
@@ -1056,7 +1034,6 @@
     "proof": {
       "eyebrow": "Case studies",
       "title": "Three operations, three numbers that moved",
-      "description": "Real results from real partnerships. See how our collaborations have driven measurable improvements in customer experience and operational performance.",
       "items": [
         {
           "title": "Digital Non-Voice CX",
@@ -1086,7 +1063,6 @@
       "empty": "New insights will appear here as soon as they are published."
     },
     "featured": {
-      "eyebrow": "Featured proof",
       "title": "Featured proof",
       "rows": [
         {
@@ -1140,9 +1116,7 @@
       "eyebrow": "Contact",
       "titleLead": "Talk to a trusted",
       "titleAccent": "partner in Oman.",
-      "description": "Whether you want to improve an operation, introduce a supplier capability or explore a partnership, start with the Infoline team that can take it forward.",
-      "bannerTitle": "How do I contact Infoline for business, vendor or partnership enquiries?",
-      "bannerBody": "Choose the route that fits. Clients discussing an operation, a CX workshop or a capability session use the enquiry form. Vendors introduce a company profile and capability to Procurement. Technology and strategic partners route to Business Development. Candidates apply through Careers. Email {email} or call {phone}."
+      "description": "Whether you want to improve an operation, introduce a supplier capability or explore a partnership, start with the Infoline team that can take it forward."
     },
     "routes": {
       "label": "Choose your route",
@@ -1165,7 +1139,8 @@
       "routeD": {
         "tag": "For careers · media & communications",
         "title": "People and MarCom",
-        "description": "Looking to join Infoline? Use the Careers route so your application reaches the right team. Press requests, brand, events and corporate enquiries reach MarCom."
+        "description": "Looking to join Infoline? Use the Careers route so your application reaches the right team.",
+        "media": "For press, brand, events and corporate enquiries, email <email>{address}</email>."
       },
       "profileLink": "Or download the company profile"
     },
@@ -1189,8 +1164,8 @@
     },
     "form": {
       "sections": {
-        "service": "Service or solution inquiry",
-        "project": "New project inquiry",
+        "service": "Service or solution enquiry",
+        "project": "New project enquiry",
         "vendor": "Vendor & supplier registration",
         "careers": "Careers & media"
       },
@@ -1232,6 +1207,7 @@
         "Still scoping"
       ],
       "vendorCategory": "What are you registering?",
+      "vendorCategoryPlaceholder": "Select type",
       "vendorCategoryOptions": [
         "Company profile",
         "Product or service",
@@ -1239,16 +1215,15 @@
       ],
       "build": "What are you trying to build?",
       "fix": "What are you trying to fix?",
-      "roleInterest": "What kind of role are you interested in?",
+      "roleInterest": "What kind of role are you interested in? (optional)",
       "rolePlaceholder": "e.g. Contact centre agent, Quality analyst, Workforce planner…",
       "messagePlaceholder": "Two or three sentences on what you're building and what success looks like.",
       "fixPlaceholder": "Two or three sentences on the operation you want to change.",
-      "message": "Message",
       "messageOptional": "Message (optional)",
       "messageOptionalPlaceholder": "Anything else we should know?",
-      "sendService": "Send inquiry",
+      "sendService": "Send enquiry",
       "sendProject": "Send project brief",
-      "sendCareers": "Send message",
+      "sendCareers": "Send application",
       "bookCall": "Book a call instead",
       "respondNote": "We respond within 1 business day",
       "errors": {
@@ -1261,7 +1236,14 @@
         "projectType": "Choose a project type",
         "timeline": "Pick a timeframe",
         "message": "A couple of sentences helps us route this correctly",
-        "role": "Tell us the kind of role you're after"
+        "personalEmail": "Enter a valid email address",
+        "phone": "Enter a valid phone number",
+        "companyProfile": "Attach your company profile as a PDF, DOC, DOCX, PPT or PPTX file, up to 10 MB",
+        "companyProfileType": "Only PDF, DOC, DOCX, PPT or PPTX files are accepted",
+        "companyProfileSize": "Your company profile must be 10 MB or smaller",
+        "cv": "Attach your CV as a PDF, DOC or DOCX file",
+        "cvType": "Only PDF, DOC or DOCX files are accepted",
+        "cvSize": "Your CV must be 5 MB or smaller"
       },
       "projectTypeKeys": [
         "new_build",
@@ -1279,29 +1261,36 @@
       "turnstileRequired": "Please complete the verification check, then submit again.",
       "turnstileUnavailable": "The verification check could not load. Please reload the page and try again.",
       "unavailable": "Form submissions are unavailable in this Preview. You can review the form, but nothing will be sent.",
-      "submitting": "Sending…"
+      "submitting": "Sending…",
+      "phone": "Phone",
+      "phoneOptional": "Phone (optional)",
+      "phonePlaceholder": "+968 0000 0000",
+      "email": "Email",
+      "personalEmailPlaceholder": "you@example.com",
+      "companyProfile": "Company profile (optional)",
+      "companyProfileHint": "PDF, DOC, DOCX, PPT or PPTX, up to 10 MB",
+      "cv": "CV",
+      "cvHint": "PDF, DOC or DOCX, up to 5 MB",
+      "chooseFile": "Choose a file",
+      "removeFile": "Remove file",
+      "sendVendor": "Submit vendor registration"
     },
     "success": {
       "title": {
-        "service": "Thanks — your inquiry is with our commercial team.",
+        "service": "Thanks — your enquiry is with our commercial team.",
         "project": "Thanks — your project brief has landed.",
-        "careers": "Thanks — your message is on its way to the right team.",
+        "careers": "Thanks — your application is with our HR team.",
         "vendor": "Thanks — your registration is with our procurement team."
       },
       "description": {
         "service": "A named account lead will reply to {email} within 1 business day with next steps. No further action is needed from you right now.",
         "project": "We'll review the brief and come back within 1 business day to scope the first conversation. No account needed — yet.",
-        "careers": "HR and Communications will review your message and reply within 1 business day if there's a fit.",
+        "careers": "We'll review it and reply to {email} within 1 business day if there's a fit.",
         "vendor": "We'll review your details and reply to {email} within 1 business day."
       },
-      "again": "Send another inquiry"
+      "again": "Send another enquiry"
     },
     "sidebar": {
-      "faq": {
-        "title": "Prefer to read first?",
-        "description": "Security, SLAs, onboarding and pricing model are answered in the FAQ — no call needed.",
-        "link": "Read the FAQ"
-      },
       "office": {
         "title": "Head Office Address",
         "address": "Knowledge Oasis, Al Rusayl, Muscat, Oman",
@@ -1380,68 +1369,7 @@
       "loadMore": "Load more",
       "loadMoreError": "We couldn't load more articles. Please try again."
     },
-    "posts": [
-      {
-        "slug": "copc-audit",
-        "category": "Articles",
-        "date": "2025-09-17",
-        "dateLabel": "17 Sep 2026",
-        "title": "A score that had not moved in quarters, up seven points in six months",
-        "excerpt": "Moving a utilities contact centre from 68% to 94% took forecasting, scheduling and quality discipline in a specific order. The sequence matters more than any single tool.",
-        "body": [
-          "When a utilities contact centre came to us, its customer satisfaction score had been stuck between 66% and 68% for three consecutive quarters. Nothing had changed on the surface — same volume profile, same channels, same team size. What had changed was the mix of contacts: more complex, multi-step requests arriving with higher stakes.",
-          "The first move was not a new tool. It was measurement discipline: rebuilding the quality rubric so that it measured resolution quality, not just call handling. Once auditors and team leads agreed on what a good outcome looked like, coaching finally had something concrete to aim at.",
-          "Forecasting came next. Historical interval data was hiding a mid-morning peak that staffing had quietly absorbed as overtime. Re-cutting schedules around the real curve recovered hundreds of hours a quarter without adding headcount.",
-          "Six months later the score crossed 94%. The order mattered: measure properly, then coach, then forecast. Teams that invert the sequence usually buy technology to solve what is, in the end, an operating-discipline problem."
-        ],
-        "image": "/assets/blog/copc-audit.jpg"
-      },
-      {
-        "slug": "chatbot-roi",
-        "category": "Articles",
-        "date": "2025-08-02",
-        "dateLabel": "2 Aug 2026",
-        "title": "Where a chatbot stops paying for itself in Arabic-first service",
-        "excerpt": "Deflection is easy to celebrate and easy to over-count. Here is where the return curve flattens, and what to measure instead.",
-        "body": [
-          "Every automation business case starts with deflection, and most of them over-count it. A bot that answers 'where is my order' at 2am looks like pure margin — until the contacts it fails come back as second attempts, twice as long and twice as expensive.",
-          "The honest unit of value is cost per resolved contact, not cost per contact deflected. When we measure resolution, the return curve of a typical Arabic-first deployment rises steeply for the top three intents, then flattens hard.",
-          "The flattening happens where language nuance meets regulatory nuance: complaints, billing disputes, anything a customer may escalate. Handling those gracefully means handing them to a human with full context — and the handoff has to be built as carefully as the bot.",
-          "Our rule of thumb after a dozen deployments: automate the top intents end to end, design the handoff like a product, and stop buying intents past the flattening point. That is where a chatbot stops paying for itself."
-        ],
-        "image": "/assets/blog/chatbot-roi.jpg"
-      },
-      {
-        "slug": "public-sector-procurement",
-        "category": "Events",
-        "date": "2025-06-10",
-        "dateLabel": "10 Jun 2026",
-        "title": "Outsourcing inside government procurement rules: the practical route",
-        "excerpt": "A field note from this year's procurement forum: what tender committees actually ask about CX outsourcing, and how to answer.",
-        "body": [
-          "At this year's government procurement forum we sat with tender committees from utilities, telecom and health. The questions were consistent across all three: how is quality measured when the operation is outsourced, what data leaves the country, and what happens in the first ninety days.",
-          "On quality, committees no longer accept satisfaction scores on their own. They ask for the audit methodology behind the number — sampling, rubric, calibration cadence — and who inside the vendor is accountable when the number moves the wrong way.",
-          "On data residency, the practical answer is architectural: show which systems hold personal data, where they run, and what the cross-border surface looks like. Vendors who answer with a diagram instead of an assurance sentence do better.",
-          "On mobilisation, the strongest bids were the ones with a named first-ninety-days plan: baseline, quick wins, and the governance forum where progress is reviewed. Procurement rules reward specificity — the practical route is simply to be specific."
-        ],
-        "image": "/assets/blog/public-sector-procurement.jpg"
-      },
-      {
-        "slug": "infoline-omantel-group",
-        "category": "News",
-        "date": "2025-05-21",
-        "dateLabel": "21 May 2026",
-        "title": "Infoline joins Omantel Group: what it means for our customers",
-        "excerpt": "The next chapter for Oman's customer-operations partner — more scale, more technology, same accountability.",
-        "body": [
-          "This quarter marks a milestone for Infoline: we are now part of Omantel Group. For our clients, the change is deliberately quiet — the same teams, the same SLAs, the same escalation paths — while the platform underneath them grows.",
-          "What the Group brings is infrastructure: national reach, a deeper technology portfolio, and investment capacity for the next generation of CX tooling. What stays is the operating discipline our clients buy us for.",
-          "For the market, it signals something we have argued for two decades: customer operations is not a commodity back office. It is a strategic function that deserves investment, measurement and a seat at the table.",
-          "We will be publishing more about what this unlocks — new capabilities, new partnerships, and a bigger stage for Omani talent. Watch this space, or talk to us directly."
-        ],
-        "image": "/assets/blog/cta-wave.jpg"
-      }
-    ]
+    "posts": []
   },
   "Metadata": {
     "title": "Infoline — Oman's trusted partner for customer operations",
@@ -1526,7 +1454,7 @@
     },
     "proof": {
       "eyebrow": "Trust built on proof",
-      "title": "Established in 2004. Part of Omantel Group",
+      "title": "Established in 2004.",
       "description": "Contracted service relationships, grouped by sector. Public authorities carry the largest share of our delivered volume.",
       "centerLogoAlt": "Infoline",
       "cta": {
@@ -1583,7 +1511,7 @@
           "title": "For vendors",
           "description": "Introduce your capability",
           "cta": "Become a Vendor",
-          "href": "/contact",
+          "href": "/contact?route=vendor",
           "image": "/assets/clients-vendors-partners/card-vendors.webp",
           "imageAlt": "Two people looking into an open case on a table"
         },
@@ -1592,7 +1520,7 @@
           "title": "For partners",
           "description": "Build something together",
           "cta": "Explore a Partnership",
-          "href": "/contact",
+          "href": "/contact?route=project",
           "image": "/assets/clients-vendors-partners/card-partners.webp",
           "imageAlt": "Two people shaking hands"
         }
@@ -1663,7 +1591,7 @@
       "clients": {
         "eyebrow": "Trust built on proof",
         "title": "Trusted by Oman’s ministries, authorities and national institutions",
-        "description": "Established in 2004. Part of Omantel Group. Current capability materials reference 68 clients across six sectors, large-scale customer operations delivered annually."
+        "description": "Established in 2004."
       },
       "whatWeDo": {
         "eyebrow": "What we do",

@@ -31,7 +31,7 @@ export default function Hero({ data }: { data: CareersHero }) {
       />
       <div
         aria-hidden
-        className="absolute inset-0 bg-ink/85 bg-[radial-gradient(ellipse_60%_55%_at_50%_18%,rgba(28,151,212,0.28),transparent_70%)]"
+        className="absolute inset-0 bg-ink/85 bg-[radial-gradient(ellipse_60%_55%_at_50%_18%,rgba(11,180,255,0.28),transparent_70%)]"
       />
 
       <div className="relative mx-auto flex h-full min-h-160 w-full max-w-360 flex-col items-center px-6 pb-20 pt-32 text-center lg:min-h-0 lg:pb-16 lg:pt-20">

@@ -91,7 +91,7 @@ export default function Updates({
                     aria-pressed={isActive}
                     className={`inline-flex h-10 items-center rounded-full border px-4 text-[14px] font-medium transition-colors duration-300 ${
                       isActive
-                        ? "border-brandblue-500 bg-brandblue-500 text-white"
+                        ? "border-brandblue-500 bg-brandblue-500 text-black"
                         : "border-[#cfd8dc] bg-[#f6f9fb] text-slate-600 hover:border-brandblue-300"
                     }`}
                   >

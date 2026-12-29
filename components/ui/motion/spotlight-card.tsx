@@ -28,7 +28,7 @@ type Tag = "div" | "li" | "article";
 
 const TONES = {
   dark: "rgba(116, 192, 231, 0.16)",
-  light: "rgba(28, 151, 212, 0.09)",
+  light: "rgba(11, 180, 255, 0.09)",
 } as const;
 
 export function SpotlightCard({

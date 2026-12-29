@@ -60,7 +60,7 @@ export default function Solutions() {
                 <SpotlightCard tone="dark" className="h-full rounded-2xl">
                   <Link
                     href={item.href}
-                    className="group flex h-full flex-col rounded-2xl border p-6 transition-[border-color,background,box-shadow] duration-300 border-slate-600/60 bg-white/[.02] hover:border-brandblue-500/60 hover:bg-brandblue-500/[.06] hover:shadow-[0_16px_40px_-24px_rgba(28,151,212,0.8)]"
+                    className="group flex h-full flex-col rounded-2xl border p-6 transition-[border-color,background,box-shadow] duration-300 border-slate-600/60 bg-white/[.02] hover:border-brandblue-500/60 hover:bg-brandblue-500/[.06] hover:shadow-[0_16px_40px_-24px_rgba(11,180,255,0.8)]"
                   >
                     <Icon
                       src={item.icon ?? ""}

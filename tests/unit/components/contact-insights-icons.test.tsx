@@ -14,7 +14,7 @@ const THEMES = [
   { value: "+26", title: "Value Growth", description: "d" },
 ];
 vi.mock("next-intl", () => ({
-  useTranslations: () => Object.assign((key: string) => `[${key}]`, { raw: () => THEMES }),
+  useTranslations: () => Object.assign((key: string) => `[${key}]`, { raw: () => THEMES, rich: (key: string) => `[${key}]` }),
 }));
 vi.mock("next/image", () => ({
   default: ({ src, alt }: { src: string; alt: string }) => (
@@ -94,7 +94,7 @@ describe("Contact route icons and states (VIS-18)", () => {
     expect(new Set(expected.map((d) => d.join("|"))).size).toBe(4);
     render(
       <RouteProvider>
-        <RouteCards />
+        <RouteCards email="a@b.test" />
       </RouteProvider>,
     );
     const buttons = screen.getAllByRole("button");
@@ -107,14 +107,14 @@ describe("Contact route icons and states (VIS-18)", () => {
     expect([...container.querySelectorAll("path")].every((p) => p.getAttribute("fill") === "currentColor")).toBe(true);
   });
 
-  it("the selected card has the blue circle + light icon; selecting another moves it (not hardcoded to route A)", () => {
+  it("the selected card has the blue circle + black icon; selecting another moves it (not hardcoded to route A)", () => {
     render(
       <RouteProvider>
-        <RouteCards />
+        <RouteCards email="a@b.test" />
       </RouteProvider>,
     );
     const buttons = screen.getAllByRole("button");
-    const isActive = (b: HTMLElement) => circleOf(b).className.includes("bg-brandblue-500") && circleOf(b).className.includes("text-white");
+    const isActive = (b: HTMLElement) => circleOf(b).className.includes("bg-brandblue-500") && circleOf(b).className.includes("text-black");
     const isInactive = (b: HTMLElement) => circleOf(b).className.includes("bg-[#eceff1]") && circleOf(b).className.includes("text-slate-500");
     expect(buttons.map(isActive)).toEqual([true, false, false, false]);
     for (let i = 0; i < 4; i++) {
@@ -146,9 +146,9 @@ describe("Contact Follow us platforms (VIS-19)", () => {
     expect(contactSocials([])).toEqual([]);
   });
 
-  it("the footer keeps its own order (X, LinkedIn, Facebook): independent lists", () => {
-    expect(FOOTER_SOCIAL_PLATFORMS).toEqual(["x", "linkedin", "facebook"]);
-    expect(footerSocials(all).map((s) => s.platform)).toEqual(["x", "linkedin", "facebook"]);
+  it("the footer keeps its own order (X, LinkedIn, Facebook, Instagram): independent lists", () => {
+    expect(FOOTER_SOCIAL_PLATFORMS).toEqual(["x", "linkedin", "facebook", "instagram"]);
+    expect(footerSocials(all).map((s) => s.platform)).toEqual(["x", "linkedin", "facebook", "instagram"]);
   });
 
   it("the Contact rail renders three external links with the CMS URLs and labels, no Instagram/YouTube", () => {

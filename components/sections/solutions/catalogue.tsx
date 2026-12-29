@@ -64,10 +64,12 @@ export default function Catalogue({
     }
   }, [activeId, reduce]);
 
-  // Sync from hero deep-links (#cat-<id>) on mount and on hashchange.
+  // Sync from deep-links (#cat-<id>) on mount, on hashchange, and on a click on a
+  // router link to this same page (a menu item): the router changes the URL
+  // without a hashchange event.
   useEffect(() => {
-    const apply = () => {
-      let hash = window.location.hash.replace(/^#/, "");
+    const apply = (raw: string) => {
+      let hash = raw.replace(/^#/, "");
       try {
         hash = decodeURIComponent(hash);
       } catch {
@@ -81,9 +83,19 @@ export default function Catalogue({
         }
       }
     };
-    apply();
-    window.addEventListener("hashchange", apply);
-    return () => window.removeEventListener("hashchange", apply);
+    const fromUrl = () => apply(window.location.hash);
+    const fromLink = (e: MouseEvent) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const link = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('a[href*="#cat-"]') : null;
+      if (link && link.pathname === window.location.pathname) apply(link.hash);
+    };
+    fromUrl();
+    window.addEventListener("hashchange", fromUrl);
+    document.addEventListener("click", fromLink);
+    return () => {
+      window.removeEventListener("hashchange", fromUrl);
+      document.removeEventListener("click", fromLink);
+    };
   }, [services]);
 
   const active = services.find((s) => s.id === activeId) ?? services[0];
@@ -193,7 +205,7 @@ export default function Catalogue({
                     <span className="relative z-10 flex items-center gap-2 text-[13px] leading-5 font-medium">
                       <span
                         className={`tabular-nums ${
-                          isActive ? "text-brandblue-500" : "text-slate-400"
+                          isActive ? "text-brandblue-600" : "text-slate-400"
                         }`}
                       >
                         {s.number}
@@ -270,7 +282,7 @@ export default function Catalogue({
                     }`}
                   >
                     <span className="flex items-center gap-2 text-[13px] leading-5 font-medium">
-                      <span className={`tabular-nums ${open ? "text-brandblue-500" : "text-slate-400"}`}>
+                      <span className={`tabular-nums ${open ? "text-brandblue-600" : "text-slate-400"}`}>
                         {s.number}
                       </span>
                       <span className="text-slate-900">{s.title}</span>
@@ -278,7 +290,7 @@ export default function Catalogue({
                     <ChevronDown
                       aria-hidden
                       className={`absolute end-4 top-1/2 size-5 -translate-y-1/2 transition-transform duration-300 motion-reduce:transition-none ${
-                        open ? "rotate-180 text-brandblue-500" : "text-slate-400"
+                        open ? "rotate-180 text-brandblue-600" : "text-slate-400"
                       }`}
                     />
                   </button>
@@ -339,7 +351,7 @@ function DetailBody({
       {/* flex wrapper: the icon is inline-block, whose line box would add ~7px under it */}
       {s.icon ? (
         <div className="flex">
-          <CmsIcon src={s.icon} className="size-6 text-brandblue-500" aria-hidden />
+          <CmsIcon src={s.icon} className="size-6 text-brandblue-600" aria-hidden />
         </div>
       ) : null}
       <Title className="mt-4 text-[24px] leading-7 font-extrabold text-slate-900">
@@ -405,7 +417,7 @@ function ServicePhoto({ image }: { image: { src: string; alt: string } }) {
       />
 
       {/* Gradient overlay */}
-      <div className="absolute inset-0 rounded-2xl bg-[linear-gradient(180deg,rgba(28,151,212,0.22)_0%,rgba(37,165,226,0)_100%)]" />
+      <div className="absolute inset-0 rounded-2xl bg-[linear-gradient(180deg,rgba(11,180,255,0.22)_0%,rgba(37,165,226,0)_100%)]" />
     </div>
   );
 }

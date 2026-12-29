@@ -15,10 +15,10 @@ const SOCIAL_URLS: Record<string, string> = {
 };
 
 // Approved platforms and order: Contact "Follow us" LinkedIn, X, Facebook (Figma 636:21503);
-// Footer X, LinkedIn, Facebook (636:22767). Instagram and YouTube are not shown in either.
+// Footer X, LinkedIn, Facebook (636:22767) plus Instagram (client review item 20). YouTube is not shown.
 const SCOPES = [
   { name: "contact rail", locator: (page: import("@playwright/test").Page) => page.locator("#enquiry"), order: ["linkedin", "x", "facebook"] },
-  { name: "footer", locator: (page: import("@playwright/test").Page) => page.locator("footer"), order: ["x", "linkedin", "facebook"] },
+  { name: "footer", locator: (page: import("@playwright/test").Page) => page.locator("footer"), order: ["x", "linkedin", "facebook", "instagram"] },
 ] as const;
 
 const viewports = [
@@ -44,7 +44,7 @@ for (const locale of locales) {
       await expect(rail.getByRole("link", { name: PHONE })).toHaveAttribute("href", "tel:+96824162626");
       await expect(page.locator("body")).not.toContainText(/\bfax\b|فاكس/i);
 
-      // Each approved platform points at its CMS URL, in the approved order; Instagram and YouTube are absent.
+      // Each approved platform points at its CMS URL, in the approved order; every other platform is absent.
       for (const scope of SCOPES) {
         const root = scope.locator(page);
         for (const platform of scope.order) {
@@ -52,7 +52,7 @@ for (const locale of locales) {
           await expect(link).toHaveAttribute("href", SOCIAL_URLS[platform]);
           await expect(link).toHaveAttribute("rel", /noopener/);
         }
-        for (const platform of ["instagram", "youtube"]) {
+        for (const platform of Object.keys(SOCIAL_URLS).filter((p) => !(scope.order as readonly string[]).includes(p))) {
           await expect(root.getByRole("link", { name: labels[platform], exact: true }), `${scope.name}: ${platform}`).toHaveCount(0);
         }
         const shown = await root

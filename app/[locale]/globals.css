@@ -262,7 +262,7 @@ body {
   --color-brandblue-400: #40ace2;
   --color-brandblue-950: #030b09;
   --color-brandblue-100: #d7eaf4;
-  --color-brandblue-500: #1c97d4;
+  --color-brandblue-500: #0bb4ff;
   --color-brandblue-200: #abd7ed;
   --color-brandblue-50: #ecf4f9;
   --color-brandblue-300: #74c0e7;
@@ -791,9 +791,9 @@ body {
 
   background: conic-gradient(
     from 0deg,
-    rgba(28, 151, 212, 0.5),
-    rgba(28, 151, 212, 0.1),
-    rgba(28, 151, 212, 0.5)
+    rgba(11, 180, 255, 0.5),
+    rgba(11, 180, 255, 0.1),
+    rgba(11, 180, 255, 0.5)
   );
 
   -webkit-mask:
@@ -834,10 +834,10 @@ body {
 
   background: conic-gradient(
     from var(--chip-angle),
-    rgba(28, 151, 212, 0.1) 0deg,
-    rgba(28, 151, 212, 0.1) 270deg,
-    rgba(28, 151, 212, 0.5) 320deg,
-    rgba(28, 151, 212, 0.1) 360deg
+    rgba(11, 180, 255, 0.1) 0deg,
+    rgba(11, 180, 255, 0.1) 270deg,
+    rgba(11, 180, 255, 0.5) 320deg,
+    rgba(11, 180, 255, 0.1) 360deg
   );
 
   -webkit-mask:

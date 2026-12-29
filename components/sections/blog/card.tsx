@@ -43,7 +43,7 @@ export default function PostCard({ post }: { post: BlogPost }) {
           <p className="mt-3 line-clamp-2 text-[14px] leading-5 text-slate-600">
             {post.excerpt}
           </p>
-          <span className="mt-auto inline-flex w-fit items-center gap-2 pt-5 text-[14px] leading-5 font-medium text-brandblue-500 transition-colors duration-300 group-hover:text-brandblue-600">
+          <span className="mt-auto inline-flex w-fit items-center gap-2 pt-5 text-[14px] leading-5 font-medium text-brandblue-600 transition-colors duration-300 group-hover:text-brandblue-600">
             {t("readMore")}
             <ArrowRight className="size-5 transition-transform duration-300 group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" />
           </span>

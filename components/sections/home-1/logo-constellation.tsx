@@ -48,7 +48,7 @@ export default function LogoConstellation({
           ease: "easeInOut",
           delay: (i * 0.7 + ring * 0.4) % 2.5,
         }}
-        className="relative grid h-[104px] w-full place-items-center rounded-2xl bg-white shadow-[0_1px_0_rgba(15,23,42,0.04)] transition-shadow duration-500 group-hover:shadow-[0_24px_48px_-24px_rgba(28,151,212,0.45)] sm:h-[118px] lg:w-[218px]"
+        className="relative grid h-[104px] w-full place-items-center rounded-2xl bg-white shadow-[0_1px_0_rgba(15,23,42,0.04)] transition-shadow duration-500 group-hover:shadow-[0_24px_48px_-24px_rgba(11,180,255,0.45)] sm:h-[118px] lg:w-[218px]"
       >
         <Image
           src={logo.src}

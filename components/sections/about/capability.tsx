@@ -62,7 +62,7 @@ export default function Capability({ data }: { data: AboutCapability }) {
                   <dt className="mt-3 text-[13px] leading-5 text-slate-400">
                     {stat.label}
                   </dt>
-                  <dd className="text-4xl font-medium text-brandblue-500 lg:text-[48px] lg:leading-[56px]">
+                  <dd className="text-4xl font-medium text-brandblue-600 lg:text-[48px] lg:leading-[56px]">
                     <CountUp value={stat.value} duration={1.4} />
                   </dd>
                 </StaggerItem>

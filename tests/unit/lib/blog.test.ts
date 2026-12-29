@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { getBlogPost, nextBlogPosts, type BlogPost } from "@/lib/blog";
-import en from "@/locales/en.json";
 
 const post = (slug: string): BlogPost => ({
   slug,
@@ -40,11 +39,6 @@ describe("nextBlogPosts", () => {
     expect(slugs(nextBlogPosts(posts.slice(0, 2), "a", 2))).toEqual(["b", "a"]);
   });
 
-  it("works against the shipped EN posts", () => {
-    const shipped = en.Blog.posts as BlogPost[];
-    const [first, second, third] = shipped;
-    expect(slugs(nextBlogPosts(shipped, first.slug))).toEqual([second.slug, third.slug]);
-  });
 });
 
 describe("getBlogPost", () => {

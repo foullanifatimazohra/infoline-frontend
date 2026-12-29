@@ -29,7 +29,7 @@ export function MainBackground({
         className="absolute -start-[12%] -top-[18%] h-[46rem] w-[46rem] rounded-full"
         style={{
           background:
-            "radial-gradient(circle at center, rgba(28,151,212,0.34), rgba(28,151,212,0) 68%)",
+            "radial-gradient(circle at center, rgba(11,180,255,0.34), rgba(11,180,255,0) 68%)",
           filter: "blur(8px)",
         }}
         animate={

@@ -1,15 +1,12 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { ArrowRight } from "lucide-react";
-import { Link } from "@/i18n/navigation";
 import { contactSocialGlyphs } from "./social-glyphs";
 import { contactSocials, telHref, type ContactDetails, type SocialItem } from "@/lib/contact-details";
 import { Stagger, StaggerItem } from "@/components/ui/motion";
 
 /**
- * Right rail for the form section — three stacked cards from the Figma:
- * "Prefer to read first?" (FAQ), Head Office Address (with the extracted map),
- * and Follow us. All server-rendered.
+ * Right rail for the form section: Head Office Address (with the extracted map)
+ * and Follow us. The Figma's FAQ card was removed at the client's request (item 15).
  */
 export default function Rail({
   contact,
@@ -29,21 +26,6 @@ export default function Rail({
       delayChildren={0.15}
       amount={0.15}
     >
-      {/* FAQ card */}
-      <StaggerItem className="rounded-2xl bg-white p-6 border border-[#e0e0e0]">
-        <h3 className="text-[16px] leading-6 font-extrabold text-slate-900">{t("faq.title")}</h3>
-        <p className="mt-3 text-[14px] leading-5 text-slate-600">
-          {t("faq.description")}
-        </p>
-        <Link
-          href="/solutions#catalogue"
-          className="group mt-4 inline-flex items-center gap-2 text-[13px] leading-4 font-medium uppercase tracking-[1.5px] text-brandblue-600"
-        >
-          {t("faq.link")}
-          <ArrowRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" />
-        </Link>
-      </StaggerItem>
-
       {/* Head office + map */}
       <StaggerItem className="overflow-hidden rounded-2xl bg-white p-6 border border-[#e0e0e0]">
         <h3 className="text-[16px] leading-6 font-extrabold text-slate-900">
@@ -99,7 +81,7 @@ export default function Rail({
                     aria-label={social.label}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex size-10 items-center justify-center rounded-full bg-slate-50 text-slate-700 transition-colors duration-300 hover:bg-brandblue-500 hover:text-white"
+                    className="flex size-10 items-center justify-center rounded-full bg-slate-50 text-slate-700 transition-colors duration-300 hover:bg-brandblue-500 hover:text-black"
                   >
                     <Icon />
                   </a>

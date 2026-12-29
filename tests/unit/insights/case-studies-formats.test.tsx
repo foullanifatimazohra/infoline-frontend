@@ -34,15 +34,13 @@ const wrap = (locale: "en" | "ar", messages: typeof en, ui: React.ReactElement) 
   );
 
 describe("Insights case studies copy", () => {
-  it("renders the approved English eyebrow, heading and description", () => {
+  it("renders the approved English eyebrow and heading, without the rejected paragraph", () => {
     const { container } = wrap("en", en, <Proof />);
     expect(container.querySelector("span.text-brandblue-300")?.textContent).toBe("Case studies");
     expect(container.querySelector("h2")?.textContent).toBe(
       "Three operations, three numbers that moved",
     );
-    expect(container.querySelector("h2 + p")?.textContent).toBe(
-      "Real results from real partnerships. See how our collaborations have driven measurable improvements in customer experience and operational performance.",
-    );
+    expect(container.querySelector("h2 + p")).toBeNull();
   });
 
   it("keeps the three case-study links", () => {

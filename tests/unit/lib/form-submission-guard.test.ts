@@ -45,6 +45,7 @@ describe("NEXT_PUBLIC_DISABLE_FORM_SUBMISSIONS", () => {
   it("guard on: a job application sends no request", async () => {
     const { forms, fetchMock } = await load("true");
     await expect(forms.submitApplication(new FormData())).rejects.toThrow(/disabled/);
+    await expect(forms.submitVendorRegistration(new FormData())).rejects.toThrow(/disabled/);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 

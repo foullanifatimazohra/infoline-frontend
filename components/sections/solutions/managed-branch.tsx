@@ -62,7 +62,7 @@ export default function ManagedBranch({
                     className="flex flex-col items-start border-s-2 border-brandblue-500 bg-slate-25 p-4 text-start"
                   >
                     <span className="flex items-center gap-2 text-[13px] leading-5 font-medium">
-                      <span className="tabular-nums text-brandblue-500">
+                      <span className="tabular-nums text-brandblue-600">
                         {managedNumber}
                       </span>
                       <span className="text-slate-900">{m("title")}</span>
@@ -97,7 +97,7 @@ export default function ManagedBranch({
               <div className="relative max-w-[654px] flex-1">
                 <Icon
                   src="/assets/solutions/s9.svg"
-                  className="size-6 text-brandblue-500"
+                  className="size-6 text-brandblue-600"
                   aria-hidden
                 />
                 <h1 className="mt-4 text-[24px] leading-7 font-extrabold text-slate-900">
@@ -161,7 +161,7 @@ export default function ManagedBranch({
                   aria-hidden
                   className="size-full object-cover"
                 />
-                <div className="absolute inset-0 rounded-2xl bg-[linear-gradient(180deg,rgba(28,151,212,0.22)_0%,rgba(37,165,226,0)_100%)]" />
+                <div className="absolute inset-0 rounded-2xl bg-[linear-gradient(180deg,rgba(11,180,255,0.22)_0%,rgba(37,165,226,0)_100%)]" />
               </div>
             </div>
           </div>

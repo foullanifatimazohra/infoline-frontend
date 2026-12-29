@@ -69,7 +69,7 @@ const sizeClasses: Record<
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    "bg-brandblue-500 text-white shadow-[0_8px_24px_-12px_rgba(28,151,212,.9)] transition-[background,box-shadow,transform] duration-300 [transition-timing-function:cubic-bezier(.16,1,.3,1)] hover:bg-brandblue-600 hover:shadow-[0_16px_34px_-14px_rgba(28,151,212,1)]",
+    "bg-brandblue-500 text-black shadow-[0_8px_24px_-12px_rgba(11,180,255,.9)] transition-[background,box-shadow,transform] duration-300 [transition-timing-function:cubic-bezier(.16,1,.3,1)] hover:bg-brandblue-400 hover:shadow-[0_16px_34px_-14px_rgba(11,180,255,1)]",
   secondary:
     "border border-white/18 text-white transition-[border-color,color,background] duration-300 hover:border-white/[.42] hover:bg-white/[.04]",
   icon: "border border-white/18 text-white transition-[border-color,color,background] duration-300 hover:border-white/[.42] hover:bg-white/[.04]",

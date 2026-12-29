@@ -12,6 +12,7 @@ import { cardToInsight, toInsightCard, typeLabelsFromFilters } from "@/lib/insig
 import { INSIGHTS_PAGE_CARDS, loadInsightsListing } from "@/lib/insights-listing";
 import type { BlogPost } from "@/lib/blog";
 import { getQueryClient } from "@/providers/query-client/get-query-client";
+import { CASE_STUDIES_VISIBLE } from "@/lib/routes";
 import { localeAlternates } from "@/lib/site";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -80,7 +81,8 @@ export default async function InsightsPage() {
       <Hero />
       <Callout />
       <Themes />
-      <Proof />
+      {/* Every row links to Case Studies, so it is hidden with that page. */}
+      {CASE_STUDIES_VISIBLE && <Proof />}
       {formats}
       <FeaturedProof />
       <Cta />

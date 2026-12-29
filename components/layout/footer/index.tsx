@@ -6,12 +6,12 @@ import type { FooterColumn, MenuNode, MenuResult } from "@/lib/menu-model";
 import { MenuLink } from "../menu-link";
 
 /**
- * Footer presentation requirement (owner direction, Figma Home AFTER 636:22767):
- * the "Connect with us" row shows only X, LinkedIn and Facebook, in that order.
- * Selected by the stable CMS `platform` id, never by label. The other CMS links
- * (Instagram, YouTube) stay in WordPress and are simply not rendered here.
+ * Footer presentation requirement (Figma Home AFTER 636:22767, plus Instagram from
+ * client review item 20): the "Connect with us" row shows these networks in this
+ * order. Selected by the stable CMS `platform` id, never by label. Any other CMS
+ * link (YouTube) stays in WordPress and is simply not rendered here.
  */
-export const FOOTER_SOCIAL_PLATFORMS = ["x", "linkedin", "facebook"] as const;
+export const FOOTER_SOCIAL_PLATFORMS = ["x", "linkedin", "facebook", "instagram"] as const;
 
 export function footerSocials<T extends { platform: string }>(socials: T[]): T[] {
   return FOOTER_SOCIAL_PLATFORMS.flatMap((platform) => socials.filter((s) => s.platform === platform).slice(0, 1));
@@ -60,7 +60,7 @@ export const Footer = ({
                   {settings.socialHeading}
                 </p>
               )}
-              <ul className="flex items-center gap-6">
+              <ul className="flex items-center gap-1 max-sm:-ms-2.5 sm:-me-2.5">
                 {visibleSocials.map((social) => {
                   const Icon = socialIcons[social.platform];
                   if (!Icon) return null;
@@ -72,7 +72,7 @@ export const Footer = ({
                         aria-label={social.label}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex size-6 items-center justify-center text-slate-100/50 transition-colors duration-300 hover:text-white focus-visible:text-white"
+                        className="inline-flex size-11 items-center justify-center text-slate-100/50 transition-colors duration-300 hover:text-white focus-visible:text-white"
                       >
                         <Icon className="size-6" />
                       </a>
@@ -98,12 +98,12 @@ export const Footer = ({
               <p className="mb-6 text-base font-medium leading-6 text-slate-300">
                 {column.title}
               </p>
-              <div className="flex flex-col gap-3">
+              <div className="flex flex-col lg:gap-3">
                 {column.links.map((link) => (
                   <MenuLink
                     key={link.id}
                     target={link.target}
-                    className="text-[13px] leading-5 text-slate-100 transition-colors hover:text-white focus-visible:text-white"
+                    className="text-[13px] leading-5 text-slate-100 max-lg:py-3 transition-colors hover:text-white focus-visible:text-white"
                   >
                     {link.label}
                   </MenuLink>
@@ -119,12 +119,12 @@ export const Footer = ({
           <p className="text-xs font-medium uppercase leading-4 tracking-[1.5px] text-slate-600">
             {settings?.legalName ? `${t("copyright")} ${settings.legalName}` : t("copyright")}
           </p>
-          <div className="flex gap-6">
+          <div className="flex flex-wrap gap-x-6">
             {legal.items.map((link) => (
               <MenuLink
                 key={link.id}
                 target={link.target}
-                className="text-base font-medium leading-6 text-[#4e5258] transition-colors hover:text-white focus-visible:text-white"
+                className="text-base font-medium leading-6 text-slate-400 max-lg:py-2.5 transition-colors hover:text-white focus-visible:text-white"
               >
                 {link.label}
               </MenuLink>

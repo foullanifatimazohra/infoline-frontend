@@ -150,7 +150,9 @@ export const reply = {
 };
 
 /** The job application REST endpoint (lib/forms `submitApplication`). */
-export const APPLY_URL = /\/wp-json\/infoline\/v1\/apply(\?.*)?$/;
+const APPLY_URL = /\/wp-json\/infoline\/v1\/apply(\?.*)?$/;
+/** Vendor registration with a company profile (`submitVendorRegistration`). */
+const VENDOR_URL = /\/wp-json\/infoline\/v1\/vendor(\?.*)?$/;
 
 export type CapturedApplication = {
   fields: Record<string, string>;
@@ -176,16 +178,19 @@ function parseMultipart(request: Request): CapturedApplication {
 }
 
 /**
- * Mock the REST /apply endpoint. Replies are consumed in order (the last one
+ * Mock a REST upload endpoint. Replies are consumed in order (the last one
  * repeats): `payload` replies with HTTP 200 when `success` and 422 otherwise,
  * as the real endpoint does. Returns the captured submissions.
  */
-export async function mockApply(page: Page, ...replies: Reply[]) {
+export const mockApply = (page: Page, ...replies: Reply[]) => mockUpload(page, APPLY_URL, replies);
+export const mockVendor = (page: Page, ...replies: Reply[]) => mockUpload(page, VENDOR_URL, replies);
+
+async function mockUpload(page: Page, url: RegExp, replies: Reply[]) {
   const requests: CapturedApplication[] = [];
   let gate: Promise<void> | null = null;
   let open: () => void = () => {};
 
-  await page.route(APPLY_URL, async (route: Route, request: Request) => {
+  await page.route(url, async (route: Route, request: Request) => {
     if (request.method() === "OPTIONS") {
       return route.fulfill({ status: 204, headers: CORS });
     }
@@ -202,10 +207,10 @@ export async function mockApply(page: Page, ...replies: Reply[]) {
         return route.fulfill({
           status: next.payload.success ? 200 : 422,
           headers: CORS,
-          json: { ...next.payload, action: "job_application" },
+          json: { ...next.payload },
         });
       default:
-        throw new Error(`mockApply does not support ${next.kind} replies`);
+        throw new Error(`The upload mock does not support ${next.kind} replies`);
     }
   });
 

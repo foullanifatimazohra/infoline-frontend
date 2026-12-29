@@ -46,7 +46,7 @@ export function MenuLink({
     default:
       // Same look, but no hover/focus affordance: it is not interactive.
       return (
-        <span className={className.split(/s+/).filter((c) => !/^(hover|focus-visible|group-hover):/.test(c)).join(" ")}>
+        <span className={className.split(/\s+/).filter((c) => !/^(hover|focus-visible|group-hover):/.test(c)).join(" ")}>
           {children}
         </span>
       );

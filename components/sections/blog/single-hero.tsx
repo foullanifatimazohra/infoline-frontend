@@ -65,7 +65,7 @@ export default function Hero({
             <Link
               href={backHref}
               aria-label={t("single.backLabel")}
-              className="group inline-flex size-6 items-center justify-center text-slate-900 transition-colors hover:text-brandblue-500"
+              className="group inline-flex size-6 items-center justify-center text-slate-900 transition-colors hover:text-brandblue-700"
             >
               <ArrowLeft className="size-6 transition-transform duration-300 group-hover:-translate-x-1 rtl:rotate-180 rtl:group-hover:translate-x-1" />
             </Link>
@@ -113,7 +113,7 @@ export default function Hero({
                     <a
                       href={event.url}
                       {...(/^https?:/i.test(event.url) ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                      className="font-medium text-brandblue-600 underline underline-offset-2 hover:text-brandblue-500"
+                      className="font-medium text-brandblue-600 underline underline-offset-2 hover:text-brandblue-700"
                     >
                       {t("single.eventRegister")}
                     </a>

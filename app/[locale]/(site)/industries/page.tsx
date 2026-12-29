@@ -7,7 +7,9 @@ import Cta from "@/components/sections/industries/cta";
 import Faq from "@/components/sections/industries/faq";
 import Clients from "@/components/sections/industries/clients";
 import { getIndustriesMeta, getIndustriesPageData } from "@/lib/industries";
+import JsonLd from "@/components/ui/json-ld";
 import { localeAlternates } from "@/lib/site";
+import { faqJsonLd } from "@/lib/structured-data";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [t, locale] = await Promise.all([
@@ -30,6 +32,7 @@ export default async function IndustriesPage() {
 
   return (
     <main className="industries-headings overflow-x-clip">
+      <JsonLd data={faqJsonLd(data.faq)} />
       <Hero sectors={data.sectors} intro={data.intro} headingLead={data.headingLead} headingAccent={data.headingAccent} />
       <Differ differ={data.differ} />
       <Sectors status={data.status} sectors={data.sectors} heading={data.heading} description={data.sectorsDescription} />

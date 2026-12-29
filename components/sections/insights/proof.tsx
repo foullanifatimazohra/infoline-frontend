@@ -8,7 +8,7 @@ type ProofItem = { title: string; description: string; href: string };
 
 /**
  * Numbered proof list — the pale card with the faint grid wash: big light-blue
- * "01." ordinals, result title + description, and a "Read case study" arrow
+ * "01" ordinals, result title + description, and a "Read case study" arrow
  * link per row. Rows reveal with a slight stagger inside the card.
  */
 export default function Proof() {
@@ -42,9 +42,6 @@ export default function Proof() {
               <h2 className="max-w-[551px] text-[28px] leading-9 font-black text-white lg:text-[36px] lg:leading-11">
                 {t("proof.title")}
               </h2>
-              <p className="mt-6 max-w-[431px] text-[16px] leading-6 text-slate-300">
-                {t("proof.description")}
-              </p>
             </div>
 
             <ol>
@@ -57,7 +54,7 @@ export default function Proof() {
                     aria-hidden
                     className="w-[98px] flex-none text-[44px] leading-[1.05] font-bold text-lightblue-300 [direction:ltr]"
                   >
-                    {String(i + 1).padStart(2, "0")}.
+                    {String(i + 1).padStart(2, "0")}
                   </span>
                   <div>
                     <h3 className="mb-2 text-[16px] leading-6 font-bold text-white">

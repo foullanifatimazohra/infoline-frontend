@@ -159,7 +159,7 @@ export default function Vacancies({ result }: { result: VacanciesResult }) {
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label={`${applyLabel(role)} — ${role.title}`}
-                            className="inline-flex items-center gap-2.5 whitespace-nowrap text-[16px] leading-6 font-medium text-brandblue-500 transition-colors duration-300 hover:text-brandblue-600 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brandblue-500"
+                            className="inline-flex items-center gap-2.5 whitespace-nowrap text-[16px] leading-6 font-medium text-brandblue-600 transition-colors duration-300 hover:text-brandblue-600 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brandblue-500"
                           >
                             {applyLabel(role)}
                             <ArrowRight className="size-[18px] rtl:rotate-180" />
@@ -169,7 +169,7 @@ export default function Vacancies({ result }: { result: VacanciesResult }) {
                             type="button"
                             disabled
                             aria-label={`${col("apply")} — ${role.title}`}
-                            className="inline-flex cursor-not-allowed items-center gap-2.5 whitespace-nowrap text-[16px] leading-6 font-medium text-brandblue-500 opacity-60"
+                            className="inline-flex cursor-not-allowed items-center gap-2.5 whitespace-nowrap text-[16px] leading-6 font-medium text-brandblue-600 opacity-60"
                           >
                             {col("apply")}
                             <ArrowRight className="size-[18px] rtl:rotate-180" />

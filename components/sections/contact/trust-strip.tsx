@@ -19,13 +19,13 @@ export default function TrustStrip() {
           <div key={s.label} className="flex items-baseline gap-2.5">
             <CountUp
               value={s.value}
-              className="font-mono text-[24px] font-bold tracking-tight text-brandblue-500"
+              className="font-mono text-[24px] font-bold tracking-tight text-brandblue-600"
             />
             <span className="text-[14px] text-slate-500">{s.label}</span>
           </div>
         ))}
         <div className="flex items-baseline gap-2.5">
-          <span className="font-mono text-[24px] font-bold tracking-tight text-brandblue-500">
+          <span className="font-mono text-[24px] font-bold tracking-tight text-brandblue-600">
             {t("certified")}
           </span>
           <span className="text-[14px] text-slate-500">

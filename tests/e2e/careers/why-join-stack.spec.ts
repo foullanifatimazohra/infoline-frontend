@@ -29,9 +29,6 @@ for (const locale of ["en", "ar"] as const) {
 
       const primary = page.getByRole("link", { name: learn.cta.primary.label, exact: true });
       await expect(primary).toHaveAttribute("href", /#vacancies$/);
-      const secondary = page.getByRole("button", { name: learn.cta.secondary.label });
-      await expect(secondary).toBeDisabled();
-      await expect(page.getByRole("link", { name: learn.cta.secondary.label })).toHaveCount(0);
 
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

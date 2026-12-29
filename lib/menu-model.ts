@@ -4,6 +4,8 @@
  * for the loader). Behaviour is documented there.
  */
 
+import { isHiddenPath } from "@/lib/routes";
+
 export type RawMenuItem = {
   databaseId?: number | null;
   parentDatabaseId?: number | null;
@@ -139,10 +141,12 @@ export function buildMenuTree(raw: readonly RawMenuItem[], extraOwnHosts?: reado
       seen.add(item.databaseId);
       const label = cleanLabel(item.label);
       if (!label) continue;
+      const target = targetOf(item, extraOwnHosts);
+      if (target.kind === "internal" && isHiddenPath(target.href)) continue;
       nodes.push({
         id: String(item.databaseId),
         label,
-        target: targetOf(item, extraOwnHosts),
+        target,
         children: build(item.databaseId),
       });
     }

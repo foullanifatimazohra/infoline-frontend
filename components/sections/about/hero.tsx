@@ -29,11 +29,11 @@ export default function Hero({ data }: { data: AboutHero }) {
       <HeroVideo video={data.video} poster={data.poster} />
 
       {/* Layer 3 — Glow 406:3446: 618px, blur 12px, top -103, centred;
-          radial rgba(28,151,212,.3) → 0 at 68% of the 437px gradient radius. */}
+          radial rgba(11,180,255,.3) → 0 at 68% of the 437px gradient radius. */}
       <div
         aria-hidden
         data-testid="about-hero-glow"
-        className="pointer-events-none absolute left-1/2 top-[-103px] size-[618px] -translate-x-1/2 rounded-full blur-[12px] bg-[radial-gradient(circle_at_50%_50%,rgba(28,151,212,0.3)_0px,rgba(28,151,212,0)_297.2px)]"
+        className="pointer-events-none absolute left-1/2 top-[-103px] size-[618px] -translate-x-1/2 rounded-full blur-[12px] bg-[radial-gradient(circle_at_50%_50%,rgba(11,180,255,0.3)_0px,rgba(11,180,255,0)_297.2px)]"
       />
 
       {/* Layer 4 — PNG-parallax 406:3452: the skyline photo (image 6, 406:3454,

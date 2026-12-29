@@ -7,8 +7,12 @@ import { ArrowRight, ChevronDown } from "lucide-react";
 import { EASE } from "@/components/ui/motion/shared";
 import Turnstile from "@/components/ui/forms/turnstile";
 import Honeypot from "@/components/ui/forms/honeypot";
+import FileInput from "@/components/ui/forms/file-input";
+import { acceptAttribute, COMPANY_PROFILE_RULE, CV_RULE, uploadProblem } from "@/lib/forms/upload";
 import {
   submitInquiry,
+  submitApplication,
+  submitVendorRegistration,
   classifyInquiryResult,
   type ProjectType,
   type StartTimeline,
@@ -19,6 +23,22 @@ import Rail from "./rail";
 import type { ContactDetails, SocialItem } from "@/lib/contact-details";
 
 type Strings = Record<string, string>;
+type Files = { companyProfile: File | null; cv: File | null };
+
+const NO_FILES: Files = { companyProfile: null, cv: null };
+const UPLOAD_RULES = { companyProfile: COMPANY_PROFILE_RULE, cv: CV_RULE };
+const isFileKey = (key: string): key is keyof Files => key in NO_FILES;
+
+/** Loose on purpose: the server owns the real rule (Forms API v1.4.0). */
+const PHONE = /^\+?[\d\s().-]{6,30}$/;
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const TEXTAREA_MAX = 5000;
+
+function toFormData(fields: Record<string, string | File | null | undefined>): FormData {
+  const body = new FormData();
+  for (const [key, value] of Object.entries(fields)) if (value != null) body.append(key, value);
+  return body;
+}
 
 const fieldMotion = (reduce: boolean) => ({
   // States must not depend on `reduce` (server renders reduce=false).
@@ -34,11 +54,14 @@ function Field({
   label,
   error,
   htmlFor,
+  hint,
   children,
 }: {
   label: string;
   error?: string;
   htmlFor: string;
+  /** Shown under the control until an error replaces it; id is `${htmlFor}-hint`. */
+  hint?: string;
   children: React.ReactNode;
 }) {
   return (
@@ -50,6 +73,11 @@ function Field({
         {label}
       </label>
       {children}
+      {hint && !error && (
+        <p id={`${htmlFor}-hint`} className="mt-1.5 text-[12px] text-slate-500">
+          {hint}
+        </p>
+      )}
       <AnimatePresence initial={false}>
         {error && (
           <motion.p
@@ -69,7 +97,7 @@ function Field({
 }
 
 const inputBase =
-  "w-full rounded-md border bg-white px-4 py-3 text-[14px] leading-5 text-slate-800 placeholder:text-[#90a4ae] outline-none transition-[border-color,box-shadow] duration-200 focus:border-brandblue-400 focus:shadow-[0_0_0_3px_rgba(28,151,212,.14)]";
+  "w-full rounded-md border bg-white px-4 py-3 text-[14px] leading-5 text-slate-800 placeholder:text-[#90a4ae] outline-none transition-[border-color,box-shadow] duration-200 focus:border-brandblue-400 focus:shadow-[0_0_0_3px_rgba(11,180,255,.14)]";
 
 function inputClass(invalid?: boolean) {
   return `${inputBase} ${
@@ -91,7 +119,7 @@ export default function Form({
    * (root-scope `Solutions.items`) and passed down — client-side cross-
    * namespace `t.raw` lookups don't resolve in the browser.
    */
-  services: { title: string }[];
+  services: { title: string; /** API value when it differs from the label. */ value?: string }[];
 }) {
   const t = useTranslations("ContactPage");
   const locale = useLocale();
@@ -105,6 +133,7 @@ export default function Form({
     name: "",
     organisation: "",
     email: "",
+    phone: "",
     country: defaultCountry,
     service: "",
     projectType: "",
@@ -113,6 +142,7 @@ export default function Form({
     message: "",
     role: "",
   });
+  const [files, setFiles] = useState<Files>(NO_FILES);
   const [touched, setTouched] = useState<Strings>({});
   const [sent, setSent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -147,37 +177,55 @@ export default function Form({
 
   const set = (key: string, v: string) => {
     setValues((prev) => ({ ...prev, [key]: v }));
-    // Editing a field retires the server error attached to it.
+    retireServerError(key);
+  };
+  const setFile = (key: keyof Files, file: File | null) => {
+    setFiles((prev) => ({ ...prev, [key]: file }));
+    // A wrong file is explained at once, not on submit.
+    blur(key);
+    retireServerError(key);
+  };
+  /** Editing a field retires the server error attached to it. */
+  const retireServerError = (key: string) =>
     setServerFieldErrors((prev) => {
       if (!prev[key]) return prev;
       const rest = { ...prev };
       delete rest[key];
       return rest;
     });
-  };
   const blur = (key: string) => setTouched((prev) => ({ ...prev, [key]: "1" }));
 
   /** UI label -> fixed API key (handover: send the key, not the label). */
   const keyForLabel = (label: string, keys: string[], labels: string[]) =>
     keys[labels.indexOf(label)] ?? label;
 
+  /** Our copy for a field the client or the server rejects; undefined when there is none. */
+  const fieldCopy = (key: string): string | undefined => {
+    const copyKey =
+      key === "vendorCategory" ? "vendor" : key === "email" && route === "careers" ? "personalEmail" : key;
+    return t.has(`form.errors.${copyKey}`) ? t(`form.errors.${copyKey}`) : undefined;
+  };
+
   /** Field-level validation — only surfaces once a field is touched. */
   const clientErrorFor = (key: string, force = false): string | undefined => {
     if (!force && !touched[key]) return undefined;
+    if (isFileKey(key)) {
+      const file = files[key];
+      if (!file) return key === "cv" ? t("form.errors.cv") : undefined;
+      const problem = uploadProblem(file, UPLOAD_RULES[key]);
+      return problem ? t(`form.errors.${key}${problem === "type" ? "Type" : "Size"}`) : undefined;
+    }
     const v = values[key].trim();
     switch (key) {
       case "name":
         return v.length < 2 ? t("form.errors.name") : undefined;
       case "email":
-        return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)
-          ? undefined
-          : t("form.errors.email");
+        return EMAIL.test(v) ? undefined : fieldCopy("email");
+      case "phone":
+        // Required for a job application only.
+        return PHONE.test(v) || (!v && route !== "careers") ? undefined : t("form.errors.phone");
       case "organisation":
-        return route === "careers"
-          ? undefined
-          : v
-            ? undefined
-            : t("form.errors.organisation");
+        return v ? undefined : t("form.errors.organisation");
       case "country":
         return v ? undefined : t("form.errors.country");
       case "service":
@@ -188,12 +236,10 @@ export default function Form({
         return v ? undefined : t("form.errors.timeline");
       case "vendorCategory":
         return v ? undefined : t("form.errors.vendor");
-      case "message": {
-        if (route === "careers") return undefined;
-        return v.trim().length < 10 ? t("form.errors.message") : undefined;
-      }
-      case "role":
-        return v.trim() ? undefined : t("form.errors.role");
+      case "message":
+        // Optional for vendors and applicants.
+        if (route === "careers" || route === "vendor") return undefined;
+        return v.length < 10 ? t("form.errors.message") : undefined;
       default:
         return undefined;
     }
@@ -203,11 +249,13 @@ export default function Form({
     // Server-side validation errors take precedence (mapped by field).
     serverFieldErrors[key] ?? clientErrorFor(key);
 
-  const requiredKeys: Record<RouteId, string[]> = {
-    service: ["name", "email", "organisation", "country", "service", "message"],
+  /** Fields checked on submit; optional ones pass when empty. */
+  const checkedKeys: Record<RouteId, string[]> = {
+    service: ["name", "email", "phone", "organisation", "country", "service", "message"],
     project: [
       "name",
       "email",
+      "phone",
       "organisation",
       "country",
       "projectType",
@@ -217,18 +265,19 @@ export default function Form({
     vendor: [
       "name",
       "email",
+      "phone",
       "organisation",
       "country",
       "vendorCategory",
-      "message",
+      "companyProfile",
     ],
-    careers: ["name", "email", "role"],
+    careers: ["name", "email", "phone", "cv"],
   };
 
   const submitLabel = {
     service: t("form.sendService"),
     project: t("form.sendProject"),
-    vendor: t("form.sendProject"),
+    vendor: t("form.sendVendor"),
     careers: t("form.sendCareers"),
   }[route];
 
@@ -239,18 +288,56 @@ export default function Form({
     careers: t("form.sections.careers"),
   }[route];
 
+  /** One request per form: GraphQL, or REST multipart when a file travels with it. */
+  const send = (website: string) => {
+    if (route === "careers") {
+      // The API stores an empty position as "General application".
+      return submitApplication(
+        toFormData({
+          name: values.name,
+          email: values.email,
+          phone: values.phone,
+          position: values.role.trim(),
+          message: values.message,
+          cv: files.cv,
+          website,
+          turnstileToken,
+        }),
+      );
+    }
+    const shared = {
+      name: values.name,
+      organisation: values.organisation,
+      workEmail: values.email,
+      phone: values.phone.trim() || undefined,
+      country: values.country,
+      message: values.message,
+      website,
+      turnstileToken,
+    };
+    if (route === "vendor") {
+      const vendor = { ...shared, service: values.vendorCategory };
+      return files.companyProfile
+        ? submitVendorRegistration(toFormData({ ...vendor, companyProfile: files.companyProfile }))
+        : submitInquiry({ action: "vendor_registration", ...vendor });
+    }
+    if (route === "service") {
+      return submitInquiry({ action: "service_inquiry", ...shared, service: values.service });
+    }
+    return submitInquiry({
+      action: "project_inquiry",
+      ...shared,
+      projectType: keyForLabel(values.projectType, projectTypeKeys, projectTypeOptions) as ProjectType,
+      startTimeline: keyForLabel(values.timeline, timelineKeys, timelineOptions) as StartTimeline,
+    });
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (inFlight.current || submitBlocked) return;
-    setTouched(Object.fromEntries(requiredKeys[route].map((k) => [k, "1"])));
+    setTouched(Object.fromEntries(checkedKeys[route].map((k) => [k, "1"])));
     // Validate against current values now — `touched` state is not applied yet.
-    if (requiredKeys[route].some((k) => clientErrorFor(k, true))) return;
-    // Careers applications are not approved: never send them (and never as a
-    // project_inquiry). Re-enable only with the approved Careers journey.
-    if (route === "careers") {
-      setGeneralError(t("form.unavailable"));
-      return;
-    }
+    if (checkedKeys[route].some((k) => clientErrorFor(k, true))) return;
     if (turnstileRequired && !turnstileToken) {
       setGeneralError(
         turnstileFailed ? t("form.turnstileUnavailable") : t("form.turnstileRequired"),
@@ -267,53 +354,7 @@ export default function Form({
     setServerFieldErrors({});
 
     try {
-      const result = await submitInquiry(
-        route === "service"
-          ? {
-              action: "service_inquiry",
-              name: values.name,
-              organisation: values.organisation,
-              workEmail: values.email,
-              country: values.country,
-              service: values.service,
-              message: values.message,
-              website: honeypot,
-              turnstileToken,
-            }
-          : route === "vendor"
-            ? {
-                action: "vendor_registration",
-                name: values.name,
-                organisation: values.organisation,
-                workEmail: values.email,
-                country: values.country,
-                service: values.vendorCategory,
-                message: values.message,
-                website: honeypot,
-                turnstileToken,
-              }
-          : {
-              action: "project_inquiry",
-              name: values.name,
-              organisation: values.organisation,
-              workEmail: values.email,
-              country: values.country,
-              projectType: keyForLabel(
-                values.projectType,
-                projectTypeKeys,
-                projectTypeOptions,
-              ) as ProjectType,
-              startTimeline: keyForLabel(
-                values.timeline,
-                timelineKeys,
-                timelineOptions,
-              ) as StartTimeline,
-              message: values.message,
-              website: honeypot,
-              turnstileToken,
-            },
-      );
-
+      const result = await send(honeypot);
       const state = classifyInquiryResult(result);
       // Tokens are single-use: always request a fresh one after an attempt.
       if (turnstileRequired) setTurnstileReset((n) => n + 1);
@@ -340,12 +381,15 @@ export default function Form({
               ? "email"
               : errItem.field === "startTimeline"
                 ? "timeline"
-                : errItem.field;
+                : errItem.field === "service" && route === "vendor"
+                  ? "vendorCategory"
+                  : errItem.field;
           // Server messages are English-only — show our own copy (handover §3).
           // Fields without translated copy (e.g. honeypot/token) fall back to
           // the general error rather than rendering a missing-key string.
-          if (t.has(`form.errors.${uiKey}`)) {
-            mapped[uiKey] = t(`form.errors.${uiKey}`);
+          const copy = checkedKeys[route].includes(uiKey) ? fieldCopy(uiKey) : undefined;
+          if (copy) {
+            mapped[uiKey] = copy;
           } else {
             unmapped = true;
           }
@@ -372,6 +416,7 @@ export default function Form({
       name: "",
       organisation: "",
       email: "",
+      phone: "",
       country: defaultCountry,
       service: "",
       projectType: "",
@@ -380,6 +425,7 @@ export default function Form({
       message: "",
       role: "",
     });
+    setFiles(NO_FILES);
     setTouched({});
     setSent(false);
     setGeneralError(null);
@@ -393,10 +439,11 @@ export default function Form({
   const err = (k: string) => errorFor(k) !== undefined;
 
   return (
-    <section className="bg-slate-25 pt-10 pb-24" id="enquiry">
+    <section className="scroll-mt-20 bg-slate-25 pt-10 pb-24" id="enquiry">
       <div className="mx-auto w-full max-w-360 px-6 lg:px-10">
         <div className="grid gap-10 lg:grid-cols-2 lg:items-start lg:gap-11">
-          <div>
+          {/* min-w-0: a long file name truncates instead of widening the column. */}
+          <div className="min-w-0">
             {/* Section label mirrors the mono eyebrow from the Figma */}
             <div aria-hidden className="sr-only">
               {sectionLabel}
@@ -478,7 +525,7 @@ export default function Form({
                       <p className="mb-4 text-[12px] leading-4 text-slate-400">
                         {t("form.yourDetails")}
                       </p>
-                      <div className="grid gap-4 md:grid-cols-2">
+                      <div className="grid gap-4 md:grid-cols-2 md:[&>*:last-child:nth-child(odd)]:col-span-2">
                         <Field
                           label={t("form.name")}
                           error={errorFor("name")}
@@ -494,25 +541,27 @@ export default function Form({
                             autoComplete="name"
                           />
                         </Field>
+                        {route !== "careers" && (
+                          <Field
+                            label={t("form.organisation")}
+                            error={errorFor("organisation")}
+                            htmlFor={`${uid}-org`}
+                          >
+                            <input
+                              id={`${uid}-org`}
+                              className={inputClass(err("organisation"))}
+                              placeholder={t("form.organisationPlaceholder")}
+                              value={values.organisation}
+                              onChange={(e) =>
+                                set("organisation", e.target.value)
+                              }
+                              onBlur={() => blur("organisation")}
+                              autoComplete="organization"
+                            />
+                          </Field>
+                        )}
                         <Field
-                          label={t("form.organisation")}
-                          error={errorFor("organisation")}
-                          htmlFor={`${uid}-org`}
-                        >
-                          <input
-                            id={`${uid}-org`}
-                            className={inputClass(err("organisation"))}
-                            placeholder={t("form.organisationPlaceholder")}
-                            value={values.organisation}
-                            onChange={(e) =>
-                              set("organisation", e.target.value)
-                            }
-                            onBlur={() => blur("organisation")}
-                            autoComplete="organization"
-                          />
-                        </Field>
-                        <Field
-                          label={t("form.workEmail")}
+                          label={t(route === "careers" ? "form.email" : "form.workEmail")}
                           error={errorFor("email")}
                           htmlFor={`${uid}-email`}
                         >
@@ -521,7 +570,7 @@ export default function Form({
                             type="email"
                             dir="ltr"
                             className={inputClass(err("email"))}
-                            placeholder={t("form.emailPlaceholder")}
+                            placeholder={t(route === "careers" ? "form.personalEmailPlaceholder" : "form.emailPlaceholder")}
                             value={values.email}
                             onChange={(e) => set("email", e.target.value)}
                             onBlur={() => blur("email")}
@@ -529,30 +578,50 @@ export default function Form({
                           />
                         </Field>
                         <Field
-                          label={t("form.country")}
-                          error={errorFor("country")}
-                          htmlFor={`${uid}-country`}
+                          label={t(route === "careers" ? "form.phone" : "form.phoneOptional")}
+                          error={errorFor("phone")}
+                          htmlFor={`${uid}-phone`}
                         >
-                          <div className="relative">
-                            <select
-                              id={`${uid}-country`}
-                              className={`${inputClass(err("country"))} appearance-none pe-10 ${values.country ? "" : "text-slate-400"}`}
-                              value={values.country}
-                              onChange={(e) => set("country", e.target.value)}
-                              onBlur={() => blur("country")}
-                            >
-                              <option value="" disabled>
-                                {t("form.countryPlaceholder")}
-                              </option>
-                              {countries.map((c) => (
-                                <option key={c} value={c}>
-                                  {c}
-                                </option>
-                              ))}
-                            </select>
-                            <ChevronDown className="pointer-events-none absolute end-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
-                          </div>
+                          <input
+                            id={`${uid}-phone`}
+                            type="tel"
+                            dir="ltr"
+                            className={`${inputClass(err("phone"))} rtl:text-right`}
+                            placeholder={t("form.phonePlaceholder")}
+                            value={values.phone}
+                            maxLength={30}
+                            onChange={(e) => set("phone", e.target.value)}
+                            onBlur={() => blur("phone")}
+                            autoComplete="tel"
+                          />
                         </Field>
+                        {route !== "careers" && (
+                          <Field
+                            label={t("form.country")}
+                            error={errorFor("country")}
+                            htmlFor={`${uid}-country`}
+                          >
+                            <div className="relative">
+                              <select
+                                id={`${uid}-country`}
+                                className={`${inputClass(err("country"))} appearance-none pe-10 ${values.country ? "" : "text-slate-400"}`}
+                                value={values.country}
+                                onChange={(e) => set("country", e.target.value)}
+                                onBlur={() => blur("country")}
+                              >
+                                <option value="" disabled>
+                                  {t("form.countryPlaceholder")}
+                                </option>
+                                {countries.map((c) => (
+                                  <option key={c} value={c}>
+                                    {c}
+                                  </option>
+                                ))}
+                              </select>
+                              <ChevronDown className="pointer-events-none absolute end-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+                            </div>
+                          </Field>
+                        )}
                       </div>
 
                       {/* ---- Route-specific block ---- */}
@@ -583,7 +652,7 @@ export default function Form({
                                         {t("form.servicePlaceholder")}
                                       </option>
                                       {services?.map((s) => (
-                                        <option key={s.title} value={s.title}>
+                                        <option key={s.title} value={s.value ?? s.title}>
                                           {s.title}
                                         </option>
                                       ))}
@@ -661,7 +730,7 @@ export default function Form({
                                           aria-pressed={active}
                                           className={`rounded-full border px-4.5 py-2.5 text-[13.5px] transition-[background,border-color,color,box-shadow] duration-200 ${
                                             active
-                                              ? "border-brandblue-500 bg-brandblue-50 text-brandblue-700 shadow-[0_0_0_3px_rgba(28,151,212,.1)]"
+                                              ? "border-brandblue-500 bg-brandblue-50 text-brandblue-700 shadow-[0_0_0_3px_rgba(11,180,255,.1)]"
                                               : "border-slate-200 bg-white text-slate-600 hover:border-brandblue-300 hover:text-brandblue-600"
                                           }`}
                                         >
@@ -725,7 +794,7 @@ export default function Form({
                                       onBlur={() => blur("vendorCategory")}
                                     >
                                       <option value="" disabled>
-                                        {t("form.servicePlaceholder")}
+                                        {t("form.vendorCategoryPlaceholder")}
                                       </option>
                                       {vendorOptions.map((o) => (
                                         <option key={o} value={o}>
@@ -737,14 +806,32 @@ export default function Form({
                                   </div>
                                 </Field>
                                 <Field
-                                  label={t("form.message")}
-                                  error={errorFor("message")}
+                                  label={t("form.companyProfile")}
+                                  error={errorFor("companyProfile")}
+                                  hint={t("form.companyProfileHint")}
+                                  htmlFor={`${uid}-profile`}
+                                >
+                                  <FileInput
+                                    id={`${uid}-profile`}
+                                    name="companyProfile"
+                                    accept={acceptAttribute(COMPANY_PROFILE_RULE)}
+                                    file={files.companyProfile}
+                                    onChange={(f) => setFile("companyProfile", f)}
+                                    invalid={err("companyProfile")}
+                                    describedBy={`${uid}-profile-hint`}
+                                    chooseLabel={t("form.chooseFile")}
+                                    removeLabel={t("form.removeFile")}
+                                  />
+                                </Field>
+                                <Field
+                                  label={t("form.messageOptional")}
                                   htmlFor={`${uid}-msg`}
                                 >
                                   <textarea
                                     id={`${uid}-msg`}
                                     rows={4}
-                                    className={`${inputClass(err("message"))} resize-none`}
+                                    maxLength={TEXTAREA_MAX}
+                                    className={`${inputClass(false)} resize-none`}
                                     placeholder={t(
                                       "form.messageOptionalPlaceholder",
                                     )}
@@ -760,23 +847,52 @@ export default function Form({
 
                             {route === "careers" && (
                               <div className="space-y-5">
+                                {/* This form needs a CV, so media enquiries go to the verified contact address. */}
+                                <p className="rounded-lg bg-brandblue-50 px-4 py-3 text-[13px] leading-5 text-slate-700">
+                                  {t.rich("routes.routeD.media", {
+                                    address: contact.email,
+                                    email: (chunks) => (
+                                      <a dir="ltr" href={`mailto:${contact.email}`} className="font-medium text-brandblue-700 underline underline-offset-2">
+                                        {chunks}
+                                      </a>
+                                    ),
+                                  })}
+                                </p>
                                 <p className="text-[12px] leading-4 text-slate-400">
                                   {t("form.aboutEngagement")}
                                 </p>
                                 <Field
                                   label={t("form.roleInterest")}
-                                  error={errorFor("role")}
                                   htmlFor={`${uid}-role`}
                                 >
                                   <input
                                     id={`${uid}-role`}
-                                    className={inputClass(err("role"))}
+                                    className={inputClass(false)}
+                                    maxLength={200}
                                     placeholder={t("form.rolePlaceholder")}
                                     value={values.role}
                                     onChange={(e) =>
                                       set("role", e.target.value)
                                     }
-                                    onBlur={() => blur("role")}
+                                  />
+                                </Field>
+                                <Field
+                                  label={t("form.cv")}
+                                  error={errorFor("cv")}
+                                  hint={t("form.cvHint")}
+                                  htmlFor={`${uid}-cv`}
+                                >
+                                  <FileInput
+                                    id={`${uid}-cv`}
+                                    name="cv"
+                                    accept={acceptAttribute(CV_RULE)}
+                                    file={files.cv}
+                                    onChange={(f) => setFile("cv", f)}
+                                    invalid={err("cv")}
+                                    describedBy={`${uid}-cv-hint`}
+                                    required
+                                    chooseLabel={t("form.chooseFile")}
+                                    removeLabel={t("form.removeFile")}
                                   />
                                 </Field>
                                 <Field
@@ -786,6 +902,7 @@ export default function Form({
                                   <textarea
                                     id={`${uid}-msg`}
                                     rows={4}
+                                    maxLength={TEXTAREA_MAX}
                                     className={`${inputBase} border-[#e0e0e0] hover:border-slate-300 resize-none`}
                                     placeholder={t(
                                       "form.messageOptionalPlaceholder",
@@ -835,7 +952,7 @@ export default function Form({
                         <button
                           type="submit"
                           disabled={submitting || submitBlocked}
-                          className="group inline-flex h-11 items-center gap-2 rounded-lg bg-brandblue-500 px-4 text-[14px] font-medium text-white shadow-[0_8px_24px_-12px_rgba(28,151,212,.9)] transition-[background,box-shadow,transform] duration-300 [transition-timing-function:cubic-bezier(.16,1,.3,1)] hover:bg-brandblue-600 hover:shadow-[0_16px_34px_-14px_rgba(28,151,212,1)] disabled:cursor-not-allowed disabled:opacity-60"
+                          className="group inline-flex h-11 items-center gap-2 rounded-lg bg-brandblue-500 px-4 text-[14px] font-medium text-black shadow-[0_8px_24px_-12px_rgba(11,180,255,.9)] transition-[background,box-shadow,transform] duration-300 [transition-timing-function:cubic-bezier(.16,1,.3,1)] hover:bg-brandblue-400 hover:shadow-[0_16px_34px_-14px_rgba(11,180,255,1)] disabled:cursor-not-allowed disabled:opacity-60"
                         >
                           {submitting ? t("form.submitting") : submitLabel}
                           <ArrowRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" />

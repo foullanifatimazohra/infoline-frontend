@@ -47,7 +47,7 @@ describe.each(["en", "ar"] as const)("footer top band (%s)", (locale) => {
     expect(c.textContent).toContain("Line two");
   });
 
-  it("renders the band with the three approved social icons only (X, LinkedIn, Facebook)", () => {
+  it("renders the band with the four approved social icons only (X, LinkedIn, Facebook, Instagram)", () => {
     const c = ui({
       ...base,
       socialLinks: ["linkedin", "x", "instagram", "facebook", "youtube"].map((platform) => ({
@@ -61,6 +61,7 @@ describe.each(["en", "ar"] as const)("footer top band (%s)", (locale) => {
       "https://example.com/x",
       "https://example.com/linkedin",
       "https://example.com/facebook",
+      "https://example.com/instagram",
     ]);
   });
 });

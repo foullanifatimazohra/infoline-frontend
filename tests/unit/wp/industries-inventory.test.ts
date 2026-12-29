@@ -63,7 +63,7 @@ const FIGMA_TITLES = [
   "Government & Public Services",
   "Banking, Insurance & Fintech",
   "Utilities, Energy & Environment",
-  "Logistics, Transport & Tourism, Aviation",
+  "Logistics, Transport, Tourism & Aviation",
   "Real Estate, Commercial & Consumer",
 ];
 

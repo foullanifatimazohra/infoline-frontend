@@ -34,7 +34,7 @@ export default function GlowCard({
         className="pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 transition-opacity duration-500 motion-safe:group-hover/glow:opacity-100"
         style={{
           background:
-            "radial-gradient(360px circle at var(--gx, 50%) var(--gy, 50%), rgba(28,151,212,0.16), transparent 60%)",
+            "radial-gradient(360px circle at var(--gx, 50%) var(--gy, 50%), rgba(11,180,255,0.16), transparent 60%)",
         }}
       />
     </div>

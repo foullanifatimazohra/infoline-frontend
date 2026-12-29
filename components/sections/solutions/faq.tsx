@@ -60,7 +60,7 @@ export default function Faq({ faq }: { faq: FaqSection | null }) {
                 </button>
                 <span
                   aria-hidden
-                  className="pointer-events-none absolute end-0 top-[30px] flex size-9 -translate-y-1/2 items-center justify-center text-brandblue-500"
+                  className="pointer-events-none absolute end-0 top-[30px] flex size-9 -translate-y-1/2 items-center justify-center text-brandblue-600"
                 >
                   {isOpen ? (
                     <Minus className="size-6" strokeWidth={1.5} />

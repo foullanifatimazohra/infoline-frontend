@@ -1,6 +1,5 @@
 import { headerLabels } from "../support/menus";
 import { test, expect, waitForHydration } from "../support/fixtures";
-import { messages } from "../support/messages";
 
 /**
  * The switcher's onClick only exists once React has hydrated, and goto()
@@ -36,12 +35,11 @@ test.describe("language switcher", () => {
     await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
   });
 
-  test("keeps nested paths such as a blog article", async ({ page }) => {
-    const slug = messages.en.Blog.posts[1].slug;
-    await open(page, `/en/blog/${slug}`);
+  test("keeps nested paths such as Managed Branch", async ({ page }) => {
+    await open(page, "/en/solutions/managed-branch-retail");
     await switcher(page).getByRole("button", { name: "العربية" }).click();
-    await expect(page).toHaveURL(new RegExp(`/ar/blog/${slug}$`));
-    await expect(page.locator("main h1")).toHaveText(messages.ar.Blog.posts[1].title);
+    await expect(page).toHaveURL(/\/ar\/solutions\/managed-branch-retail$/);
+    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   });
 
   test("clicking the active locale is a no-op", async ({ page }) => {

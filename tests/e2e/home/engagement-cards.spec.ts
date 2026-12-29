@@ -23,7 +23,7 @@ for (const locale of ["en", "ar"] as const) {
       await expect(card.getByRole("heading", { level: 3 })).toHaveText(pillar.title);
       await expect(card.getByText(pillar.description, { exact: true })).toBeVisible();
       await expect(card.getByRole("img", { name: pillar.imageAlt, exact: true })).toHaveCount(1);
-      await expect(card.getByRole("link", { name: pillar.cta })).toHaveAttribute("href", `/${locale}/contact`);
+      await expect(card.getByRole("link", { name: pillar.cta })).toHaveAttribute("href", `/${locale}${pillar.href}`);
     }
 
     for (const width of widths) {

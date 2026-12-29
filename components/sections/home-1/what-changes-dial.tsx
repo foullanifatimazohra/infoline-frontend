@@ -8,7 +8,7 @@ const A = "/assets/home-1/changes";
 // Figma 448:1616 — the "With" ring is a blue conic sweep that ends at the needle.
 const ARC: CSSProperties = {
   backgroundImage:
-    "conic-gradient(from 184deg, #fff 0%, #fff 13%, #c6e5f4 28.2%, #8ecbea 43.5%, #55b1df 58.8%, #38a4d9 66.4%, #1c97d4 74%, #38a4d9 77.3%, #55b1df 80.5%, #8ecbea 87%, #c6e5f4 93.5%, #fff 100%)",
+    "conic-gradient(from 184deg, #fff 0%, #fff 13%, #c6e5f4 28.2%, #8ecbea 43.5%, #55b1df 58.8%, #38a4d9 66.4%, #0bb4ff 74%, #38a4d9 77.3%, #55b1df 80.5%, #8ecbea 87%, #c6e5f4 93.5%, #fff 100%)",
 };
 
 /** Decorative gauge (outer 333px). Sizes and offsets are Figma's, in px. */

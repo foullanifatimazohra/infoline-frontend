@@ -1,6 +1,6 @@
 import { test, expect } from "../support/fixtures";
 import { ContactPage, applicant } from "../support/contact";
-import { inquiry, mockSubmitInquiry, reply } from "../support/network";
+import { inquiry, mockSubmitInquiry, mockVendor, reply } from "../support/network";
 import { messages } from "../support/messages";
 
 const en = messages.en.ContactPage.form;
@@ -121,17 +121,18 @@ test.describe("contact form — client validation", () => {
     expect(await api.fetchCalls()).toBe(before);
   });
 
-  test("careers route only requires name, email and role", async ({ page }) => {
+  test("careers route requires name, email, phone and CV", async ({ page }) => {
     const contact = new ContactPage(page);
     const api = await mockSubmitInquiry(page, reply.payload(inquiry.stored()));
     await contact.goto("?route=careers");
-    await touch(contact, [en.name, en.organisation, en.workEmail, en.country, en.roleInterest]);
+    await touch(contact, [en.name, en.email, en.phone, en.roleInterest]);
 
     await contact.submitButton("careers").click();
 
     await expect(contact.error(en.errors.name)).toBeVisible();
-    await expect(contact.error(en.errors.email)).toBeVisible();
-    await expect(contact.error(en.errors.role)).toBeVisible();
+    await expect(contact.error(en.errors.personalEmail)).toBeVisible();
+    await expect(contact.error(en.errors.phone)).toBeVisible();
+    await expect(contact.error(en.errors.cv)).toBeVisible();
     await expect(contact.error(en.errors.organisation)).toHaveCount(0);
     await expect(contact.error(en.errors.country)).toHaveCount(0);
     await expect(contact.error(en.errors.message)).toHaveCount(0);
@@ -317,6 +318,24 @@ test.describe("contact form — server responses", () => {
   });
 });
 
+test.describe("contact form — shared options", () => {
+  for (const locale of ["en", "ar"] as const) {
+    test(`/${locale}: Managed Branch is offered and sends the accepted service value, with the phone`, async ({ page }) => {
+      const copy = messages[locale].ContactPage.form;
+      const contact = new ContactPage(page, locale);
+      const api = await mockSubmitInquiry(page, reply.payload(inquiry.stored()));
+      await contact.goto();
+      await contact.fillDetails({ ...applicant, country: copy.countries[0] });
+      await contact.field(copy.phoneOptional).fill("24162626");
+      await contact.field(copy.service).selectOption({ label: messages[locale].SolutionsPage.managedBranch.title });
+      await contact.field(copy.fix).fill(serviceMessage);
+      await contact.submitButton("service").click();
+      await expect(contact.successHeading("service")).toBeVisible();
+      expect(api.lastInput()).toMatchObject({ service: "Managed Branch & Retail Services", phone: "24162626" });
+    });
+  }
+});
+
 test.describe("contact form — project inquiry", () => {
   test("sends a project_inquiry with the shared fields", async ({ page }) => {
     const contact = new ContactPage(page);
@@ -362,7 +381,7 @@ test.describe("contact form — vendor route", () => {
     await expect(contact.submitButton("vendor")).toBeEnabled();
     await contact.fillDetails({ ...applicant, country });
     await contact.field(en.vendorCategory).selectOption(en.vendorCategoryOptions[0]);
-    await contact.field(en.message).fill("Company profile and capability statement attached on request.");
+    await contact.field(en.messageOptional).fill("Company profile and capability statement attached on request.");
 
     await contact.submitButton("vendor").click();
 
@@ -373,6 +392,61 @@ test.describe("contact form — vendor route", () => {
     });
   });
 
+  for (const locale of ["en", "ar"] as const) {
+    test(`/${locale}: a company profile goes to REST /vendor as multipart, not to GraphQL`, async ({ page }) => {
+      const copy = messages[locale].ContactPage.form;
+      const contact = new ContactPage(page, locale);
+      const graphql = await mockSubmitInquiry(page, reply.payload(inquiry.stored()));
+      const api = await mockVendor(
+        page,
+        reply.payload(inquiry.fieldErrors([{ field: "companyProfile", message: "File rejected." }])),
+        reply.payload(inquiry.stored()),
+      );
+      await contact.goto("?route=vendor");
+      await contact.fillDetails({ ...applicant, country: copy.countries[0] });
+      await contact.field(copy.phoneOptional).fill("+968 9000 0000");
+      await contact.field(copy.vendorCategory).selectOption(copy.vendorCategoryOptions[0]);
+      const upload = contact.field(copy.companyProfile);
+      await upload.setInputFiles({ name: "logo.png", mimeType: "image/png", buffer: Buffer.from("x") });
+      await expect(contact.error(copy.errors.companyProfileType)).toBeVisible();
+      await upload.setInputFiles({ name: "profile.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4") });
+      await expect(contact.error(copy.errors.companyProfileType)).toHaveCount(0);
+
+      // Server rejection: our copy, never the server's; then a retry succeeds.
+      await contact.submitButton("vendor").click();
+      await expect(contact.error(copy.errors.companyProfile)).toBeVisible();
+      await expect(page.getByText("File rejected.")).toHaveCount(0);
+      await contact.submitButton("vendor").click();
+      await expect(contact.successHeading("vendor")).toBeVisible();
+
+      expect(await graphql.fetchCalls()).toBe(0);
+      expect(api.requests).toHaveLength(2);
+      expect(api.last()?.contentType).toMatch(/^multipart\/form-data; boundary=/);
+      expect(api.last()?.files).toEqual({ companyProfile: "profile.pdf" });
+      expect(api.last()?.fields).toMatchObject({ workEmail: applicant.email, phone: "+968 9000 0000", message: "", website: "" });
+    });
+  }
+
+  for (const locale of ["en", "ar"] as const) {
+    test(`/${locale}: a long file name is cut short and never widens the form on a phone`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      const contact = new ContactPage(page, locale);
+      await contact.goto("?route=vendor");
+      const width = () => contact.form.evaluate((el) => el.getBoundingClientRect().width);
+      const before = await width();
+      await contact.field(contact.copy.form.companyProfile).setInputFiles({
+        name: `${"long-company-profile-name-".repeat(5)}.pdf`,
+        mimeType: "application/pdf",
+        buffer: Buffer.from("x"),
+      });
+      const remove = contact.form.getByRole("button", { name: contact.copy.form.removeFile });
+      await remove.scrollIntoViewIfNeeded();
+      await expect(remove).toBeInViewport({ ratio: 0.95 });
+      expect(await width()).toBe(before);
+      expect(before).toBeLessThan(390);
+    });
+  }
+
   test("a rejected submission keeps the form and its data and shows no confirmation", async ({
     page,
   }) => {
@@ -381,7 +455,7 @@ test.describe("contact form — vendor route", () => {
     await contact.goto("?route=vendor");
     await contact.fillDetails({ ...applicant, country });
     await contact.field(en.vendorCategory).selectOption(en.vendorCategoryOptions[0]);
-    await contact.field(en.message).fill("Company profile and capability statement attached on request.");
+    await contact.field(en.messageOptional).fill("Company profile and capability statement attached on request.");
 
     await contact.submitButton("vendor").click();
 

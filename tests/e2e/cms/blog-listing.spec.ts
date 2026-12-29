@@ -1,7 +1,7 @@
 import { test, expect, waitForHydration } from "../support/fixtures";
 import { INSIGHT_PATH, INSIGHT_TITLES } from "../support/insights";
 import { isCmsRequest, trackRequests } from "../support/cms";
-import { h1Text, rendersElementText } from "../support/html";
+import { rendersElementText } from "../support/html";
 import { dirFor, locales, messages, type Locale } from "../support/messages";
 
 /**
@@ -39,11 +39,8 @@ for (const locale of locales) {
         expect(html).not.toContain(INSIGHT_TITLES[key][locale]);
         expect(html).not.toContain(`href="/${locale}${INSIGHT_PATH[key]}"`);
       }
-      // Not the static posts, not the old /blog/<slug> destinations.
-      for (const post of messages[locale].Blog.posts) {
-        expect(rendersElementText(html, post.title), post.slug).toBe(false);
-        expect(html).not.toContain(`href="/${locale}/blog/${post.slug}"`);
-      }
+      // Not the old /blog/<slug> destinations.
+      expect(html).not.toContain(`href="/${locale}/blog/`);
       expect(html).not.toContain("/ar/ar/");
       expect(rendersElementText(html, page.featuredLabel)).toBe(true);
 
@@ -119,14 +116,3 @@ for (const locale of locales) {
     });
   });
 }
-
-test.describe("existing blog routes are untouched", () => {
-  for (const locale of locales) {
-    test(`/${locale}/blog/<static slug> still renders the static post`, async ({ request }) => {
-      const post = messages[locale].Blog.posts[0];
-      const res = await request.get(`/${locale}/blog/${post.slug}`);
-      expect(res.status()).toBe(200);
-      expect(h1Text(await res.text())).toBe(post.title);
-    });
-  }
-});

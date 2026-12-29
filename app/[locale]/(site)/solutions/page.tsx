@@ -6,7 +6,9 @@ import PartnerCta from "@/components/sections/solutions/partner-cta";
 import Faq from "@/components/sections/solutions/faq";
 import Clients from "@/components/sections/solutions/clients";
 import { getSolutionsMeta, getSolutionsPageData, isManagedBranchId } from "@/lib/solutions";
-import { localeAlternates } from "@/lib/site";
+import JsonLd from "@/components/ui/json-ld";
+import { getSiteUrl, localeAlternates } from "@/lib/site";
+import { faqJsonLd, servicesJsonLd } from "@/lib/structured-data";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [t, locale] = await Promise.all([
@@ -25,10 +27,15 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function SolutionsPage() {
   const locale = await getLocale();
-  const data = await getSolutionsPageData(locale === "ar" ? "ar" : "en");
+  const [data, siteUrl] = await Promise.all([
+    getSolutionsPageData(locale === "ar" ? "ar" : "en"),
+    getSiteUrl(),
+  ]);
 
   return (
     <main className="overflow-x-clip">
+      <JsonLd data={servicesJsonLd({ siteUrl, pageUrl: `${siteUrl}/${locale}/solutions`, services: data.services })} />
+      <JsonLd data={faqJsonLd(data.faq)} />
       <Hero hero={data.hero} services={data.services} managedNumber={data.managedNumber} />
       <Catalogue
         status={data.status}

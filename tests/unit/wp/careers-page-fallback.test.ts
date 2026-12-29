@@ -8,7 +8,7 @@ describe("Careers fallback", () => {
     expect(en.whyJoin.benefits.map((b) => b.title)).toHaveLength(4);
     expect(en.whyJoin.benefits[0].icon?.src).toBe("/assets/careers/learn/1.svg");
     expect(en.traits.items).toHaveLength(6);
-    expect(en.closingCta.primary).toEqual({ label: "Send a general application", href: "/contact" });
+    expect(en.closingCta.primary).toEqual({ label: "Send a general application", href: "/contact?route=careers" });
     expect(careersFallback("ar").hero.description).toMatch(/[؀-ۿ]/);
   });
 

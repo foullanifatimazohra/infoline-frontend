@@ -20,7 +20,7 @@ const TEXT_MAX = 200;
 const TEXTAREA_MAX = 5000;
 
 const inputBase =
-  "w-full rounded-md border bg-white px-4 py-3 text-[14px] leading-5 text-slate-800 placeholder:text-[#90a4ae] outline-none transition-[border-color,box-shadow] duration-200 focus:border-brandblue-400 focus:shadow-[0_0_0_3px_rgba(28,151,212,.14)]";
+  "w-full rounded-md border bg-white px-4 py-3 text-[14px] leading-5 text-slate-800 placeholder:text-[#90a4ae] outline-none transition-[border-color,box-shadow] duration-200 focus:border-brandblue-400 focus:shadow-[0_0_0_3px_rgba(11,180,255,.14)]";
 const inputClass = (invalid: boolean) =>
   `${inputBase} ${invalid ? "border-red-400" : "border-[#e0e0e0] hover:border-slate-300"}`;
 
@@ -326,7 +326,7 @@ export default function Apply() {
                   <button
                     type="submit"
                     disabled={submitting || !cmsReady}
-                    className="group mt-6 inline-flex h-11 items-center gap-2 rounded-lg bg-brandblue-500 px-4 text-[14px] font-medium text-white shadow-[0_8px_24px_-12px_rgba(28,151,212,.9)] transition-[background,box-shadow] duration-300 hover:bg-brandblue-600 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="group mt-6 inline-flex h-11 items-center gap-2 rounded-lg bg-brandblue-500 px-4 text-[14px] font-medium text-black shadow-[0_8px_24px_-12px_rgba(11,180,255,.9)] transition-[background,box-shadow] duration-300 hover:bg-brandblue-400 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {submitting ? t("form.submitting") : t("form.submit")}
                     <ArrowRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" />

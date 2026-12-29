@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { resolveServiceIcon, isKnownMismatchedSectorPhoto, isKnownPlaceholderMedia, isPlaceholderText, knownMismatchedArabicSectorPhoto } from "@/lib/cms-placeholders";
-import { HOME_SERVICE_ORDER, APPROVED_SERVICE_ORDER, inApprovedOrderWhenUnset } from "@/lib/solutions";
+import { APPROVED_SERVICE_ORDER, inApprovedOrderWhenUnset } from "@/lib/solutions";
 import { sectorPhoto, withSectorFallback, withoutKnownMismatchedSectorPhotos } from "@/lib/industries";
 import type { Solution } from "@/lib/wp/types";
 
@@ -24,7 +24,7 @@ describe("isKnownPlaceholderMedia", () => {
   ])("%s is a real photo", (src) => expect(isKnownPlaceholderMedia(src)).toBe(false));
 });
 
-describe("service order per page (Figma)", () => {
+describe("approved service order (Home and Solutions)", () => {
   const rec = (slug: string): Solution => ({
     title: slug, uri: `/solutions/${slug}/`, icon: null, image: null, pillarLabel: null, family: null,
     headline: null, summary: null, menuOrder: null, problemStatement: null, services: [], cta: { label: null, url: null },
@@ -32,11 +32,8 @@ describe("service order per page (Figma)", () => {
   const live = ["hr-outsourcing", "technology-services", "workforce-management", "cx-operations"].map(rec);
   const slugs = (items: Solution[]) => items.map((i) => i.uri.split("/")[2]);
 
-  it("Solutions: WFM before Technology before HR", () => {
+  it("WFM before Technology before HR", () => {
     expect(slugs(inApprovedOrderWhenUnset(live, APPROVED_SERVICE_ORDER))).toEqual(["cx-operations", "workforce-management", "technology-services", "hr-outsourcing"]);
-  });
-  it("Home: Technology before HR before WFM", () => {
-    expect(slugs(inApprovedOrderWhenUnset(live, HOME_SERVICE_ORDER))).toEqual(["cx-operations", "technology-services", "hr-outsourcing", "workforce-management"]);
   });
 });
 

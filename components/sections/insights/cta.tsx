@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import Button from "@/components/ui/button";
 import { Reveal } from "@/components/ui/motion";
 import BandVideoBackdrop from "@/components/ui/band-video-backdrop";
+import { isRoutableInternalPath } from "@/lib/routes";
 
 /**
  * Closing CTA — same ink banner pattern as the other pages ("Want the detail
@@ -32,15 +33,17 @@ export default function Cta() {
               </p>
             </div>
             <div className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center">
-              <Button
-                href={t("cta.button.href")}
-                size="md"
-                variant="primary"
-                icon={ArrowRight}
-                iconPosition="right"
-              >
-                {t("cta.button.label")}
-              </Button>
+              {isRoutableInternalPath(t("cta.button.href")) && (
+                <Button
+                  href={t("cta.button.href")}
+                  size="md"
+                  variant="primary"
+                  icon={ArrowRight}
+                  iconPosition="right"
+                >
+                  {t("cta.button.label")}
+                </Button>
+              )}
               <Button
                 href={t("cta.secondaryButton.href")}
                 size="md"

@@ -53,8 +53,8 @@ describe("translation parity (en/ar)", () => {
   });
 
   // Fallback strings with Figma English but no previously accepted Arabic (Figma
-  // has no Arabic frames; client documents are not a permitted source, PM
-  // direction 2026-12-01). They stay empty, so the element is omitted in Arabic,
+  // has no Arabic frames, and the client's approved files do not cover them
+  // either). They stay empty, so the element is omitted in Arabic,
   // instead of an invented translation. Tracked in
   // docs/qa/full-website-figma-parity.md; remove an entry once its Arabic exists.
   const SERVICES = [
@@ -76,10 +76,7 @@ describe("translation parity (en/ar)", () => {
     "IndustriesPage.fallback.cta.label",
     ...SERVICES.flatMap((s) => ["headline", "summary", "ctaLabel"].map((f) => `SolutionsPage.fallback.services.${s}.${f}`)),
     "SolutionsPage.fallback.partnerCta.secondaryLabel",
-    "AboutPage.fallback.closingCta.description",
-    "AboutPage.fallback.closingCta.secondaryLabel",
     "HomeV1.fallback.partners.description",
-    ...SERVICES.map((s) => `HomeV1.fallback.capabilities.${s}`),
   ];
   // Structural, not a gap: the accepted Arabic headlines keep a lead + accent
   // split where the Figma English headline is one line.

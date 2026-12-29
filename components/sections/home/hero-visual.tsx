@@ -210,7 +210,7 @@ function FloatingCard({
           aria-hidden
           width={card.w}
           height={card.h}
-          className="h-auto w-[clamp(48px,10vw,220px)] drop-shadow-[0_18px_40px_rgba(28,151,212,0.28)]"
+          className="h-auto w-[clamp(48px,10vw,220px)] drop-shadow-[0_18px_40px_rgba(11,180,255,0.28)]"
         />
       </motion.div>
     </motion.div>

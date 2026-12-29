@@ -41,7 +41,7 @@ describe.each([
 
   it("accents only the key word with the brand-blue token", () => {
     const { container } = view();
-    const accented = container.querySelectorAll("h2 > span.text-brandblue-500");
+    const accented = container.querySelectorAll("h2 > span.text-brandblue-600");
     expect(accented).toHaveLength(1);
     expect(accented[0].textContent?.trim()).toBe(accent);
   });

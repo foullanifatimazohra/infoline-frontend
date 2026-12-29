@@ -16,7 +16,7 @@ const intents: Record<string, (url: string, title: string) => string> = {
 };
 
 const buttonClass =
-  "flex size-8 items-center justify-center rounded-full bg-white text-slate-500 transition-colors duration-300 hover:bg-brandblue-500 hover:text-white focus-visible:outline-2 focus-visible:outline-brandblue-500";
+  "flex size-8 items-center justify-center rounded-full bg-white text-slate-500 transition-colors duration-300 hover:bg-brandblue-500 hover:text-black focus-visible:outline-2 focus-visible:outline-brandblue-500";
 
 /**
  * Share row from the article design: copy-link plus Facebook / X / LinkedIn.
@@ -61,7 +61,7 @@ export default function ShareLinks({
           className={buttonClass}
         >
           {copied ? (
-            <Check className="size-5 text-brandblue-500" />
+            <Check className="size-5 text-brandblue-600" />
           ) : (
             <LinkIcon className="size-5" />
           )}

@@ -90,7 +90,7 @@ function StackCard({
         style={enabled ? { x, rotate, willChange: "transform" } : undefined}
         className={`flex min-h-[210px] flex-col gap-6 rounded-[20px] px-6 pt-5 pb-8 text-start ${
           brand
-            ? "bg-brandblue-500 text-white"
+            ? "bg-brandblue-500 text-black"
             : "bg-[#d7eaf4] text-brandblue-600"
         }`}
       >

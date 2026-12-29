@@ -1,4 +1,5 @@
 import { MENU_LABELS } from "../../support/cms-stub/fixtures.mjs";
+import { CASE_STUDIES_VISIBLE } from "../../../lib/routes";
 import type { Locale } from "./messages";
 
 /**
@@ -6,7 +7,10 @@ import type { Locale } from "./messages";
  * Menu copy is CMS content now, so e2e assertions read it from the stub fixtures
  * instead of the locale files.
  */
-export const headerLabels = (locale: Locale): string[] => MENU_LABELS[locale].header;
+/** The stub still serves the Case Studies items; the site drops them while the page is hidden. */
+const HIDDEN = CASE_STUDIES_VISIBLE ? [] : ["Case Studies", "Case studies", "دراسات الحالة"];
+const shown = (labels: string[]) => labels.filter((l) => !HIDDEN.includes(l));
+export const headerLabels = (locale: Locale): string[] => shown(MENU_LABELS[locale].header);
 /**
  * Footer column titles as the site DISPLAYS them: the stub mirrors the live CMS,
  * whose last column is still "Get in Touch", and the footer shows the Figma wording
@@ -18,6 +22,6 @@ const DISPLAYED_LINK: Record<string, string> = { "Partnership inquiry": "Partner
 export const footerGroups = (locale: Locale): { title: string; links: string[] }[] =>
   (MENU_LABELS[locale].groups as [string, string[]][]).map(([title, links]) => ({
     title: DISPLAYED_TITLE[title] ?? title,
-    links: title === "Get in Touch" ? links.map((l) => DISPLAYED_LINK[l] ?? l) : links,
+    links: title === "Get in Touch" ? links.map((l) => DISPLAYED_LINK[l] ?? l) : shown(links),
   }));
 export const legalLabels = (locale: Locale): string[] => MENU_LABELS[locale].legal;

@@ -61,8 +61,8 @@ export default function Cta() {
           </video>
         )}
       </motion.div>
-      {/* Brand-blue tint (Figma: #1C97D4 at 16%) */}
-      <div aria-hidden className="absolute inset-0 -z-10 bg-[#1c97d4]/16" />
+      {/* Brand-blue tint (Figma: #0BB4FF at 16%) */}
+      <div aria-hidden className="absolute inset-0 -z-10 bg-[#0bb4ff]/16" />
       {/* Melt to black towards the footer (Figma: transparent → #000, top to bottom) */}
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-transparent to-black" />
 
@@ -84,7 +84,7 @@ export default function Cta() {
           <PillButton
             href={t("cta.href")}
             iconClassName="size-6"
-            className="w-[243px] rounded-[8px]! px-5 text-[18px] shadow-[0_8px_24px_-12px_rgba(28,151,212,0.5)] sm:text-[18px]"
+            className="w-[243px] rounded-[8px]! px-5 text-[18px] shadow-[0_8px_24px_-12px_rgba(11,180,255,0.5)] sm:text-[18px]"
           >
             {t("cta.label")}
           </PillButton>

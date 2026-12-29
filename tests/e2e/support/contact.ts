@@ -62,7 +62,7 @@ export class ContactPage {
 
   submitButton(route: RouteId) {
     const f = this.copy.form;
-    const label = { service: f.sendService, project: f.sendProject, vendor: f.sendProject, careers: f.sendCareers }[route];
+    const label = { service: f.sendService, project: f.sendProject, vendor: f.sendVendor, careers: f.sendCareers }[route];
     return this.form.getByRole("button", { name: label, exact: true });
   }
 
@@ -78,6 +78,11 @@ export class ContactPage {
   successHeading(route: RouteId) {
     const title = (this.copy.success.title as Record<string, string>)[route];
     return this.page.locator("#enquiry h3", { hasText: title });
+  }
+
+  /** The careers route asks for a personal email under its own label. */
+  get personalEmail() {
+    return this.field(this.copy.form.email);
   }
 
   async fillDetails(values: { name: string; organisation?: string; email: string; country?: string }) {

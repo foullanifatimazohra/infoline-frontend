@@ -5,9 +5,10 @@ import {
   sectorFigmaIcon,
   sectorPhoto,
   toSectors,
+  withFigmaSectorTitle,
   withoutKnownMismatchedSectorPhotos,
 } from "@/lib/industries";
-import { HOME_SERVICE_ORDER, MANAGED_BRANCH_SLUG, baseSlug, isManagedBranchId, toServices } from "@/lib/solutions";
+import { MANAGED_BRANCH_SLUG, baseSlug, isManagedBranchId, toServices } from "@/lib/solutions";
 import { isPreviewContentAllowed } from "@/lib/preview-content";
 import enMessages from "@/locales/en.json";
 import arMessages from "@/locales/ar.json";
@@ -103,7 +104,7 @@ export async function getHomeCapabilities(
 ): Promise<HomeList<HomeCapability>> {
   try {
     const items = withManagedBranchCapability(
-      toServices((await deps.solutions(locale)).items, undefined, HOME_SERVICE_ORDER).map((s) => ({
+      toServices((await deps.solutions(locale)).items).map((s) => ({
         id: s.id,
         title: s.title,
         description: s.summary ?? (CAPABILITY_PROMISES[locale][baseSlug(s.id)] || null),
@@ -123,7 +124,7 @@ export async function getHomeIndustries(
   deps: { industries: typeof getIndustries } = { industries: getIndustries },
 ): Promise<HomeList<HomeIndustry>> {
   try {
-    const items = withoutKnownMismatchedSectorPhotos(toSectors((await deps.industries(locale)).items)).map((s) => {
+    const items = withoutKnownMismatchedSectorPhotos(toSectors((await deps.industries(locale)).items)).map(withFigmaSectorTitle).map((s) => {
       const image = s.image?.src ?? sectorPhoto(s.id)?.src ?? null;
       return {
         id: s.id,

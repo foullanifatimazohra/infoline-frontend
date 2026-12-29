@@ -49,7 +49,10 @@ describe("root generateMetadata", () => {
     expect(m.robots).toEqual({ index: true, follow: true });
     expect(String(m.metadataBase)).toBe("https://example.test/");
     expect(m.openGraph).toMatchObject({ siteName: "Infoline", type: "website", locale: "en_US" });
-    expect(m.twitter).toMatchObject({ card: "summary_large_image", title: "T:title" });
+    expect(m.twitter).toEqual({ card: "summary_large_image" });
+    // Left out on purpose: Next then fills them from each page's own title and description.
+    expect(m.openGraph).not.toHaveProperty("title");
+    expect(m.openGraph).not.toHaveProperty("description");
   });
 
   it("keeps locale behaviour and canonical/hreflang for Arabic", async () => {

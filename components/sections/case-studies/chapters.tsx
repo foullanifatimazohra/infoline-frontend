@@ -67,7 +67,7 @@ export default function Chapters({
                     className="text-[72px] font-bold leading-[1.2] text-lightblue-300 [direction:ltr] lg:text-[100px]"
                     blur={false}
                   >
-                    {c.number}.
+                    {c.number}
                   </StaggerItem>
 
                   <StaggerItem className="mt-2">
@@ -215,10 +215,10 @@ export default function Chapters({
                               <div className="flex items-baseline gap-2">
                                 <CountUp
                                   value={r.value}
-                                  className="w-fit text-[40px] font-extrabold leading-[1.17] text-brandblue-500 rtl:font-bold [direction:ltr] lg:text-[48px] lg:leading-14"
+                                  className="w-fit text-[40px] font-extrabold leading-[1.17] text-brandblue-600 rtl:font-bold [direction:ltr] lg:text-[48px] lg:leading-14"
                                 />
                                 {r.unit ? (
-                                  <span className="text-[14px] leading-5 font-bold text-brandblue-500">
+                                  <span className="text-[14px] leading-5 font-bold text-brandblue-600">
                                     {r.unit}
                                   </span>
                                 ) : null}

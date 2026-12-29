@@ -91,6 +91,8 @@ export async function submitInquiry(
     message?: string;
     website?: string;
     turnstileToken?: string;
+    /** Optional on every GraphQL form (Forms API v1.4.0). */
+    phone?: string;
   },
   { signal }: { signal?: AbortSignal } = {},
 ): Promise<SubmitInquiryResult> {
@@ -141,32 +143,48 @@ export function classifyInquiryResult(result: SubmitInquiryResult) {
   return "general_error" as const;
 }
 
-/** REST path of the job application endpoint, on the CMS origin. */
+/** REST endpoints that carry a file, on the CMS origin. */
 const APPLY_PATH = "/wp-json/infoline/v1/apply";
+const VENDOR_PATH = "/wp-json/infoline/v1/vendor";
 
 /**
- * Submit a job application (multipart, with the CV file) to REST /apply.
- * The caller builds the FormData (name, email, phone, position, message, cv,
- * website, turnstileToken). Content-Type is left unset so the browser adds the
+ * Job application with the CV. The caller builds the FormData (name, email,
+ * phone, position, message, cv, website, turnstileToken).
+ */
+export function submitApplication(body: FormData, options?: { signal?: AbortSignal }): Promise<SubmitInquiryResult> {
+  return postMultipart(APPLY_PATH, body, options);
+}
+
+/**
+ * Vendor registration with a company profile (`companyProfile`). The text fields
+ * keep their `submitInquiry` names; without a file, use submitInquiry instead.
+ */
+export function submitVendorRegistration(body: FormData, options?: { signal?: AbortSignal }): Promise<SubmitInquiryResult> {
+  return postMultipart(VENDOR_PATH, body, options);
+}
+
+/**
+ * Content-Type is left unset so the browser adds the
  * multipart boundary. The endpoint answers 200 on success and 422 on
  * rejection with the same payload shape as GraphQL, so both are parsed;
  * anything else (network failure, other status, non-JSON) throws.
  */
-export async function submitApplication(
+async function postMultipart(
+  path: string,
   body: FormData,
   { signal }: { signal?: AbortSignal } = {},
 ): Promise<SubmitInquiryResult> {
   assertSubmissionsEnabled();
-  const url = new URL(APPLY_PATH, new URL(requireCmsEndpoint()).origin);
+  const url = new URL(path, new URL(requireCmsEndpoint()).origin);
   const res = await fetch(url, { method: "POST", body, signal });
 
   if (!res.ok && res.status !== 422) {
-    throw new Error(`Application request failed: HTTP ${res.status}`);
+    throw new Error(`Upload request failed: HTTP ${res.status}`);
   }
 
   const payload = (await res.json()) as Partial<SubmitInquiryResult> | null;
   if (!payload || typeof payload.success !== "boolean") {
-    throw new Error("Application API returned no payload");
+    throw new Error("Upload API returned no payload");
   }
 
   return {

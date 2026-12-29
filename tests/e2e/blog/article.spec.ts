@@ -1,10 +1,10 @@
 import { test, expect, waitForHydration } from "../support/fixtures";
-import { dirFor, locales, messages } from "../support/messages";
+import { locales, messages } from "../support/messages";
 
 /**
  * Blog article page (/[locale]/blog/[slug]) after the Figma redesign: header
  * with share controls, the story card, related-article links and horizontal
- * overflow, for a static locale post and a CMS post (shared local stub).
+ * overflow, for a CMS post (shared local stub). The locale files ship no posts.
  *
  * SEO, hydration and soft-404 contracts are covered in cms/blog-detail.spec.ts;
  * this file covers presentation and the share controls only. Nothing is sent
@@ -19,59 +19,10 @@ const VIEWPORTS = [
 
 for (const locale of locales) {
   const single = messages[locale].Blog.page.single;
-  const [post, second, third] = messages[locale].Blog.posts;
+  const slug = CMS_SLUG[locale];
   const socials = messages[locale].Footer.socials as { label: string; network: string }[];
 
   test.describe(`/${locale}/blog/[slug] article`, () => {
-    test("static post: header, share controls, story card and related links", async ({ page }) => {
-      await page.goto(`/${locale}/blog/${post.slug}`);
-      await waitForHydration(page);
-
-      await expect(page.locator("html")).toHaveAttribute("dir", dirFor(locale));
-      await expect(page.locator("main h1")).toHaveText(post.title);
-      await expect(page.locator("main aside")).toHaveCount(0);
-      await expect(page.getByRole("link", { name: single.backLabel })).toHaveAttribute(
-        "href",
-        `/${locale}/blog`,
-      );
-
-      // Share controls: copy link + the three footer networks, each labelled.
-      const share = page.getByRole("list", { name: single.shareLabel });
-      await expect(share.getByRole("button")).toHaveCount(4);
-      await expect(share.getByRole("button", { name: `${single.shareLabel} — link`, exact: true })).toBeVisible();
-      for (const network of ["facebook", "x", "linkedin"]) {
-        const label = socials.find((s) => s.network === network)!.label;
-        await expect(
-          share.getByRole("button", { name: `${single.shareLabel} — ${label}` }),
-        ).toBeVisible();
-      }
-
-      // Story card: lead paragraph plus the remaining body paragraphs.
-      await expect(page.getByText(post.body[0], { exact: true })).toBeVisible();
-      for (const paragraph of post.body.slice(1)) {
-        await expect(page.getByText(paragraph, { exact: true })).toBeAttached();
-      }
-
-      // Related articles link to the next posts in this locale.
-      for (const next of [second, third]) {
-        await expect(page.locator(`main a[href="/${locale}/blog/${next.slug}"]`).first()).toBeAttached();
-      }
-
-      // Reading time: same 200 wpm calculation as the Insights cards, from the body.
-      const words = post.body.join(" ").split(/s+/).filter(Boolean).length;
-      const minutes = new Intl.NumberFormat(locale, { style: "unit", unit: "minute", unitDisplay: "short" }).format(
-        Math.max(1, Math.ceil(words / 200)),
-      );
-      await expect(page.locator("main section").first()).toContainText(minutes);
-
-      // Related row: up to three distinct other posts (the shipped locale has four).
-      const hrefs = await page
-        .locator(`main a[href^="/${locale}/blog/"]`)
-        .evaluateAll((links) => links.map((l) => l.getAttribute("href")));
-      const related = new Set(hrefs.filter((h) => h !== `/${locale}/blog` && h !== `/${locale}/blog/${post.slug}`));
-      expect(related.size).toBe(3);
-    });
-
     test("CMS post: header, share controls and body render through the local stub", async ({ page }) => {
       await page.goto(`/${locale}/blog/${CMS_SLUG[locale]}`);
       await waitForHydration(page);
@@ -83,16 +34,14 @@ for (const locale of locales) {
     });
 
     for (const vp of VIEWPORTS) {
-      test(`no horizontal overflow on ${vp.name} (static and CMS posts)`, async ({ page }) => {
+      test(`no horizontal overflow on ${vp.name} `, async ({ page }) => {
         await page.setViewportSize({ width: vp.width, height: vp.height });
-        for (const slug of [post.slug, CMS_SLUG[locale]]) {
-          await page.goto(`/${locale}/blog/${slug}`);
-          await waitForHydration(page);
-          const overflow = await page.evaluate(
-            () => document.documentElement.scrollWidth - window.innerWidth,
-          );
-          expect(overflow, `${slug} overflows horizontally`).toBeLessThanOrEqual(0);
-        }
+        await page.goto(`/${locale}/blog/${slug}`);
+        await waitForHydration(page);
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - window.innerWidth,
+        );
+        expect(overflow, `${slug} overflows horizontally`).toBeLessThanOrEqual(0);
       });
     }
 
@@ -104,7 +53,7 @@ for (const locale of locales) {
           return null;
         }) as typeof window.open;
       });
-      await page.goto(`/${locale}/blog/${post.slug}`);
+      await page.goto(`/${locale}/blog/${slug}`);
       await waitForHydration(page);
 
       const pageUrl = page.url();
@@ -129,7 +78,7 @@ for (const locale of locales) {
         () => (window as unknown as { __opened: string[][] }).__opened.at(-1)?.[0],
       );
       expect(x).toContain("https://twitter.com/intent/tweet?url=" + encodeURIComponent(pageUrl));
-      expect(x).toContain(encodeURIComponent(post.title));
+      expect(x).toContain(encodeURIComponent((await page.locator("main h1").textContent())!.trim()));
     });
   });
 }
@@ -141,8 +90,7 @@ test("copy-link button writes the article URL to the clipboard and confirms with
 }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: new URL(baseURL!).origin });
   const single = messages.en.Blog.page.single;
-  const post = messages.en.Blog.posts[0];
-  await page.goto(`/en/blog/${post.slug}`);
+  await page.goto(`/en/blog/${CMS_SLUG.en}`);
   await waitForHydration(page);
 
   const copy = page.getByRole("button", { name: `${single.shareLabel} — link`, exact: true });

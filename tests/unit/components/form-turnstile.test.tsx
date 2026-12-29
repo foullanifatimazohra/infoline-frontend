@@ -57,7 +57,7 @@ function fill(locale: "en" | "ar") {
   set(f.organisation, "Test Org");
   set(f.workEmail, "test@example.com");
   set(f.vendorCategory, f.vendorCategoryOptions[1]);
-  set(f.message, "Our company profile and capability.");
+  set(f.messageOptional, "Our company profile and capability.");
 }
 const flush = () => act(async () => {});
 

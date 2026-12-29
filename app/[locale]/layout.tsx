@@ -12,6 +12,9 @@ import { LocaleTargetsProvider } from "@/components/layout/header/locale-targets
 import { getSiteSettingsSafe } from "@/lib/site-settings";
 import { loadNavigation } from "@/lib/navigation";
 import { getDefaultSocialImageSafe } from "@/lib/social-image";
+import { resolveContact } from "@/lib/contact-details";
+import { organizationJsonLd } from "@/lib/structured-data";
+import JsonLd from "@/components/ui/json-ld";
 import { SITE_NAME, getSiteUrl, localeAlternates } from "@/lib/site";
 // Approved English face (Figma handoff): Avenir, from the supplied TTFs.
 // Avenir Black sits above Heavy, so Black carries the higher number. Designer
@@ -67,9 +70,8 @@ export async function generateMetadata(): Promise<Metadata> {
       apple: { url: "/apple-touch-icon.png", sizes: "180x180" },
     },
     manifest: "/site.webmanifest",
+    // No title/description here: Next fills them from each page's own metadata.
     openGraph: {
-      title,
-      description,
       siteName: SITE_NAME,
       type: "website",
       locale: locale === "ar" ? "ar_OM" : "en_US",
@@ -79,8 +81,6 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     twitter: {
       card: "summary_large_image",
-      title,
-      description,
       ...(socialImage ? { images: [socialImage] } : {}),
     },
   };
@@ -90,10 +90,13 @@ export default async function RootLayout({
   children,
 }: LayoutProps<"/[locale]">) {
   const locale = await getLocale();
-  const [siteSettings, navigation] = await Promise.all([
+  const [siteSettings, navigation, siteUrl, office] = await Promise.all([
     getSiteSettingsSafe(locale === "ar" ? "ar" : "en"),
     loadNavigation(locale === "ar" ? "ar" : "en"),
+    getSiteUrl(),
+    getTranslations("ContactPage.sidebar.office"),
   ]);
+  const contact = resolveContact(siteSettings, { email: office("emailValue"), phone: office("telValue") });
   return (
     <html
       lang={locale}
@@ -101,6 +104,15 @@ export default async function RootLayout({
       dir={locale === "ar" ? "rtl" : "ltr"}
     >
       <body className={locale === "ar" ? "font-arabic" : "font-latin"}>
+        <JsonLd
+          data={organizationJsonLd({
+            siteUrl,
+            legalName: siteSettings?.legalName,
+            ...contact,
+            address: office("address"),
+            socialUrls: (siteSettings?.socialLinks ?? []).map((s) => s.url),
+          })}
+        />
         <NextIntlClientProvider>
           <HeaderThemeProvider>
             <LocaleTargetsProvider>

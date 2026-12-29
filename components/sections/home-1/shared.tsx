@@ -14,8 +14,8 @@ import { Link } from "@/i18n/navigation";
 type EyebrowTone = "light" | "dark";
 
 const eyebrowTones: Record<EyebrowTone, string> = {
-  // Canonical light chip (Figma: #fff fill, 1px #eee border, text #1c97d4).
-  light: "border border-[#eee] bg-white text-brandblue-500",
+  // Canonical light chip (Figma: #fff fill, 1px #eee border, text darkened to brandblue-600 for contrast).
+  light: "border border-[#eee] bg-white text-brandblue-600",
   // Frosted chip on dark sections (Figma: #fff @ 20%, text #74c0e7).
   dark: "bg-white/20 text-brandblue-300 backdrop-blur-md",
 };
@@ -54,7 +54,7 @@ type ButtonVariant = "primary" | "soft" | "outline" | "ghostDark";
 
 const buttonVariants: Record<ButtonVariant, string> = {
   primary:
-    "bg-brandblue-500 text-white shadow-[0_8px_24px_-12px_rgba(28,151,212,.9)] hover:bg-brandblue-600 hover:shadow-[0_16px_34px_-14px_rgba(28,151,212,1)]",
+    "bg-brandblue-500 text-black shadow-[0_8px_24px_-12px_rgba(11,180,255,.9)] hover:bg-brandblue-400 hover:shadow-[0_16px_34px_-14px_rgba(11,180,255,1)]",
   soft: "bg-brandblue-50 text-brandblue-600 hover:bg-white",
   outline:
     "border border-[#cfd8dc] bg-white text-slate-800 hover:border-brandblue-300 hover:text-brandblue-600",

@@ -7,7 +7,7 @@ vi.mock("next-intl/server", () => ({ getLocale: vi.fn(async () => currentLocale)
 vi.mock("next/headers", () => ({ headers: vi.fn(async () => new Headers({ host: "example.test" })) }));
 vi.mock("next/navigation", () => ({ notFound: vi.fn() }));
 vi.mock("@/components/sections/legal/legal-page", () => ({ default: () => null }));
-vi.mock("@/lib/legal-pages", () => ({ loadLegalPage: legal }));
+vi.mock("@/lib/legal-pages", async (original) => ({ ...(await original<typeof import("@/lib/legal-pages")>()), loadLegalPage: legal }));
 
 describe("sitemap", () => {
   it("lists both legal pages with EN/AR alternates, and keeps existing routes", async () => {

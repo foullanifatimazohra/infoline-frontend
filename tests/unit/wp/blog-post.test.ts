@@ -5,7 +5,6 @@ import { WpRequestError, wpFetch } from "@/lib/wp/client";
 import { wpKeys } from "@/lib/wp/keys";
 import { POST_BY_SLUG } from "@/lib/wp/queries";
 import type { prefetchPost } from "@/lib/wp/server";
-import en from "@/locales/en.json";
 import { startCmsStub } from "../../support/cms-stub/harness";
 
 /**
@@ -15,7 +14,10 @@ import { startCmsStub } from "../../support/cms-stub/harness";
  */
 
 const stub = startCmsStub();
-const statics = en.Blog.posts as BlogPost[];
+// The locale files ship no posts any more; the static-first lookup itself is still covered.
+const statics: BlogPost[] = [
+  { slug: "static-post", category: "Articles", title: "Static", excerpt: "E", date: "2026-01-01", dateLabel: "1 Jan 2026", image: "/x.png", body: ["Body"] } as BlogPost,
+];
 const SLUG = { en: "seasonal-peak", ar: "seasonal-peak-ar" };
 const ops = () => stub.graphqlRequests().map((r) => [r.operation, r.variables?.id]);
 

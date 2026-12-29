@@ -7,18 +7,20 @@ import { setMotionPreference } from "../support/motion";
  * The shared closing CTA ("Start with the outcome you need") belongs on the
  * regular site pages, once, directly above the footer — and on no error state.
  */
+/** Blog detail pages come from the CMS stub; each language has its own slug. */
+const CMS_POST = "/blog/seasonal-peak";
+const CMS_SLUG_PATH = { en: CMS_POST, ar: `${CMS_POST}-ar` };
 const SITE_ROUTES = [
   "",
   "/about",
   "/solutions",
   "/solutions/managed-branch-retail",
   "/industries",
-  "/case-studies",
   "/insights",
   "/careers",
   "/contact",
   "/blog",
-  `/blog/${messages.en.Blog.posts[0].slug}`,
+  CMS_POST,
 ];
 
 // Unknown URL (catch-all) and an unknown blog slug (inline soft 404).
@@ -35,7 +37,7 @@ for (const locale of locales) {
   test.describe(`shared CTA (${locale})`, () => {
     for (const path of SITE_ROUTES) {
       test(`${path || "/"}: exactly one CTA, directly above the footer`, async ({ page }) => {
-        await page.goto(`/${locale}${path}`);
+        await page.goto(`/${locale}${path === CMS_POST ? CMS_SLUG_PATH[locale] : path}`);
         await waitForHydration(page);
         await expect(page.locator("html")).toHaveAttribute("dir", dirFor(locale));
 

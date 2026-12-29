@@ -3,8 +3,8 @@
  * heading is one plain string with no accent field (Backend dependency), so the
  * accent is applied by an EXACT match on the approved heading text:
  *
- * - Who we are, Figma 636:23186: "Infoline," (comma included) in #1c97d4.
- * - Quality credentials, Figma 636:23201: "ISO 9001:2015" and "COPC-certified" in #1c97d4.
+ * - Who we are, Figma 636:23186: "Infoline," (comma included) in the brand blue.
+ * - Quality credentials, Figma 636:23201: "ISO 9001:2015" and "COPC-certified" in the brand blue.
  *
  * Any other heading (a later CMS edit, even one character different, or another
  * language) renders as plain text, so valid CMS updates are never re-coloured and
@@ -13,8 +13,8 @@
  */
 export type AccentSegment = { text: string; className?: string };
 
-/** `text-brandblue-500` is #1c97d4, Figma `content/brand/default`. */
-export const HEADING_ACCENT_CLASS = "text-brandblue-500";
+/** The darker brand blue: the client's primary #0BB4FF is only 2.34:1 on white (review item 38). */
+export const HEADING_ACCENT_CLASS = "text-brandblue-600";
 
 const APPROVED: { heading: string; parts: { text: string; accent: boolean }[] }[] = [
   {

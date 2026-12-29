@@ -56,7 +56,6 @@ for (const locale of locales) {
       // Never another language, never the static items.
       const other: Locale = locale === "en" ? "ar" : "en";
       for (const key of SHOWN) expect(cards).not.toContain(INSIGHT_TITLES[key][other]);
-      for (const item of messages[locale].Insights.items) expect(cards).not.toContain(item.title);
       // Everything else on the page is still the locale copy.
       expect(rendersElementText(html, sectionOf(locale))).toBe(true);
 

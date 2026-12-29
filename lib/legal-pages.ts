@@ -64,3 +64,17 @@ export async function loadLegalPage(slug: LegalSlug, locale: "en" | "ar"): Promi
   );
   return selectLegalPage(data.page, locale);
 }
+
+/** Meta description: the opening words of the page's own CMS text, cut at a word. Pure. */
+export function legalDescription(html: string, max = 160): string {
+  const paragraph = /<p[^>]*>([\s\S]*?)<\/p>/.exec(html)?.[1] ?? html;
+  const text = paragraph
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&#0?39;|&#8217;|&rsquo;/g, "’")
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, "&")
+    .replace(/\s+/g, " ")
+    .trim();
+  return text.length <= max ? text : `${text.slice(0, max).replace(/\s+\S*$/, "")}…`;
+}

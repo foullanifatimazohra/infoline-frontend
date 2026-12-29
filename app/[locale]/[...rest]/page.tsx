@@ -1,6 +1,4 @@
-import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
-import ThemedNotFound from "@/components/sections/not-found";
+import ThemedNotFound, { notFoundMetadata } from "@/components/sections/not-found";
 
 /**
  * Catch-all for unmatched URLs inside a locale. Renders the 404 design
@@ -9,17 +7,10 @@ import ThemedNotFound from "@/components/sections/not-found";
  *
  * Deliberately NOT calling notFound() here: not-found boundaries inside
  * dynamic segments stream no visible HTML in Next 16 (they render client-side
- * only), which is exactly the blank page this route exists to avoid. A 200
- * response for unknown paths is accepted per design ("no 404 page"); the page
- * is marked noindex so search engines don't index soft-404s.
+ * only), which is exactly the blank page this route exists to avoid. The 404
+ * status is set in `proxy.ts`; the page is also marked noindex.
  */
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("ErrorPages.404");
-  return {
-    title: `${t("meta")} — Infoline`,
-    robots: { index: false, follow: true },
-  };
-}
+export const generateMetadata = notFoundMetadata;
 
 export default function CatchAllPage() {
   return <ThemedNotFound />;

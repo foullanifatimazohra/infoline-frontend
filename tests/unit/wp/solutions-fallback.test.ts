@@ -36,8 +36,13 @@ describe("service order", () => {
     expect(toServices(LIVE)[0].number).toBe("01");
   });
 
-  it("keeps the CMS order as soon as one record has a menuOrder", () => {
-    const ordered = LIVE.map((r, i) => ({ ...r, menuOrder: i === 0 ? 5 : null }));
+  it("keeps the approved order while any record has no menuOrder (one numbered record is not an order)", () => {
+    const partial = LIVE.map((r, i) => ({ ...r, menuOrder: i === 0 ? 5 : null }));
+    expect(toServices(partial).map((s) => s.id)[0]).toBe("cx-operations");
+  });
+
+  it("keeps the CMS order once every record has a menuOrder", () => {
+    const ordered = LIVE.map((r, i) => ({ ...r, menuOrder: i + 1 }));
     expect(toServices(ordered).map((s) => s.id)[0]).toBe("hr-outsourcing");
   });
 

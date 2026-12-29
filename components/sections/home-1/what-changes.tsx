@@ -69,7 +69,7 @@ export default function WhatChanges() {
 const headIcon: Record<Variant, ReactNode> = {
   // Figma 636:22832 (ProhibitInset, 32px) and 636:22894 (business analytics, 28px), exported as-is.
   without: <Image src="/assets/home-1/changes/icon-without.svg" alt="" width={32} height={32} aria-hidden className="size-8" />,
-  with: <Gem className="size-5.5 text-brandblue-500" strokeWidth={1.8} />,
+  with: <Gem className="size-5.5 text-brandblue-600" strokeWidth={1.8} />,
   impact: <Image src="/assets/home-1/changes/icon-impact.svg" alt="" width={28} height={28} aria-hidden className="size-7" />,
 };
 
@@ -90,7 +90,7 @@ function Column({
     <div
       className={`flex h-full flex-col rounded-2xl p-6 transition-transform duration-500 sm:p-10 lg:h-auto ${columnTracks} ${
         featured
-          ? "bg-gradient-to-b from-[#98d4eb] to-white to-78% shadow-[0_30px_60px_-34px_rgba(28,151,212,0.55)] lg:-my-1 lg:hover:-translate-y-1"
+          ? "bg-gradient-to-b from-[#98d4eb] to-white to-78% shadow-[0_30px_60px_-34px_rgba(11,180,255,0.55)] lg:-my-1 lg:hover:-translate-y-1"
           : ""
       }`}
     >
@@ -132,7 +132,7 @@ function Mark({ variant }: { variant: Variant }) {
   return (
     <span
       className={`grid size-6 shrink-0 place-items-center rounded-full ${
-        variant === "with" ? "bg-brandblue-500 text-white" : "bg-[#bbe3f2] text-brandblue-500"
+        variant === "with" ? "bg-brandblue-500 text-black" : "bg-[#bbe3f2] text-brandblue-600"
       }`}
     >
       <MarkCheck />

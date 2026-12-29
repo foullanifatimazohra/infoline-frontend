@@ -38,7 +38,9 @@ export default async function Hero() {
           fill
           priority
           sizes="100vw"
-          className="-z-20 object-cover object-[70%_center]"
+          // Below lg Arabic needs its own crop: the photo is not mirrored and the people
+          // stand left of the English crop (review item 40).
+          className="-z-20 object-cover object-[70%_center] max-lg:rtl:object-[30%_center]"
         />
       )}
       <div aria-hidden className="absolute inset-0 -z-10 bg-ink/60" />
@@ -48,7 +50,7 @@ export default async function Hero() {
       />
       <div
         aria-hidden
-        className="absolute -start-44 -top-52 -z-10 size-[618px] rounded-full bg-[radial-gradient(circle,rgba(28,151,212,0.3)_0%,rgba(28,151,212,0)_68%)] blur-2xl"
+        className="absolute -start-44 -top-52 -z-10 size-[618px] rounded-full bg-[radial-gradient(circle,rgba(11,180,255,0.3)_0%,rgba(11,180,255,0)_68%)] blur-2xl"
       />
 
       {/* Copy */}

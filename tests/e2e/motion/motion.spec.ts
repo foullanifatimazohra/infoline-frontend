@@ -110,31 +110,23 @@ test.describe("blog article layout (no sticky rail)", () => {
   // The legacy sticky "About Infoline" rail was removed with the Figma article
   // redesign (the approved design has no sidebar). The article is now a single
   // centred story card followed by the related-articles row.
-  test("has no sticky rail; the story card is centred and related articles stay reachable", async ({
+  test("has no sticky rail; the story card is centred", async ({
     page,
   }) => {
-    const [first, second, third] = messages.en.Blog.posts;
-    await page.goto(`/en/blog/${first.slug}`);
+    await page.goto("/en/blog/seasonal-peak"); // CMS stub post
     await waitForStableStyle(page.locator("main").locator("xpath=.."));
 
     // The legacy sticky rail is gone.
     await expect(page.locator("main aside")).toHaveCount(0);
 
     // The story card carries the lead paragraph and sits centred, within the 1062px design width.
-    const lead = page.getByText(first.body[0], { exact: true });
+    const lead = page.getByText("Second paragraph.");
     await expect(lead).toBeVisible();
     const card = lead.locator("xpath=ancestor::div[contains(@class, 'rounded-[20px]')][1]");
     const box = (await card.boundingBox())!;
     const viewportWidth = page.viewportSize()!.width;
     expect(box.width).toBeLessThanOrEqual(1062);
     expect(Math.abs(box.x + box.width / 2 - viewportWidth / 2)).toBeLessThan(24);
-
-    // Related articles (the next two posts) remain reachable below the story card.
-    for (const post of [second, third]) {
-      const link = page.locator(`main a[href="/en/blog/${post.slug}"]`).first();
-      await link.scrollIntoViewIfNeeded();
-      await expect(link).toBeVisible();
-    }
   });
 });
 

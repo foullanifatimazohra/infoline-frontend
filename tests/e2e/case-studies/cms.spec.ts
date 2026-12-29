@@ -3,6 +3,9 @@ import { test, expect, waitForHydration } from "../support/fixtures";
 import { dirFor, locales, messages } from "../support/messages";
 import { expectedCaseStudies } from "../support/case-studies";
 import { scrollElementTo } from "../support/motion";
+import { CASE_STUDIES_VISIBLE } from "../../../lib/routes";
+
+test.skip(!CASE_STUDIES_VISIBLE, "Case Studies are hidden until approved (lib/routes.ts)");
 
 /**
  * Case Studies are CMS content (shared stub: three records per language, one of

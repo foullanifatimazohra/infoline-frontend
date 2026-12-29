@@ -14,14 +14,14 @@ describe("About fallback content", () => {
   });
 
   it("AR is Arabic copy, never English", () => {
-    // Previously accepted Arabic only (pre-CMS copy 468c4c2^); no translation where none existed.
-    expect(ar.accountability.heading).toBe("مبنية على الثقة. مثبتة عبر العمليات");
-    expect(ar.closingCta.secondary).toBeNull();
+    // The client's approved Arabic (file 02).
+    expect(ar.accountability.heading).toBe("بنيت على ثقةٍ تتجلى في العمليات");
+    expect(ar.closingCta.secondary?.label).toBe("استكشف قدراتنا");
     expect(ar.hero.title).not.toBe(en.hero.title);
   });
 
   it("keeps statistics and personal information out (Scale, Leadership, capability figures)", () => {
-    expect(en.hero.description).toBe("Part of Omantel Group, based at Knowledge Oasis Muscat");
+    expect(en.hero.description).toBe("Based at Knowledge Oasis Muscat");
     for (const fb of [en, ar]) {
       expect(fb.scale).toEqual(EMPTY_ABOUT_PAGE.scale);
       expect(fb.leadership).toEqual(EMPTY_ABOUT_PAGE.leadership);
@@ -33,6 +33,11 @@ describe("About fallback content", () => {
 describe("withAboutFallback", () => {
   it("empty CMS (or a failed request) renders the fallback", () => {
     expect(withAboutFallback(EMPTY_ABOUT_PAGE, en)).toEqual(en);
+  });
+
+  it("a CMS accountability intro replaces the static points instead of repeating them", () => {
+    const cms: AboutPageContent = { ...EMPTY_ABOUT_PAGE, accountability: { heading: "H", intro: "All four points.", items: [] } };
+    expect(withAboutFallback(cms, ar).accountability).toEqual(cms.accountability);
   });
 
   it("CMS values win per field and CMS lists are never merged with fallback rows", () => {

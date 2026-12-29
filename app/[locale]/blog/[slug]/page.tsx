@@ -9,9 +9,12 @@ import SingleHero from "@/components/sections/blog/single-hero";
 import Article from "@/components/sections/blog/article";
 import { nextBlogPosts, type BlogPost } from "@/lib/blog";
 import { decodeSlug, loadBlogPost } from "@/lib/blog-post";
+import { isRemovedPath } from "@/lib/routes";
 import { localeAlternates, singleLocaleAlternates } from "@/lib/site";
 import Cta from "@/components/sections/home-1/cta";
 import ErrorPage, { errorButtonClass } from "@/components/sections/error/error-page";
+
+const NOT_FOUND_METADATA: Metadata = { title: "Infoline", robots: { index: false, follow: true } };
 
 type Params = Promise<{ locale: string; slug: string }>;
 
@@ -32,6 +35,7 @@ export async function generateMetadata({
   params: Params;
 }): Promise<Metadata> {
   const { slug } = await params;
+  if (isRemovedPath(`/blog/${slug}`)) return NOT_FOUND_METADATA;
   const locale = await getLocale();
   const { result } = await resolvePost(slug, locale);
 
@@ -52,11 +56,12 @@ export async function generateMetadata({
       ),
     };
   }
-  return { title: "Infoline", robots: { index: false, follow: true } };
+  return NOT_FOUND_METADATA;
 }
 
 export default async function BlogPostPage({ params }: { params: Params }) {
   const { slug } = await params;
+  if (isRemovedPath(`/blog/${slug}`)) return <SoftNotFound />;
   const locale = await getLocale();
   const { posts, result } = await resolvePost(slug, locale);
 

@@ -745,7 +745,9 @@ export function withAboutFallback(cms: AboutPageContent, fb: AboutPageContent): 
     accountability: {
       heading: cms.accountability.heading ?? fb.accountability.heading,
       intro: cms.accountability.intro ?? fb.accountability.intro,
-      items: list(cms.accountability.items, fb.accountability.items),
+      // A CMS intro already carries the four points (Arabic does), so the static
+      // list would repeat them.
+      items: cms.accountability.intro ? cms.accountability.items : list(cms.accountability.items, fb.accountability.items),
     },
     scale: cms.scale,
     credentials: {

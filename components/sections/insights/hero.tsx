@@ -22,7 +22,7 @@ export default function Hero() {
       {/* Radial glow, top start corner (per Figma) */}
       <div
         aria-hidden
-        className="pointer-events-none absolute -top-1/5 start-[-14%] aspect-square w-[43%] rounded-full bg-[radial-gradient(circle,#1C97D4_0%,transparent_68%)] opacity-30 blur-3xl"
+        className="pointer-events-none absolute -top-1/5 start-[-14%] aspect-square w-[43%] rounded-full bg-[radial-gradient(circle,#0BB4FF_0%,transparent_68%)] opacity-30 blur-3xl"
       />
       <div className="relative mx-auto w-full max-w-360 px-6 pb-20 pt-32 lg:px-10 xl:px-20 lg:py-20">
         <Stagger

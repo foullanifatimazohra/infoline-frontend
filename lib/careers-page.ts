@@ -295,7 +295,7 @@ export async function loadCareersPage(
  * the Figma AFTER text; Arabic is previously accepted pre-CMS copy only (Figma
  * has no Arabic), and is left empty where none exists (a listed translation gap).
  * Not covered: Capability (Omanisation statistics, awaiting approval) and the
- * Talent Network (PM-02). The closing CTA goes to /contact.
+ * Talent Network (PM-02). The closing CTA opens the application form.
  */
 type CareersFallbackCopy = {
   hero: { eyebrow: string; title: string; description: string };
@@ -324,7 +324,7 @@ export function toCareersFallback(copy: CareersFallbackCopy): CareersPageContent
     closingCta: {
       heading: text(copy.closingCta.heading),
       description: text(copy.closingCta.description),
-      primary: text(copy.closingCta.primaryLabel) ? { label: copy.closingCta.primaryLabel.trim(), href: "/contact" } : null,
+      primary: text(copy.closingCta.primaryLabel) ? { label: copy.closingCta.primaryLabel.trim(), href: "/contact?route=careers" } : null,
       secondary: null,
     },
   };

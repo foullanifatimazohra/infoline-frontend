@@ -8,10 +8,11 @@ import Form from "@/components/sections/contact/form";
 import { RouteProvider, type RouteId } from "@/components/sections/contact/route-context";
 
 const submitInquiry = vi.fn();
+const submitApplication = vi.fn();
 
 vi.mock("@/lib/forms", () => ({
   submitInquiry: (...args: unknown[]) => submitInquiry(...args),
-  submitApplication: vi.fn(),
+  submitApplication: (...args: unknown[]) => submitApplication(...args),
   classifyInquiryResult: (r: { success: boolean }) => (r.success ? "success" : "error"),
   CHOICE: {},
 }));
@@ -57,7 +58,7 @@ afterEach(() => {
 describe.each(["en", "ar"] as const)("submission guard on (%s)", (locale) => {
   beforeEach(() => vi.stubEnv("NEXT_PUBLIC_DISABLE_FORM_SUBMISSIONS", "true"));
 
-  it.each(["service", "project", "vendor"] as const)(
+  it.each(["service", "project", "vendor", "careers"] as const)(
     "%s: form stays visible, shows the unavailable copy, disables submit and never calls the API",
     (route) => {
       renderForm(locale, route);
@@ -65,6 +66,7 @@ describe.each(["en", "ar"] as const)("submission guard on (%s)", (locale) => {
       expect(submitButton().disabled).toBe(true);
       fireEvent.submit(submitButton().closest("form")!);
       expect(submitInquiry).not.toHaveBeenCalled();
+      expect(submitApplication).not.toHaveBeenCalled();
     },
   );
 });

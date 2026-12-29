@@ -95,3 +95,27 @@ test("hero index deep-link switches the catalogue to that CMS service", async ({
   await page.locator("main > section").first().getByRole("button", { name: new RegExp(exp.titles[3]) }).click();
   await expect(page.locator("#catalogue h2", { hasText: exp.titles[3] }).last()).toBeVisible();
 });
+
+for (const locale of locales) {
+  test(`/${locale}/solutions: a menu link to a service switches the open one on the same page`, async ({ page }) => {
+    const exp = expectedSolutions(locale);
+    await page.goto(`/${locale}/solutions`);
+    await waitForHydration(page);
+    for (const slug of [exp.slugs[2], exp.slugs[1]]) {
+      // What a menu <Link> does on click (the stub menus have no service anchor).
+      await page.evaluate((href) => {
+        const { router } = (window as unknown as { next: { router: { push(h: string): void } } }).next;
+        const a = Object.assign(document.createElement("a"), { href });
+        a.addEventListener("click", (e) => {
+          e.preventDefault();
+          router.push(href);
+        });
+        document.body.append(a);
+        a.click();
+        a.remove();
+      }, `/${locale}/solutions#cat-${encodeURIComponent(slug)}`);
+      await expect(page.locator(`[id="cat-btn-${slug}"]`)).toHaveAttribute("aria-pressed", "true");
+      await expect.poll(() => decodeURIComponent(new URL(page.url()).hash)).toBe(`#cat-${slug}`);
+    }
+  });
+}

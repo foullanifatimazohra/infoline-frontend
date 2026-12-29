@@ -68,12 +68,6 @@ test.describe("legacy /blog/[slug] redirects", () => {
     });
   }
 
-  test("a static legacy post keeps its URL", async ({ request }) => {
-    const { messages } = await import("../support/messages");
-    const slug = messages.en.Blog.posts[0].slug;
-    const res = await request.get(`/en/blog/${slug}`, { maxRedirects: 0 });
-    expect(res.status()).toBe(200);
-  });
 });
 
 test("sitemap adds published Insight articles per locale on the frontend origin, once each", async ({ request }) => {

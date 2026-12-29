@@ -3,12 +3,11 @@ import { getLocale, getTranslations } from "next-intl/server";
 import Hero from "@/components/sections/contact/hero";
 import RouteCards from "@/components/sections/contact/route-cards";
 import Form from "@/components/sections/contact/form";
-import { RouteProvider, type RouteId } from "@/components/sections/contact/route-context";
+import { RouteProvider } from "@/components/sections/contact/route-context";
+import { parseRoute } from "@/lib/contact-route";
 import { localeAlternates } from "@/lib/site";
 import { getSiteSettingsSafe } from "@/lib/site-settings";
 import { resolveContact, socialItems } from "@/lib/contact-details";
-
-const VALID_ROUTES: RouteId[] = ["service", "project", "vendor", "careers"];
 
 export async function generateMetadata(): Promise<Metadata> {
   const [t, locale] = await Promise.all([
@@ -31,7 +30,11 @@ export default async function ContactPage({
   // Root-scope reads must happen on the server — client `t.raw` across
   // namespaces throws MISSING_MESSAGE in the browser.
   const [rootT, siteSettings] = await Promise.all([getTranslations(), getSiteSettingsSafe()]);
-  const services = rootT.raw("Solutions.items") as { title: string }[];
+  const services = [
+    ...(rootT.raw("Solutions.items") as { title: string }[]),
+    // Not a catalogue item yet; the API accepts it under its English name (Forms API v1.4.0).
+    { title: rootT("SolutionsPage.managedBranch.title"), value: "Managed Branch & Retail Services" },
+  ];
   // CMS contact details win; the locale copy applies only when the CMS has none.
   const contact = resolveContact(siteSettings, {
     email: rootT("ContactPage.sidebar.office.emailValue"),
@@ -43,15 +46,13 @@ export default async function ContactPage({
   );
 
   const { route } = await searchParams;
-  const initialRoute = VALID_ROUTES.includes(route as RouteId)
-    ? (route as RouteId)
-    : "service";
+  const initialRoute = parseRoute(route) ?? "service";
 
   return (
     <main className="overflow-x-clip">
       <RouteProvider initialRoute={initialRoute}>
-        <Hero contact={contact} />
-        <RouteCards />
+        <Hero />
+        <RouteCards email={contact.email} />
         <Form services={services} contact={contact} socials={socials} />
       </RouteProvider>
     </main>

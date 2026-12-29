@@ -5,6 +5,7 @@ import { test, expect, waitForHydration } from "../support/fixtures";
 import { isCmsRequest, trackRequests } from "../support/cms";
 import { formatsSection, INSIGHT_PATH, INSIGHT_TITLES } from "../support/insights";
 import { h1Text, rendersElementText, robotsMeta } from "../support/html";
+import { CASE_STUDIES_VISIBLE } from "../../../lib/routes";
 import { dirFor, locales, messages } from "../support/messages";
 import { aboutFixture } from "../support/about";
 import { careersFixture } from "../support/careers";
@@ -170,23 +171,20 @@ function scenarioSuite(name: string, expected: Outcome, body?: () => void) {
         expect(html).toMatch(new RegExp(`<html[^>]*\\bdir="${dirFor(locale)}"`));
         expect(html).toContain(`data-content-source="${expected}"`);
         const cards = formatsSection(html);
-        const statics = messages[locale].Insights.items;
         if (expected === "cms") {
           expect(cards).toContain(INSIGHT_TITLES.lead[locale]);
           expect(cards).toContain(`href="/${locale}${INSIGHT_PATH.lead}"`);
-          for (const item of statics) expect(cards).not.toContain(item.title);
         } else if (expected === "empty") {
           // The CMS has nothing: say so. No static items, no other language.
           expect(cards).toContain("data-empty");
           expect(cards).toContain(messages[locale].InsightsPage.formats.empty);
-          for (const item of statics) expect(cards).not.toContain(item.title);
           expect(cards).not.toContain(INSIGHT_TITLES.lead[locale]);
           expect(cards).not.toContain("<h3");
         } else {
-          // The CMS failed: static locale items, no empty state, no CMS card.
+          // The CMS failed: no card at all (the site ships no static articles), and not the empty state.
           expect(cards).not.toContain("data-empty");
           expect(cards).not.toContain(INSIGHT_TITLES.lead[locale]);
-          for (const item of statics) expect(cards).toContain(item.title);
+          expect(cards).not.toContain("<h3");
         }
         // Metadata never depends on the CMS.
         expect(html).toContain(`<link rel="canonical" href="${ORIGIN}/${locale}/insights"`);
@@ -264,21 +262,18 @@ function blogScenarioSuite(name: string, expected: Outcome) {
         expect(await stubPosts()).toHaveLength(0);
         expect(await stubInsights()).toHaveLength(0);
 
-        const titles = messages[locale].Blog.posts.map((post) => post.title);
         const rendered = (text: string) => html.includes(`>${text}<`);
         if (expected === "cms") {
           expect(rendered(INSIGHT_TITLES.lead[locale])).toBe(true);
           expect(html).toContain(`href="/${locale}${INSIGHT_PATH.lead}"`);
-          for (const title of titles) expect(rendered(title)).toBe(false);
         } else if (expected === "empty") {
           expect(html).toContain("data-empty");
           expect(html).toContain(messages[locale].Blog.page.empty.title);
-          for (const title of titles) expect(rendered(title)).toBe(false);
           expect(rendered(INSIGHT_TITLES.lead[locale])).toBe(false);
           expect(html).not.toContain(`href="/${locale}/blog/`);
         } else {
           expect(html).not.toContain("data-empty");
-          for (const title of titles) expect(rendered(title)).toBe(true);
+          expect(html).not.toContain(`href="/${locale}/blog/`);
           expect(rendered(INSIGHT_TITLES.lead[locale])).toBe(false);
         }
 
@@ -489,7 +484,6 @@ test.describe("scenario arabic-insights-unpublished", () => {
       expect(cards).not.toContain(INSIGHT_TITLES[key].en);
       expect(cards).not.toContain(INSIGHT_TITLES[key].ar);
     }
-    for (const item of messages.ar.Insights.items) expect(cards).not.toContain(item.title);
     const asks = (await stubInsights()).filter((r) => r.variables?.language === "AR");
     expect(asks.length).toBeGreaterThan(0);
 
@@ -507,7 +501,6 @@ test.describe("scenario arabic-insights-unpublished", () => {
     expect(html).toContain(messages.ar.Blog.page.empty.title);
     expect(html).not.toContain(`>${INSIGHT_TITLES.lead.en}<`);
     expect(html).not.toContain(`>${INSIGHT_TITLES.minimal.en}<`);
-    for (const post of messages.ar.Blog.posts) expect(html).not.toContain(`>${post.title}<`);
     expect(html).not.toContain('href="/ar/blog/');
   });
 
@@ -796,16 +789,6 @@ function blogScenario(name: string, outcome: "error" | "not-found") {
     });
 
     if (outcome === "error") {
-      test("static posts never depend on the CMS", async ({ request }) => {
-        const post = messages.en.Blog.posts[0];
-        const before = (await stubOps("PostBySlug")).length;
-        const res = await request.get(`/en/blog/${post.slug}`);
-        expect(res.status()).toBe(200);
-        expect(h1Text(await res.text())).toBe(post.title);
-        // No CMS call for a static slug (the count did not move).
-        expect(await stubOps("PostBySlug")).toHaveLength(before);
-      });
-
       test("recovers on the next render once the CMS is healthy; the failure was not cached", async ({ request }) => {
         // Fails (rather than passing vacuously) if the failing render above never ran.
         const failed = (await stubOps("PostBySlug")).length;
@@ -922,6 +905,7 @@ for (const [scenario, state] of [
   ["graphql-error", "error"],
 ] as const) {
   test.describe(`case studies scenario ${scenario}`, () => {
+    test.skip(!CASE_STUDIES_VISIBLE, "Case Studies are hidden (lib/routes.ts)");
     test.describe.configure({ mode: "serial" });
 
     test.beforeAll(async () => {

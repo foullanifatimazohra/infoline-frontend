@@ -11,7 +11,7 @@ import { dirFor, locales } from "../support/messages";
 
 const header = (page: Page) => page.locator("header").first();
 const footer = (page: Page) => page.locator("footer");
-const HEADER_PATHS = ["/solutions", "/industries", "/case-studies", "/insights", "/about", "/careers"];
+const HEADER_PATHS = ["/solutions", "/industries", "/insights", "/about", "/careers"];
 
 for (const locale of locales) {
   test.describe(`${locale} menus`, () => {
@@ -51,7 +51,7 @@ for (const locale of locales) {
     test("legal links come from the CMS legal menu", async ({ page }) => {
       await page.goto(`/${locale}`);
       await expect(footer(page)).toHaveAttribute("data-legal-status", "ok");
-      const links = footer(page).locator("div.flex.gap-6").getByRole("link");
+      const links = footer(page).locator("div.flex.gap-x-6").getByRole("link");
       await expect(links).toHaveText(legalLabels(locale));
       await expect(links.nth(0)).toHaveAttribute("href", `/${locale}/privacy-policy`);
       await expect(links.nth(1)).toHaveAttribute("href", `/${locale}/terms-and-conditions`);

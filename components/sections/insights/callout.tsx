@@ -43,7 +43,7 @@ export default function Callout() {
               className="mb-4 max-w-[617px] text-[28px] leading-9 font-extrabold text-slate-900 lg:text-[36px] lg:leading-11"
               segments={[
                 { text: t("callout.titleLead") },
-                { text: t("callout.titleAccent"), className: "text-brandblue-500" },
+                { text: t("callout.titleAccent"), className: "text-brandblue-600" },
                 { text: t("callout.titleTail") },
               ]}
               amount={0.5}

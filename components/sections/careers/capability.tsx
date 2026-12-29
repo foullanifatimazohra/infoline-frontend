@@ -83,7 +83,7 @@ export default function Capability({ data }: { data: CareersCapability }) {
                   <div className="px-6 py-3">
                     <CountUp
                       value={s.value}
-                      className="block font-mono text-[44px] leading-[1.2] font-semibold text-brandblue-500 lg:text-[48px] lg:leading-14"
+                      className="block font-mono text-[44px] leading-[1.2] font-semibold text-brandblue-600 lg:text-[48px] lg:leading-14"
                     />
                     <p className="mx-auto mt-3 text-[14px] leading-5 text-slate-500">
                       {s.label}

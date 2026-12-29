@@ -31,7 +31,7 @@ export default function Proof({ logos }: { logos?: ClientLogo[] }) {
         </div>
 
         <div className="mt-10 flex justify-center">
-          <PillButton href={t("cta.href")} variant="outline" className="text-brandblue-500">
+          <PillButton href={t("cta.href")} variant="outline" className="text-brandblue-600">
             {t("cta.label")}
           </PillButton>
         </div>

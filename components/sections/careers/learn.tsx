@@ -17,7 +17,8 @@ import type { CareersWhyJoin } from "@/lib/careers-page";
  * Heading, intro and the cards (`benefitTitle`, `icon`) come from the CMS
  * (`careersPage.whyJoin`); the eyebrow is the fixed UI label. The glass CTA has no
  * slot in the contract (the CMS closing CTA feeds the band at the foot of the
- * page), so it stays a fixed block with its talent-network button disabled.
+ * page), so it stays a fixed block. Its disabled "talent network" button was removed
+ * (client item 5): there is no such journey yet.
  */
 export default function Learn({ data }: { data: CareersWhyJoin }) {
   const t = useTranslations("CareersPage");
@@ -84,16 +85,6 @@ export default function Learn({ data }: { data: CareersWhyJoin }) {
                   className="h-11! text-[16px]!"
                 >
                   {t("learn.cta.primary.label")}
-                </Button>
-                {/* Destination not confirmed yet — kept disabled, no link. */}
-                <Button
-                  type="button"
-                  disabled
-                  size="md"
-                  variant="secondary"
-                  className="h-11! cursor-not-allowed border-[#cfd8dc]! bg-white! text-[16px]! text-slate-600! opacity-60 hover:bg-white!"
-                >
-                  {t("learn.cta.secondary.label")}
                 </Button>
               </div>
             </div>

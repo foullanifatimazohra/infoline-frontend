@@ -27,7 +27,7 @@ test.describe("desktop navigation", () => {
   });
 
   test("routes outside the primary nav mark no item as current", async ({ page }) => {
-    await page.goto(`/en/blog/${messages.en.Blog.posts[0].slug}`);
+    await page.goto("/en/blog");
     // Blog is not in the primary nav, so nothing is marked current.
     await expect(header(page).locator('nav [aria-current="page"]')).toHaveCount(0);
   });

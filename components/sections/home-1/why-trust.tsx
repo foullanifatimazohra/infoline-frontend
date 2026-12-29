@@ -130,7 +130,7 @@ function PinnedStory({ points }: { points: Point[] }) {
       <ol className="sr-only">
         {points.map((pt) => (
           <li key={pt.number}>
-            {pt.number}. {pt.title}
+            {pt.number} {pt.title}
           </li>
         ))}
       </ol>

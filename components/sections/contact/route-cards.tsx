@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { motion } from "framer-motion";
 import { Eyebrow } from "@/components/sections/home-1/shared";
@@ -11,7 +12,7 @@ type Route = {
   id: RouteId;
   tag: string;
   title: string;
-  description: string;
+  description: ReactNode;
   icon: typeof BriefcaseIcon;
 };
 
@@ -20,7 +21,7 @@ type Route = {
  * animated (radio dot springs in, border/glow transition) and drives the form's
  * field set below the trust strip.
  */
-export default function RouteCards() {
+export default function RouteCards({ email }: { email: string }) {
   const t = useTranslations("ContactPage.routes");
   const { route, setRoute } = useRouteSelection();
 
@@ -28,7 +29,13 @@ export default function RouteCards() {
     { id: "service", tag: t("routeA.tag"), title: t("routeA.title"), description: t("routeA.description"), icon: BriefcaseIcon },
     { id: "project", tag: t("routeB.tag"), title: t("routeB.title"), description: t("routeB.description"), icon: PartnershipIcon },
     { id: "vendor", tag: t("routeC.tag"), title: t("routeC.title"), description: t("routeC.description"), icon: VendorsIcon },
-    { id: "careers", tag: t("routeD.tag"), title: t("routeD.title"), description: t("routeD.description"), icon: MegaphoneIcon },
+    { id: "careers", tag: t("routeD.tag"), title: t("routeD.title"), description: (
+        <>
+          {t("routeD.description")}{" "}
+          {/* The card is a button, so the address is text here; the form below links it. */}
+          {t.rich("routeD.media", { address: email, email: (chunks) => <bdi>{chunks}</bdi> })}
+        </>
+      ), icon: MegaphoneIcon },
   ];
 
   return (
@@ -72,7 +79,7 @@ export default function RouteCards() {
                     <span
                       className={`flex size-10 flex-none items-center justify-center rounded-full transition-colors duration-300 ${
                         active
-                          ? "bg-brandblue-500 text-white"
+                          ? "bg-brandblue-500 text-black"
                           : "bg-[#eceff1] text-slate-500"
                       }`}
                     >
@@ -80,7 +87,7 @@ export default function RouteCards() {
                     </span>
                     <span
                       className={`text-[14px] leading-5 font-medium transition-colors duration-300 ${
-                        active ? "text-brandblue-500" : "text-slate-500"
+                        active ? "text-brandblue-600" : "text-slate-500"
                       }`}
                     >
                       {r.tag}

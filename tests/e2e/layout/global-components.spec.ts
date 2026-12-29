@@ -27,7 +27,7 @@ for (const locale of ["en", "ar"] as const) {
       expect(dark.length).toBeGreaterThanOrEqual(2);
       for (const s of light) {
         expect(s.border).toBe("1px rgb(238, 238, 238)");
-        expect(s.color).toBe("rgb(28, 151, 212)");
+        expect(s.color).toBe("rgb(21, 122, 172)");
       }
       for (const s of dark) expect(s.border.startsWith("0px")).toBe(true);
     });

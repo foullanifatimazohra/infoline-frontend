@@ -189,3 +189,12 @@ describe("loadNavigation", () => {
     expect(JSON.stringify(nav)).not.toContain("English");
   });
 });
+
+describe("hidden pages", () => {
+  it("drops menu items that point to Case Studies, in either URL form", async () => {
+    const { buildMenuTree: build } = await import("@/lib/menu-model");
+    const item = (databaseId: number, url: string) => ({ databaseId, parentDatabaseId: null, order: databaseId, label: url, url });
+    const tree = build([item(1, "/about"), item(2, "/case-studies"), item(3, "/ar/case-studies/"), item(4, "/case-studies#x")]);
+    expect(tree.map((n) => n.label)).toEqual(["/about"]);
+  });
+});

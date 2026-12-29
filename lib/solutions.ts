@@ -134,9 +134,9 @@ function toIcon(item: Solution): string | null {
 /**
  * Figma Solutions order (Solutions AFTER 636:18934 rail and service panels
  * 636:21781), by base slug.
- * Used only while the CMS sets no `menuOrder` on any record (WordPress then
- * serves newest first); as soon as one record has a `menuOrder`, the CMS order
- * is kept as served.
+ * Used while any CMS record is missing its `menuOrder` (WordPress then serves
+ * those newest first, ahead of the numbered ones). Once every record has a
+ * `menuOrder`, the CMS order is kept as served.
  */
 export const APPROVED_SERVICE_ORDER = [
   "cx-operations",
@@ -153,21 +153,8 @@ export const APPROVED_SERVICE_ORDER = [
 /** Polylang copies carry a numeric suffix (`cx-operations-2`); the base slug identifies the service. */
 export const baseSlug = (slug: string) => slug.replace(/-\d+$/, "");
 
-/** Figma Home order ("What we do", Home AFTER 636:22628): differs from Solutions (Tech 6, HR 7, WFM 8). */
-export const HOME_SERVICE_ORDER = [
-  "cx-operations",
-  "cx-transformation",
-  "quality-as-a-service",
-  "training-as-a-service",
-  "business-intelligence",
-  "technology-services",
-  "hr-outsourcing",
-  "workforce-management",
-  MANAGED_BRANCH_SLUG,
-] as const;
-
 export function inApprovedOrderWhenUnset(items: Solution[], order: readonly string[] = APPROVED_SERVICE_ORDER): Solution[] {
-  if (items.some((i) => i.menuOrder)) return items;
+  if (items.every((i) => i.menuOrder)) return items;
   const rank = (i: Solution) => {
     const r = order.indexOf(baseSlug(slugFromUri(i.uri)));
     return r === -1 ? order.length : r;
@@ -273,7 +260,9 @@ const SOLUTIONS_FALLBACK: Record<WpLocale, SolutionsFallbackCopy> = {
   ar: arMessages.SolutionsPage.fallback as SolutionsFallbackCopy,
 };
 
-const link = (label: string): HubLink | null => (cleanText(label) ? { label: label.trim(), href: FALLBACK_HREF } : null);
+const PARTNER_HREF = "/contact?route=project";
+
+const link = (label: string, href = FALLBACK_HREF): HubLink | null => (cleanText(label) ? { label: label.trim(), href } : null);
 
 export function solutionsFallback(locale: WpLocale) {
   const copy = SOLUTIONS_FALLBACK[locale];
@@ -288,8 +277,8 @@ export function solutionsFallback(locale: WpLocale) {
     partnerCta: {
       heading: copy.partnerCta.heading.trim(),
       description: cleanText(copy.partnerCta.description),
-      primary: link(copy.partnerCta.primaryLabel),
-      secondary: link(copy.partnerCta.secondaryLabel),
+      primary: link(copy.partnerCta.primaryLabel, PARTNER_HREF),
+      secondary: link(copy.partnerCta.secondaryLabel, PARTNER_HREF),
     } satisfies SolutionsPartnerCta,
     faq: { heading: cleanText(copy.faq.heading), items: copy.faq.items } satisfies FaqSection,
     services: copy.services,
