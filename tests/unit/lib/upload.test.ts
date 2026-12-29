@@ -16,10 +16,10 @@ describe("uploadProblem", () => {
   ] as const)("%s", (name, rule, expected) => expect(uploadProblem(file(name), rule)).toBe(expected));
 
   it("accepts a file of exactly the limit and rejects one byte more", () => {
-    expect(uploadProblem(file("a.pdf", 5 * MB), CV_RULE)).toBeNull();
-    expect(uploadProblem(file("a.pdf", 5 * MB + 1), CV_RULE)).toBe("size");
-    expect(uploadProblem(file("a.pdf", 10 * MB), COMPANY_PROFILE_RULE)).toBeNull();
-    expect(uploadProblem(file("a.pdf", 10 * MB + 1), COMPANY_PROFILE_RULE)).toBe("size");
+    for (const rule of [CV_RULE, COMPANY_PROFILE_RULE]) {
+      expect(uploadProblem(file("a.pdf", 4 * MB), rule)).toBeNull();
+      expect(uploadProblem(file("a.pdf", 4 * MB + 1), rule)).toBe("size");
+    }
   });
 
   it("lists the accepted extensions for the file picker", () => {

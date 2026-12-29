@@ -109,7 +109,7 @@ for (const locale of ["en", "ar"] as const) {
       await fill(form, { name: "photo.jpg", mimeType: "image/jpeg", buffer: Buffer.from("x") });
       await submit.click();
       await expect(contact.error(f.errors.cvType)).toBeVisible();
-      await contact.field(f.cv).setInputFiles({ ...cv, buffer: Buffer.alloc(5 * 1024 * 1024 + 1) });
+      await contact.field(f.cv).setInputFiles({ ...cv, buffer: Buffer.alloc(4 * 1024 * 1024 + 1) });
       await submit.click();
       await expect(contact.error(f.errors.cvSize)).toBeVisible();
       expect(api.requests).toHaveLength(0);

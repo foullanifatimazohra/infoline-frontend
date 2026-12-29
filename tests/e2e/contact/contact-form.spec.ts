@@ -409,8 +409,13 @@ test.describe("contact form — vendor route", () => {
       const upload = contact.field(copy.companyProfile);
       await upload.setInputFiles({ name: "logo.png", mimeType: "image/png", buffer: Buffer.from("x") });
       await expect(contact.error(copy.errors.companyProfileType)).toBeVisible();
+      // Over the 4 MB hosting limit: explained here, never sent.
+      await upload.setInputFiles({ name: "big.pdf", mimeType: "application/pdf", buffer: Buffer.alloc(4 * 1024 * 1024 + 1) });
+      await contact.submitButton("vendor").click();
+      await expect(contact.error(copy.errors.companyProfileSize)).toBeVisible();
+      expect(api.requests).toHaveLength(0);
       await upload.setInputFiles({ name: "profile.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4") });
-      await expect(contact.error(copy.errors.companyProfileType)).toHaveCount(0);
+      await expect(contact.error(copy.errors.companyProfileSize)).toHaveCount(0);
 
       // Server rejection: our copy, never the server's; then a retry succeeds.
       await contact.submitButton("vendor").click();

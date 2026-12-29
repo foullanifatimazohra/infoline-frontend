@@ -9,6 +9,7 @@ import Turnstile from "@/components/ui/forms/turnstile";
 import Honeypot from "@/components/ui/forms/honeypot";
 import FileInput from "@/components/ui/forms/file-input";
 import { acceptAttribute, COMPANY_PROFILE_RULE, CV_RULE, uploadProblem } from "@/lib/forms/upload";
+import { isValidPhone } from "@/lib/forms/phone";
 import {
   submitInquiry,
   submitApplication,
@@ -29,8 +30,6 @@ const NO_FILES: Files = { companyProfile: null, cv: null };
 const UPLOAD_RULES = { companyProfile: COMPANY_PROFILE_RULE, cv: CV_RULE };
 const isFileKey = (key: string): key is keyof Files => key in NO_FILES;
 
-/** Loose on purpose: the server owns the real rule (Forms API v1.4.0). */
-const PHONE = /^\+?[\d\s().-]{6,30}$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const TEXTAREA_MAX = 5000;
 
@@ -223,7 +222,7 @@ export default function Form({
         return EMAIL.test(v) ? undefined : fieldCopy("email");
       case "phone":
         // Required for a job application only.
-        return PHONE.test(v) || (!v && route !== "careers") ? undefined : t("form.errors.phone");
+        return isValidPhone(v) || (!v && route !== "careers") ? undefined : t("form.errors.phone");
       case "organisation":
         return v ? undefined : t("form.errors.organisation");
       case "country":
@@ -296,7 +295,7 @@ export default function Form({
         toFormData({
           name: values.name,
           email: values.email,
-          phone: values.phone,
+          phone: values.phone.trim(),
           position: values.role.trim(),
           message: values.message,
           cv: files.cv,

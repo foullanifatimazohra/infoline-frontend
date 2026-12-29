@@ -882,7 +882,7 @@
         "message": "رسالة (اختياري)",
         "messagePlaceholder": "أي شيء آخر يجب أن نعرفه؟",
         "cv": "السيرة الذاتية",
-        "cvHint": "PDF أو DOC أو DOCX، حتى 5 ميغابايت",
+        "cvHint": "PDF أو DOC أو DOCX، حتى 4 ميغابايت",
         "submit": "إرسال الطلب",
         "submitting": "جارٍ الإرسال…",
         "submitError": "حدث خطأ أثناء إرسال طلبك. يرجى الانتظار بضع دقائق والمحاولة مرة أخرى.",
@@ -894,7 +894,7 @@
           "position": "اختر الوظيفة التي تتقدم إليها",
           "cv": "أرفق سيرتك الذاتية بصيغة PDF أو DOC أو DOCX",
           "cvType": "الملفات المقبولة: PDF أو DOC أو DOCX فقط",
-          "cvSize": "يجب ألا يتجاوز حجم السيرة الذاتية 5 ميغابايت",
+          "cvSize": "يجب ألا يتجاوز حجم السيرة الذاتية 4 ميغابايت",
           "message": "رسالتك طويلة جدًا"
         }
       },
@@ -1192,11 +1192,11 @@
       "service": "اختر الخدمة",
       "servicePlaceholder": "اختر الخدمات",
       "projectType": "نوع المشروع",
-      "projectTypePlaceholder": "اختر النوع: بناء جديد، ترحيل منصة، تكامل مخصص، أخرى...",
+      "projectTypePlaceholder": "اختر نوع المشروع",
       "projectTypeOptions": [
-        "بناء جديد",
-        "ترحيل منصة",
-        "تكامل مخصص",
+        "حل مشترك جديد",
+        "شراكة منصات أو تقنية",
+        "شراكة تكامل",
         "أخرى"
       ],
       "timeline": "متى تخطط للبدء؟",
@@ -1237,13 +1237,13 @@
         "timeline": "اختر الإطار الزمني",
         "message": "جملتان تساعدنا في توجيه طلبك بشكل صحيح",
         "personalEmail": "أدخل بريدًا إلكترونيًا صالحًا",
-        "phone": "أدخل رقم هاتف صالحًا",
-        "companyProfile": "أرفق ملف الشركة بصيغة PDF أو DOC أو DOCX أو PPT أو PPTX، بحجم لا يتجاوز 10 ميغابايت",
+        "phone": "أدخل رقم هاتف صالحًا من 7 إلى 15 رقمًا",
+        "companyProfile": "أرفق ملف الشركة بصيغة PDF أو DOC أو DOCX أو PPT أو PPTX، بحجم لا يتجاوز 4 ميغابايت",
         "companyProfileType": "الملفات المقبولة: PDF أو DOC أو DOCX أو PPT أو PPTX فقط",
-        "companyProfileSize": "يجب ألا يتجاوز حجم ملف الشركة 10 ميغابايت",
+        "companyProfileSize": "يجب ألا يتجاوز حجم ملف الشركة 4 ميغابايت",
         "cv": "أرفق سيرتك الذاتية بصيغة PDF أو DOC أو DOCX",
         "cvType": "الملفات المقبولة: PDF أو DOC أو DOCX فقط",
-        "cvSize": "يجب ألا يتجاوز حجم السيرة الذاتية 5 ميغابايت"
+        "cvSize": "يجب ألا يتجاوز حجم السيرة الذاتية 4 ميغابايت"
       },
       "projectTypeKeys": [
         "new_build",
@@ -1268,9 +1268,9 @@
       "email": "البريد الإلكتروني",
       "personalEmailPlaceholder": "you@example.com",
       "companyProfile": "ملف الشركة (اختياري)",
-      "companyProfileHint": "PDF أو DOC أو DOCX أو PPT أو PPTX، حتى 10 ميغابايت",
+      "companyProfileHint": "PDF أو DOC أو DOCX أو PPT أو PPTX، حتى 4 ميغابايت",
       "cv": "السيرة الذاتية",
-      "cvHint": "PDF أو DOC أو DOCX، حتى 5 ميغابايت",
+      "cvHint": "PDF أو DOC أو DOCX، حتى 4 ميغابايت",
       "chooseFile": "اختر ملفًا",
       "removeFile": "إزالة الملف",
       "sendVendor": "إرسال طلب تسجيل المورد"

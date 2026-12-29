@@ -15,7 +15,7 @@ type Values = { name: string; email: string; phone: string; position: string; me
 
 // Handover §4: PDF, DOC or DOCX, 5 MB max; 200 chars for text, 5000 for textareas.
 const CV_EXTENSIONS = ["pdf", "doc", "docx"];
-const CV_MAX_BYTES = 5 * 1024 * 1024;
+const CV_MAX_BYTES = 4 * 1024 * 1024;
 const TEXT_MAX = 200;
 const TEXTAREA_MAX = 5000;
 

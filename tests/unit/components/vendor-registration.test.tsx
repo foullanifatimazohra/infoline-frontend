@@ -165,7 +165,7 @@ describe.each(["en", "ar"] as const)("vendor registration (%s)", (locale) => {
     expect(screen.getByText(f.errors.companyProfileType)).toBeTruthy();
 
     const big = new File(["x"], "big.pdf");
-    Object.defineProperty(big, "size", { value: 10 * 1024 * 1024 + 1 });
+    Object.defineProperty(big, "size", { value: 4 * 1024 * 1024 + 1 });
     fireEvent.change(input, { target: { files: [big] } });
     expect(await screen.findByText(f.errors.companyProfileSize)).toBeTruthy();
     fireEvent.submit(submit().closest("form")!);
@@ -314,7 +314,7 @@ describe.each(["en", "ar"] as const)("careers route on the contact form (%s)", (
     attach(new File(["x"], "cv.pptx"));
     expect(screen.getByText(f.errors.cvType)).toBeTruthy();
     const big = new File(["x"], "cv.docx");
-    Object.defineProperty(big, "size", { value: 5 * 1024 * 1024 + 1 });
+    Object.defineProperty(big, "size", { value: 4 * 1024 * 1024 + 1 });
     attach(big);
     expect(screen.getByText(f.errors.cvSize)).toBeTruthy();
   });

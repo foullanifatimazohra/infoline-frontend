@@ -882,7 +882,7 @@
         "message": "Message (optional)",
         "messagePlaceholder": "Anything else we should know?",
         "cv": "CV",
-        "cvHint": "PDF, DOC or DOCX, up to 5 MB",
+        "cvHint": "PDF, DOC or DOCX, up to 4 MB",
         "submit": "Send application",
         "submitting": "Sending…",
         "submitError": "Something went wrong sending your application. Please wait a few minutes and try again.",
@@ -894,7 +894,7 @@
           "position": "Choose the role you're applying for",
           "cv": "Attach your CV as a PDF, DOC or DOCX file",
           "cvType": "Only PDF, DOC or DOCX files are accepted",
-          "cvSize": "Your CV must be 5 MB or smaller",
+          "cvSize": "Your CV must be 4 MB or smaller",
           "message": "Your message is too long"
         }
       },
@@ -1192,11 +1192,11 @@
       "service": "Choose service",
       "servicePlaceholder": "Select services",
       "projectType": "Project type",
-      "projectTypePlaceholder": "Choose type : New build, Platform migration, Custom integration, Other...",
+      "projectTypePlaceholder": "Choose a project type",
       "projectTypeOptions": [
-        "New build",
-        "Platform migration",
-        "Custom integration",
+        "New joint solution",
+        "Platform or technology partnership",
+        "Integration partnership",
         "Other"
       ],
       "timeline": "When are you looking to start?",
@@ -1237,13 +1237,13 @@
         "timeline": "Pick a timeframe",
         "message": "A couple of sentences helps us route this correctly",
         "personalEmail": "Enter a valid email address",
-        "phone": "Enter a valid phone number",
-        "companyProfile": "Attach your company profile as a PDF, DOC, DOCX, PPT or PPTX file, up to 10 MB",
+        "phone": "Enter a valid phone number with 7 to 15 digits",
+        "companyProfile": "Attach your company profile as a PDF, DOC, DOCX, PPT or PPTX file, up to 4 MB",
         "companyProfileType": "Only PDF, DOC, DOCX, PPT or PPTX files are accepted",
-        "companyProfileSize": "Your company profile must be 10 MB or smaller",
+        "companyProfileSize": "Your company profile must be 4 MB or smaller",
         "cv": "Attach your CV as a PDF, DOC or DOCX file",
         "cvType": "Only PDF, DOC or DOCX files are accepted",
-        "cvSize": "Your CV must be 5 MB or smaller"
+        "cvSize": "Your CV must be 4 MB or smaller"
       },
       "projectTypeKeys": [
         "new_build",
@@ -1268,9 +1268,9 @@
       "email": "Email",
       "personalEmailPlaceholder": "you@example.com",
       "companyProfile": "Company profile (optional)",
-      "companyProfileHint": "PDF, DOC, DOCX, PPT or PPTX, up to 10 MB",
+      "companyProfileHint": "PDF, DOC, DOCX, PPT or PPTX, up to 4 MB",
       "cv": "CV",
-      "cvHint": "PDF, DOC or DOCX, up to 5 MB",
+      "cvHint": "PDF, DOC or DOCX, up to 4 MB",
       "chooseFile": "Choose a file",
       "removeFile": "Remove file",
       "sendVendor": "Submit vendor registration"

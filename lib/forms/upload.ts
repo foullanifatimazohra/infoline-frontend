@@ -1,9 +1,12 @@
-/** Accepted uploads per Forms API v1.4.0. The server re-validates every file. */
+/**
+ * Accepted uploads. Types follow Forms API v1.4.0; the size is the CMS hosting limit
+ * per file (4 MB), which is lower than the API's own. The server re-validates every file.
+ */
 export type UploadRule = { extensions: readonly string[]; maxBytes: number };
 
-const MB = 1024 * 1024;
-export const CV_RULE: UploadRule = { extensions: ["pdf", "doc", "docx"], maxBytes: 5 * MB };
-export const COMPANY_PROFILE_RULE: UploadRule = { extensions: ["pdf", "doc", "docx", "ppt", "pptx"], maxBytes: 10 * MB };
+const UPLOAD_MAX_BYTES = 4 * 1024 * 1024;
+export const CV_RULE: UploadRule = { extensions: ["pdf", "doc", "docx"], maxBytes: UPLOAD_MAX_BYTES };
+export const COMPANY_PROFILE_RULE: UploadRule = { extensions: ["pdf", "doc", "docx", "ppt", "pptx"], maxBytes: UPLOAD_MAX_BYTES };
 
 export const acceptAttribute = (rule: UploadRule) => rule.extensions.map((e) => `.${e}`).join(",");
 
