@@ -85,13 +85,16 @@ export default function RouteCards({ email }: { email: string }) {
                     >
                       <Icon className="size-5" />
                     </span>
-                    <span
-                      className={`text-[14px] leading-5 font-medium transition-colors duration-300 ${
-                        active ? "text-brandblue-600" : "text-slate-500"
-                      }`}
-                    >
-                      {r.tag}
-                    </span>
+                    {/* A card whose approved name is its title does not repeat it as a label. */}
+                    {r.tag !== r.title && (
+                      <span
+                        className={`text-[14px] leading-5 font-medium transition-colors duration-300 ${
+                          active ? "text-brandblue-600" : "text-slate-500"
+                        }`}
+                      >
+                        {r.tag}
+                      </span>
+                    )}
                   </span>
 
                   <span className="flex flex-col gap-1.5">

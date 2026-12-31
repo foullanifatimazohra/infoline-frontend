@@ -52,11 +52,15 @@ for (const locale of locales) {
 
       const cards = page.locator("main button[aria-pressed]");
       await expect(cards).toHaveCount(4);
-      for (const [tag, description] of approved.cards) {
+      for (const [name, description] of approved.cards) {
         const card = cards.filter({ hasText: description });
-        await expect(card.getByText(tag, { exact: true })).toBeVisible();
+        // The approved name is the bold title, shown once (strict mode fails on a repeat).
+        await expect(card.getByText(name, { exact: true })).toBeVisible();
+        await expect(card.getByText(name, { exact: true })).toHaveCSS("font-weight", "700");
         await expect(card.getByText(description, { exact: true })).toBeVisible();
       }
+      // Every other card keeps its small label above the title.
+      await expect(cards.locator("span.font-medium")).toHaveCount(4 - approved.cards.length);
       // No card clips its text, and no card text leaves its card.
       const clipped = await cards.evaluateAll((els) =>
         els.filter((c) => {
