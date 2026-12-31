@@ -47,7 +47,9 @@ function renderIn(locale: "en" | "ar", ui: React.ReactElement) {
     </NextIntlClientProvider>,
   );
 }
-const socialLinks = () => screen.queryAllByRole("link").filter((a) => a.getAttribute("aria-label"));
+/** Labelled links are the socials, plus the Contact map. */
+const socialLinks = () =>
+  screen.queryAllByRole("link").filter((a) => a.getAttribute("aria-label") && !a.getAttribute("href")?.includes("/maps/"));
 afterEach(cleanup);
 
 describe.each(["en", "ar"] as const)("site settings UI (%s)", (locale) => {
@@ -93,6 +95,21 @@ describe.each(["en", "ar"] as const)("site settings UI (%s)", (locale) => {
       "https://twitter.com/infoline_om",
       "https://www.facebook.com/InfolineOm/",
     ]);
+  });
+
+  it("Rail map links to the head office listing on Google Maps in a new tab", () => {
+    renderIn(locale, <Rail contact={{ email: "connect@infoline.om", phone: "+968 2416 2626" }} socials={[]} />);
+    const map = screen.getByRole("link", { name: locales[locale].ContactPage.sidebar.office.mapLink });
+    const url = new URL(map.getAttribute("href")!);
+    expect(url.origin + url.pathname).toBe("https://www.google.com/maps/search/");
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      api: "1",
+      query: "23.5650853,58.1673459",
+      query_place_id: "ChIJKVIkJgDjjT4RuNfCnJlSDzA",
+      hl: locale,
+    });
+    expect(map.getAttribute("target")).toBe("_blank");
+    expect(map.getAttribute("rel")).toContain("noopener");
   });
 
   it("Rail omits the Follow us card when there are no social links", () => {

@@ -1,7 +1,7 @@
 import Image from "next/image";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { contactSocialGlyphs } from "./social-glyphs";
-import { contactSocials, telHref, type ContactDetails, type SocialItem } from "@/lib/contact-details";
+import { contactSocials, officeMapUrl, telHref, type ContactDetails, type SocialItem } from "@/lib/contact-details";
 import { Stagger, StaggerItem } from "@/components/ui/motion";
 
 /**
@@ -16,6 +16,7 @@ export default function Rail({
   socials: SocialItem[];
 }) {
   const t = useTranslations("ContactPage.sidebar");
+  const locale = useLocale();
   const visibleSocials = contactSocials(socials).filter((s) => contactSocialGlyphs[s.platform]);
 
   return (
@@ -34,7 +35,13 @@ export default function Rail({
         <p className="mt-3 text-[14px] leading-5 text-slate-600">
           {t("office.address")}
         </p>
-        <div className="relative mt-4 h-[171px] overflow-hidden rounded-lg border border-slate-100">
+        <a
+          href={officeMapUrl(locale)}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={t("office.mapLink")}
+          className="relative mt-4 block h-[171px] overflow-hidden rounded-lg border border-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brandblue-600"
+        >
           <Image
             src="/assets/contact/map.jpg"
             alt={t("office.mapAlt")}
@@ -42,7 +49,7 @@ export default function Rail({
             sizes="(max-width: 1024px) 100vw, 460px"
             className="object-cover"
           />
-        </div>
+        </a>
         <dl className="mt-5 flex flex-col gap-2 text-[14px] leading-5">
           <div className="flex gap-1.5">
             <dt className="shrink-0 text-slate-400">{t("office.tel")}</dt>

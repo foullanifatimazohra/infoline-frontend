@@ -1213,7 +1213,7 @@
         "Product or service",
         "Partnership proposal"
       ],
-      "build": "What are you trying to build?",
+      "build": "Tell us about the partnership you have in mind",
       "fix": "What are you trying to fix?",
       "roleInterest": "What kind of role are you interested in? (optional)",
       "rolePlaceholder": "e.g. Contact centre agent, Quality analyst, Workforce planner…",
@@ -1222,8 +1222,9 @@
       "messageOptional": "Message (optional)",
       "messageOptionalPlaceholder": "Anything else we should know?",
       "sendService": "Send enquiry",
-      "sendProject": "Send project brief",
+      "sendProject": "Send partnership request",
       "sendCareers": "Send application",
+      "privacyPolicy": "Privacy Policy",
       "bookCall": "Book a call instead",
       "respondNote": "We respond within 1 business day",
       "errors": {
@@ -1298,7 +1299,8 @@
         "telValue": "+968 2416 2626",
         "emailLabel": "Email",
         "emailValue": "connect@infoline.om",
-        "mapAlt": "Map showing the Infoline head office in Knowledge Oasis, Al Rusayl, Muscat"
+        "mapAlt": "Map showing the Infoline head office in Knowledge Oasis, Al Rusayl, Muscat",
+        "mapLink": "Open the Infoline head office in Google Maps (new tab)"
       },
       "social": {
         "title": "Follow us",

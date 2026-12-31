@@ -4,6 +4,7 @@ import { useCallback, useId, useRef, useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, ChevronDown } from "lucide-react";
+import { Link } from "@/i18n/navigation";
 import { EASE } from "@/components/ui/motion/shared";
 import Turnstile from "@/components/ui/forms/turnstile";
 import Honeypot from "@/components/ui/forms/honeypot";
@@ -946,8 +947,21 @@ export default function Form({
                         className="mt-6"
                       />
 
+                      {/* ---- Legal ---- An approved consent statement goes in this block, next to the link. */}
+                      <div className="mt-6 text-[13px] leading-5 text-slate-600">
+                        {/* New tab: leaving the page would discard what the visitor typed. */}
+                        <Link
+                          href="/privacy-policy"
+                          target="_blank"
+                          rel="noopener"
+                          className="font-medium text-brandblue-700 underline underline-offset-2"
+                        >
+                          {t("form.privacyPolicy")}
+                        </Link>
+                      </div>
+
                       {/* ---- Actions ---- */}
-                      <div className="mt-6 flex flex-wrap items-center gap-3.5">
+                      <div className="mt-4 flex flex-wrap items-center gap-3.5">
                         <button
                           type="submit"
                           disabled={submitting || submitBlocked}

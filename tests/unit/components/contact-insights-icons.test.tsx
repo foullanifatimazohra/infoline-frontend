@@ -14,6 +14,7 @@ const THEMES = [
   { value: "+26", title: "Value Growth", description: "d" },
 ];
 vi.mock("next-intl", () => ({
+  useLocale: () => "en",
   useTranslations: () => Object.assign((key: string) => `[${key}]`, { raw: () => THEMES, rich: (key: string) => `[${key}]` }),
 }));
 vi.mock("next/image", () => ({

@@ -37,6 +37,25 @@ export function resolveContact(
   };
 }
 
+/**
+ * Head office on Google Maps: the "Infoline New Office" listing in Knowledge Oasis
+ * Muscat, the same spot as the pin in /assets/contact/map.jpg. The place id opens
+ * that listing; the coordinates are Google's fallback if the listing is removed.
+ * The CMS has no location field.
+ */
+const OFFICE_PLACE = { id: "ChIJKVIkJgDjjT4RuNfCnJlSDzA", coordinates: "23.5650853,58.1673459" };
+
+/** Google Maps URL (no API key needed) for the head office, in the page's language. */
+export function officeMapUrl(locale: string): string {
+  const query = new URLSearchParams({
+    api: "1",
+    query: OFFICE_PLACE.coordinates,
+    query_place_id: OFFICE_PLACE.id,
+    hl: locale,
+  });
+  return `https://www.google.com/maps/search/?${query}`;
+}
+
 export type SocialItem = { platform: string; url: string; label: string };
 
 /** CMS social links with their localized label; empty when the CMS gave none. */
